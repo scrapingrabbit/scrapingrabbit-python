@@ -2,16 +2,17 @@ name: Publish to PyPI
 
 # Two ways in:
 # - Push a version tag (for example v0.1.0 after bumping `version` in pyproject.toml) and this publishes that commit.
-# - Every day at 01:00 UTC (after the website's scheduled release deploy at 00:10 UTC) it regenerates the methods from
-#   the live https://scrapingrabbit.com/openapi.json. If nothing changed it stops. If the API gained or changed
-#   endpoints it runs the tests, bumps the patch version, commits and tags that on main, and publishes it.
+# - Every day at 02:23 UTC (after the website's scheduled release deploy at 00:10 UTC) it regenerates the methods from
+#   the live https://scrapingrabbit.com/openapi.json and releases when the API changed: new endpoints are a minor
+#   bump, changed ones a patch. If an endpoint disappeared it publishes nothing and opens an issue instead (a removal
+#   breaks callers and needs a person). If the version on main never reached PyPI (a failed publish), it publishes that.
 # No PyPI token is stored: PyPI trusts this workflow through "trusted publishing" (OIDC), set once on pypi.org
 # (repo scrapingrabbit/scrapingrabbit-python, workflow publish.yml, environment pypi).
 on:
   push:
     tags: ["v*"]
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "23 2 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -27,8 +28,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     outputs:
       tag: ${{ steps.release.outputs.tag }}
+    env:
+      PACKAGE: scrapingrabbit
+      GENERATED: scrapingrabbit/_methods.py
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,19 +41,46 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/generate.py
       - id: release
-        name: Commit, tag and push when the API changed
+        name: Regenerate, then commit, tag and push when the API changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          CURRENT=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          # Only a 404 means PyPI does not have it; any other answer (an outage) is not a reason to publish.
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/$PACKAGE/$CURRENT/json" || true)
+          if [ "$STATUS" = "404" ]; then
+            echo "v$CURRENT is on main but not on PyPI (an earlier publish failed). Publishing it first."
+            echo "tag=v$CURRENT" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          python scripts/generate.py
           if git diff --quiet; then echo "The live spec matches the published methods. Nothing to release."; exit 0; fi
+
+          paths() { grep -o '"/[A-Za-z0-9/_.:-]*"' | sort -u; }
+          REMOVED=$(comm -23 <(git show "HEAD:$GENERATED" | paths) <(paths < "$GENERATED"))
+          ADDED=$(comm -13 <(git show "HEAD:$GENERATED" | paths) <(paths < "$GENERATED"))
+          if [ -n "$REMOVED" ]; then
+            TITLE="Not released: endpoints removed from the API spec"
+            if [ "$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq length)" = "0" ]; then
+              gh issue create --title "$TITLE" --body "$(printf 'The live spec no longer has these paths, which would delete methods callers may use:\n\n%s\n\nRelease by hand if this is intended (bump pyproject.toml, then push the tag).' "$REMOVED")"
+            fi
+            echo "Endpoints were removed; not publishing automatically."
+            exit 0
+          fi
+
           python -m pip install .
           python -m unittest discover -s tests
-          VERSION=$(python - <<'PY'
-          import re
+          if [ -n "$ADDED" ]; then BUMP="minor"; else BUMP="patch"; fi
+          VERSION=$(BUMP="$BUMP" python - <<'PY'
+          import os, re
           path = "pyproject.toml"
           text = open(path).read()
           match = re.search(r'^version = "(\d+)\.(\d+)\.(\d+)"', text, re.M)
-          new = f"{match[1]}.{match[2]}.{int(match[3]) + 1}"
+          major, minor, patch = int(match[1]), int(match[2]), int(match[3])
+          new = f"{major}.{minor + 1}.0" if os.environ["BUMP"] == "minor" else f"{major}.{minor}.{patch + 1}"
           open(path, "w").write(text[: match.start()] + f'version = "{new}"' + text[match.end() :])
           print(new)
           PY
@@ -62,9 +94,9 @@ jobs:
 
   build:
     needs: regenerate
-    # Runs for a pushed tag (regenerate is skipped then) or when regenerate made a new tag. A tag pushed by the
+    # Runs for a pushed tag (regenerate is skipped then) or when regenerate chose a tag. A tag pushed by the
     # workflow token does not start a new run, which is why publishing happens here and not on that push.
-    if: ${{ always() && (github.event_name == 'push' || needs.regenerate.outputs.tag != '') }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.regenerate.outputs.tag != '') }}
     runs-on: ubuntu-latest
     env:
       TAG: ${{ needs.regenerate.outputs.tag || github.ref_name }}
@@ -90,7 +122,7 @@ jobs:
 
   publish:
     needs: build
-    if: ${{ always() && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

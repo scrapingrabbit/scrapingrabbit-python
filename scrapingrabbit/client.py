@@ -30,7 +30,7 @@ def _resolve_key(api_key: Optional[str]) -> str:
     key = api_key or os.environ.get("SCRAPINGRABBIT_API_KEY")
     if not key:
         raise ScrapingRabbitError(
-            "No API key. Pass api_key=... or set SCRAPINGRABBIT_API_KEY. Get a free key (100 credits, no card) at https://scrapingrabbit.com/login",
+            "No API key. Pass api_key=... or set SCRAPINGRABBIT_API_KEY. Get a free key (1,000 credits, no card) at https://scrapingrabbit.com/login",
             code="MISSING_API_KEY",
         )
     return key

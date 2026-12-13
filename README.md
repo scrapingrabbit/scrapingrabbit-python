@@ -5,7 +5,7 @@ Python client for the [ScrapingRabbit](https://scrapingrabbit.com) web data API:
 - One method per API endpoint (65), generated from the API's [OpenAPI file](https://scrapingrabbit.com/openapi.json).
 - Sync and async clients. Rate limits (`429`) and server errors are retried; refusals are not.
 - You pay credits only when a call returns data. Failed calls are free, so retrying is safe.
-- New accounts get 100 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
+- New accounts get 1,000 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
 
 ## Install
 

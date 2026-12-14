@@ -8,6 +8,69 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'Your current balance. Free: it does not cost a credit, but it counts toward the rate limit.',
   'credits': 0,
   'params': []},
+ {'name': 'airbnb_listing',
+  'path': '/airbnb/listing',
+  'summary': 'Airbnb Listing API',
+  'description': 'One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its '
+                 'categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety '
+                 'notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. '
+                 'Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A '
+                 'removed or private listing is a 404. Airbnb answers only through proxy exits on our side, which is '
+                 'why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 70 seconds. '
+                 'A call that fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'listing_id',
+              'required': False,
+              'description': 'The Airbnb listing id: the number after /rooms/ in its link.'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of listing_id: an Airbnb listing link (…/rooms/<id>, any Airbnb country '
+                             'site).'}]},
+ {'name': 'airbnb_reviews',
+  'path': '/airbnb/reviews',
+  'summary': 'Airbnb Reviews API',
+  'description': 'Reviews of one Airbnb listing, 50 a page: rating, text, language, date, reviewer (first name, '
+                 'avatar, time on Airbnb), host response and photos, plus the total and the review topics. Costs 10 '
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Send listing_id or url. A removed or private listing is a 404. Each page is one call, charged '
+                 'separately. Costs 10 credits per successful call. The time limit is 70 seconds. A call that fails '
+                 '(not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'listing_id',
+              'required': False,
+              'description': 'The Airbnb listing id: the number after /rooms/ in its link.'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of listing_id: an Airbnb listing link (…/rooms/<id>, any Airbnb country site).'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 100. Defaults to 1.'},
+             {'name': 'sort', 'required': False, 'description': 'Order of the reviews. Defaults to recent.'}]},
+ {'name': 'airbnb_search',
+  'path': '/airbnb/search',
+  'summary': 'Airbnb Search API',
+  'description': 'Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, '
+                 'badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs '
+                 '10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our '
+                 'side, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit '
+                 'is 70 seconds. A call that fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'location',
+              'required': True,
+              'description': 'A place as you would type it on Airbnb, up to 150 characters.'},
+             {'name': 'check_in',
+              'required': False,
+              'description': 'Arrival date, like 2027-02-10. Send with check_out for prices of that stay.'},
+             {'name': 'check_out',
+              'required': False,
+              'description': 'Departure date, like 2027-02-14. Must be after check_in.'},
+             {'name': 'adults', 'required': False, 'description': 'Adults, 1 to 16. Defaults to 1.'},
+             {'name': 'children', 'required': False, 'description': 'Children, 0 to 15. Defaults to 0.'},
+             {'name': 'currency',
+              'required': False,
+              'description': 'Three-letter currency code for prices, like USD or EUR. Defaults to USD.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'A page cursor from page_cursors (or next_page_cursor) in an earlier answer.'}]},
  {'name': 'amazon_best_sellers_viewer',
   'path': '/amazon/bestsellers',
   'summary': 'Amazon Best Sellers API',
@@ -45,6 +108,31 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': False,
               'description': 'The Amazon site: com (amazon.com, the only one offers work on today). Defaults to com.'},
              {'name': 'page', 'required': False, 'description': 'Page of offers, 1 to 10. Defaults to 1.'}]},
+ {'name': 'amazon_product',
+  'path': '/amazon/products',
+  'summary': 'Amazon Product API',
+  'description': 'One Amazon product page as JSON: title, price, availability, seller, images, description, feature '
+                 'bullets, technical details and specifications, plus the star rating, rating breakdown and number of '
+                 'ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'The page is fetched from the Amazon site in the link, by ASIN. Amazon sometimes answers with a '
+                 "variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): "
+                 'if they differ, the price and details belong to the variant, so compare them before saving a price. '
+                 'amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty '
+                 '(reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. '
+                 'reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each '
+                 "with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no "
+                 'highlights.',
+  'credits': 20,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'An Amazon product link with /dp/<ASIN> or /gp/product/<ASIN> in it, on amazon.com, '
+                             '.co.uk, .de, .fr, .it, .es, .nl, .se, .pl, .com.be, .com.tr, .ca, .com.mx, .com.br, .in, '
+                             '.co.jp, .com.au, .sg, .ae, .sa or .eg.'},
+             {'name': 'timeout',
+              'required': False,
+              'description': 'Milliseconds per fetch attempt, 5000 to 60000. It can only shorten attempts: each one '
+                             'stops at 8.5 s and the whole call by about 25 s. Defaults to 30000.'}]},
  {'name': 'amazon_product_search',
   'path': '/amazon/search',
   'summary': 'Amazon Product Search API',
@@ -79,6 +167,58 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'query',
               'required': True,
               'description': 'App name or topic. Type an app name or what the app does.'}]},
+ {'name': 'apple_music_album',
+  'path': '/apple-music/album',
+  'summary': 'Apple Music Album API',
+  'description': 'An Apple Music album: name, artist, release date, genre, copyright, price, artwork and the track '
+                 'list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, '
+                 'not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails '
+                 '(not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'An Apple Music album link like https://music.apple.com/us/album/<name>/<id>. A link to '
+                             'one song of an album (with ?i=) belongs to the track endpoint.'}]},
+ {'name': 'apple_music_artist',
+  'path': '/apple-music/artist',
+  'summary': 'Apple Music Artist API',
+  'description': "An Apple Music artist: name, genre, link and the artist's albums and songs. Costs 10 credits per "
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'An Apple Music artist link like https://music.apple.com/us/artist/<name>/<id>.'}]},
+ {'name': 'apple_music_search',
+  'path': '/apple-music/search',
+  'summary': 'Apple Music Search API',
+  'description': 'Search Apple Music for songs, albums, artists or music videos, with ids, links, artwork, release '
+                 'dates and prices. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). A successful answer with nothing in it (for example an account with no '
+                 'posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 '
+                 'seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'type',
+              'required': False,
+              'description': 'What to search: song, album, artist or music-video. Defaults to song.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'A two-letter store code like us or gb. Defaults to us.'},
+             {'name': 'limit', 'required': False, 'description': 'Results to return, 1 to 200. Defaults to 25.'}]},
+ {'name': 'apple_music_track',
+  'path': '/apple-music/track',
+  'summary': 'Apple Music Track API',
+  'description': 'One Apple Music song: name, artist, album, track number, length, release date, genre, price, preview '
+                 'link and artwork. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call '
+                 'that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'An Apple Music song link: https://music.apple.com/us/song/<name>/<id>, or an album link '
+                             'with ?i=<song id>.'}]},
  {'name': 'apple_product',
   'path': '/apple/product',
   'summary': 'App Store App API',
@@ -92,6 +232,209 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'country',
               'required': False,
               'description': 'Two-letter country code, for example us. Defaults to us.'}]},
+ {'name': 'autoscout24_listing',
+  'path': '/autoscout24/listing',
+  'summary': 'AutoScout24 Listing API',
+  'description': 'One AutoScout24 car listing in full: price, vehicle data (mileage, registration, power, fuel, '
+                 'gearbox, body, colour), equipment list, description, seller and all photos. A sold or removed car is '
+                 'a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 'that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that '
+                 'fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'An autoscout24 listing link (…/offers/<name>-<id>, any AutoScout24 country site) or the '
+                             'listing id.'}]},
+ {'name': 'autoscout24_search',
+  'path': '/autoscout24/search',
+  'summary': 'AutoScout24 Search API',
+  'description': 'Used and new cars for sale on AutoScout24 (Europe) by make and model: price, price rating, mileage, '
+                 'first registration, fuel, gearbox, power, location, dealer and photos. About 20 cars a page. Costs '
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'make',
+              'required': True,
+              'description': "The make as in AutoScout24's links, like bmw, mercedes-benz or volkswagen. An unknown "
+                             'make is a 404.'},
+             {'name': 'model',
+              'required': False,
+              'description': "The model as in AutoScout24's links, like 3-series or golf."},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 200. Defaults to 1.'},
+             {'name': 'sort', 'required': False, 'description': 'Order of the results. Defaults to standard.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Only cars in this market. Leave out for all markets.'},
+             {'name': 'fuel', 'required': False, 'description': 'Fuel type.'},
+             {'name': 'gear', 'required': False, 'description': 'Gearbox.'},
+             {'name': 'min_price',
+              'required': False,
+              'description': 'Lowest price in euros. A whole number from 0 to 100000000.'},
+             {'name': 'max_price',
+              'required': False,
+              'description': 'Highest price in euros. A whole number from 0 to 100000000.'},
+             {'name': 'min_year',
+              'required': False,
+              'description': 'Earliest first-registration year. A whole number from 0 to 2100.'},
+             {'name': 'max_year',
+              'required': False,
+              'description': 'Latest first-registration year. A whole number from 0 to 2100.'},
+             {'name': 'max_mileage',
+              'required': False,
+              'description': 'Highest mileage in km. A whole number from 0 to 10000000.'}]},
+ {'name': 'bluesky_post',
+  'path': '/bluesky/post',
+  'summary': 'Bluesky Post API',
+  'description': 'One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful '
+                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per '
+                 'successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.'}]},
+ {'name': 'bluesky_posts',
+  'path': '/bluesky/posts',
+  'summary': 'Bluesky Posts API',
+  'description': 'The newest posts and reposts of a Bluesky account, 50 per page, with text, counts, media and a '
+                 'cursor for older ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful '
+                 'answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs '
+                 '10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'handle',
+              'required': True,
+              'description': 'A Bluesky handle like bsky.app (a leading @ is fine) or a did:plc identifier.'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'bluesky_profile',
+  'path': '/bluesky/profile',
+  'summary': 'Bluesky Profile API',
+  'description': 'A Bluesky profile: display name, bio, avatar, banner, follower, following and post counts, '
+                 'verification and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is '
+                 '30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'handle',
+              'required': True,
+              'description': 'A Bluesky handle like bsky.app (a leading @ is fine) or a did:plc identifier.'}]},
+ {'name': 'cosmos_collection',
+  'path': '/cosmos/collection',
+  'summary': 'Cosmos Collection API',
+  'description': 'One Cosmos collection: name, link, description, post count, cover image and owner. Costs 10 credits '
+                 'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Cosmos collection link like https://www.cosmos.so/<username>/<collection>.'}]},
+ {'name': 'cosmos_collection_posts',
+  'path': '/cosmos/collection-posts',
+  'summary': 'Cosmos Collection Posts API',
+  'description': 'The posts in a Cosmos collection, 40 per page, with type, date, owner, caption, source link and '
+                 'author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry '
+                 "the owner's username and, when Cosmos knows it, the original source link and author. A successful "
+                 'answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs '
+                 '10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Cosmos collection link like https://www.cosmos.so/<username>/<collection>.'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'cosmos_post',
+  'path': '/cosmos/post',
+  'summary': 'Cosmos Post API',
+  'description': 'One Cosmos post: type, date, owner, caption or text, source link and author, images or video, and '
+                 'product or website details when it has them. Costs 10 credits per successful call. Time limit: 30 '
+                 "seconds (504 UPSTREAM_TIMEOUT after that, not charged). Posts carry the owner's username and, when "
+                 'Cosmos knows it, the original source link and author. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Cosmos post link like https://www.cosmos.so/e/<id>.'}]},
+ {'name': 'cosmos_profile',
+  'path': '/cosmos/profile',
+  'summary': 'Cosmos Profile API',
+  'description': 'A Cosmos profile: name, bio, avatar, website, premium status, post and collection counts and social '
+                 'links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 'that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that '
+                 'fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'handle',
+              'required': True,
+              'description': 'A Cosmos username, up to 40 letters, digits, dots, dashes or underscores (a leading @ is '
+                             'fine).'}]},
+ {'name': 'cosmos_search',
+  'path': '/cosmos/search',
+  'summary': 'Cosmos Search API',
+  'description': 'Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images '
+                 'or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 "that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, "
+                 'when Cosmos knows it, the original source link and author. A successful answer with nothing in it '
+                 '(for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful '
+                 'call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is '
+                 'not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'cosmos_user_collections',
+  'path': '/cosmos/user-collections',
+  'summary': 'Cosmos User Collections API',
+  'description': "A Cosmos user's public collections, 20 per page, with name, link, description, post count and cover "
+                 'image. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 'that, not charged). Each page is one call, charged separately. A successful answer with nothing in '
+                 'it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per '
+                 'successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'handle',
+              'required': True,
+              'description': 'A Cosmos username, up to 40 letters, digits, dots, dashes or underscores (a leading @ is '
+                             'fine).'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'cosmos_user_posts',
+  'path': '/cosmos/user-posts',
+  'summary': 'Cosmos User Posts API',
+  'description': "A Cosmos user's public posts, 40 per page, with type, date, caption, source link and author, and "
+                 'images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 "after that, not charged). Each page is one call, charged separately. Posts carry the owner's "
+                 'username and, when Cosmos knows it, the original source link and author. A successful answer with '
+                 'nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits '
+                 'per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'handle',
+              'required': True,
+              'description': 'A Cosmos username, up to 40 letters, digits, dots, dashes or underscores (a leading @ is '
+                             'fine).'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'creator_emails',
+  'path': '/social-profiles/emails',
+  'summary': 'Creator Emails API',
+  'description': "Public contact emails for a creator, found from a handle: the profile's own text and links, the "
+                 'link-in-bio pages it points to and the homepages of the websites linked there, each email with the '
+                 'place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after '
+                 'the profile loaded, you get the emails found so far with a warning and partial: true; a profile that '
+                 'does not load in time returns 504. An empty emails list is a normal answer (many creators publish '
+                 'none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that '
+                 'were read. Twitter reads need a scraper account on our side and can answer 503 when none is '
+                 'available; that answer is never charged. Costs 10 credits per successful call. The time limit is 30 '
+                 'seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'platform',
+              'required': True,
+              'description': "The creator's platform: instagram, tiktok, youtube, twitter, linkedin, twitch or "
+                             'facebook.'},
+             {'name': 'handle',
+              'required': True,
+              'description': "The creator's handle (a leading @ is fine), or a link to their profile. For YouTube, a "
+                             'channel id, @handle or channel link.'}]},
  {'name': 'domain_age_checker',
   'path': '/seo/domain-age',
   'summary': 'Domain Age API',
@@ -124,6 +467,56 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'exists. Catch-all domains accept every address, so a valid result there is not a guarantee.',
   'credits': 10,
   'params': [{'name': 'email', 'required': True, 'description': 'Email address. Enter one email address.'}]},
+ {'name': 'github_contributions',
+  'path': '/github/contributions',
+  'summary': 'GitHub Contributions API',
+  'description': "A user's last year of contributions: the total and a count and level for each day. Costs 10 credits "
+                 'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A GitHub username, up to 39 characters (a leading @ is fine).'}]},
+ {'name': 'github_trending',
+  'path': '/github/trending',
+  'summary': 'GitHub Trending Repositories API',
+  'description': 'The repositories trending on GitHub today, this week or this month, optionally for one language: '
+                 'rank, description, stars gained and totals. Costs 10 credits per successful call. Time limit: 30 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The '
+                 'time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'language',
+              'required': False,
+              'description': 'A GitHub language slug like python, c++ or typescript. Leave out for all languages.'},
+             {'name': 'since', 'required': False, 'description': 'daily, weekly or monthly. Defaults to daily.'}]},
+ {'name': 'github_trending_developers',
+  'path': '/github/trending/developers',
+  'summary': 'GitHub Trending Developers API',
+  'description': 'The developers trending on GitHub today, this week or this month, optionally for one language, with '
+                 'the popular repository that put them there. Costs 10 credits per successful call. Time limit: 30 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The '
+                 'time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'language',
+              'required': False,
+              'description': 'A GitHub language slug like python, c++ or typescript. Leave out for all languages.'},
+             {'name': 'since', 'required': False, 'description': 'daily, weekly or monthly. Defaults to daily.'}]},
+ {'name': 'google_ads_ad',
+  'path': '/google/ads-transparency/ad',
+  'summary': 'Google Ads Transparency Ad API',
+  'description': 'One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and '
+                 'every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful '
+                 'call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ',
+  'credits': 10,
+  'params': [{'name': 'advertiser_id',
+              'required': True,
+              'description': 'The advertiser id, like AR16735076323512287233.'},
+             {'name': 'creative_id',
+              'required': True,
+              'description': "The ad's creative id, like CR08484288644310368257 (from the ads endpoint)."}]},
  {'name': 'google_ads_ads',
   'path': '/google/ads-transparency/ads',
   'summary': 'Google Ads Transparency Ads API',
@@ -220,6 +613,20 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'language',
               'required': False,
               'description': 'Language code like en or en-US. Defaults to en.'}]},
+ {'name': 'google_goto',
+  'path': '/google/goto',
+  'summary': 'Google Link Resolver API',
+  'description': 'The address a Google result link points to. Send a google.com /goto or /url link and get the '
+                 'destination, the last HTTP status and the number of hops. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The destination page itself is '
+                 "never requested, only Google's redirect. A /url?q= link is decoded without a request. The whole "
+                 'chain has a 25 second limit. Costs 10 credits per successful call. The time limit is 30 seconds. A '
+                 'call that fails is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Google /goto or /url link, like https://www.google.com/url?q=https://example.com or '
+                             'just /url?q=... (https on google.com only).'}]},
  {'name': 'google_hotels',
   'path': '/google/hotels',
   'summary': 'Google Hotels API',
@@ -471,6 +878,25 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'language',
               'required': False,
               'description': 'Language code like en or en-US. Defaults to en.'}]},
+ {'name': 'google_search_light',
+  'path': '/google/search/light',
+  'summary': 'Google Search Light API',
+  'description': "Google's organic web results only, from its lighter results page: position, title, link, domain and "
+                 'snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: '
+                 '70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged '
+                 'separately. Read through a paid unblocker, so a call can take about 20 seconds. The time limit is 70 '
+                 'seconds.',
+  'credits': 25,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'page',
+              'required': False,
+              'description': 'Results page, 1 to 10 (10 results per page). Defaults to 1.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'google_trends_autocomplete',
   'path': '/google/trends/autocomplete',
   'summary': 'Google Trends Autocomplete API',
@@ -490,6 +916,55 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'too little data to chart.',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search term. Type one search term.'}]},
+ {'name': 'home_depot_product',
+  'path': '/homedepot/product',
+  'summary': 'Home Depot Product API',
+  'description': 'One Home Depot product: title, brand, model, price, rating, reviews, UPC, store SKU, description, '
+                 'highlights, bullet points, categories, buyable and discontinued flags, and all images. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Send id or url. An unknown item is a 404. Costs 10 credits per successful call. The time limit is 30 '
+                 'seconds. A call that fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'id', 'required': False, 'description': 'The 9-digit Home Depot item id, like 325479354.'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of id: a homedepot.com product link (/p/...).'}]},
+ {'name': 'home_depot_search',
+  'path': '/homedepot/search',
+  'summary': 'Home Depot Search API',
+  'description': 'Products on homedepot.com for a search: title, brand, model, price and original price, rating, '
+                 'review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. '
+                 'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, '
+                 'charged separately. Some searches open a Home Depot category page instead of a results page (type is '
+                 'category in the answer). Category pages have 12 products a page (page_size in the answer); a '
+                 'department page that lists its own products has page 1 only, and page 2 or later is a 400. Home '
+                 'Depot answers only on US residential exits, which is why this costs the proxied tier. Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 30. Defaults to 1.'}]},
+ {'name': 'idealista_search',
+  'path': '/idealista/search',
+  'summary': 'Idealista Search API',
+  'description': 'Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, '
+                 'description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. '
+                 'Each page is one call, charged separately. Idealista answers only on Spanish residential exits, '
+                 'which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 30 '
+                 'seconds. A call that fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'location',
+              'required': False,
+              'description': "Idealista's location slug, the part after /venta-viviendas/ in its links, like "
+                             'madrid-madrid or barcelona-barcelona. An unknown place is a 404.'},
+             {'name': 'operation', 'required': False, 'description': 'sale or rent. Defaults to sale.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 60. Defaults to 1.'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of location: an idealista.com homes search link, like '
+                             'https://www.idealista.com/alquiler-viviendas/barcelona-barcelona/pagina-2.htm. Its '
+                             'operation and page are used.'}]},
  {'name': 'instagram_highlight_viewer',
   'path': '/instagram/highlights',
   'summary': 'Instagram Highlights API',
@@ -523,6 +998,323 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'username',
               'required': True,
               'description': 'Instagram username. Type a username with or without the @, or paste a profile link.'}]},
+ {'name': 'kleinanzeigen_search',
+  'path': '/kleinanzeigen/search',
+  'summary': 'Kleinanzeigen Search API',
+  'description': 'Classified ads on Kleinanzeigen (Germany, formerly eBay Kleinanzeigen) by keywords: title, price, '
+                 'location, date, description snippet, photo and link. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged '
+                 'separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails '
+                 '(not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 50. Defaults to 1.'},
+             {'name': 'sort', 'required': False, 'description': 'newest (the default) or price_low.'},
+             {'name': 'min_price',
+              'required': False,
+              'description': 'Lowest price in euros. A whole number from 0 to 100000000.'},
+             {'name': 'max_price',
+              'required': False,
+              'description': 'Highest price in euros. A whole number from 0 to 100000000.'},
+             {'name': 'location_id',
+              'required': False,
+              'description': "Kleinanzeigen's numeric location id, like 3331 for Berlin. A whole number from 0 to "
+                             '99999999.'}]},
+ {'name': 'kwai_post',
+  'path': '/kwai/post',
+  'summary': 'Kwai Post API',
+  'description': 'One Kwai post: caption, hashtags, date, views, likes, comments, shares, length, size, cover, video '
+                 'link and author. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). The video and cover links are Kwai CDN links: save the file if you need '
+                 'it, do not rely on the link staying valid. Costs 10 credits per successful call. The time limit is '
+                 '30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Kwai post link like https://www.kwai.com/@<user>/video/<id>.'}]},
+ {'name': 'kwai_posts',
+  'path': '/kwai/posts',
+  'summary': 'Kwai Posts API',
+  'description': "A Kwai account's posts, 20 per page, newest first, with caption, hashtags, date, views, likes, "
+                 'comments, shares, size, cover and video link. Pinned post ids are listed separately, on the first '
+                 'page only. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 "that, not charged). Each page is one call, charged separately. A private account's posts are "
+                 'answered with an error and are not charged. The video and cover links are Kwai CDN links: save the '
+                 'file if you need it, do not rely on the link staying valid. A successful answer with nothing in it '
+                 '(for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful '
+                 'call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is '
+                 'not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Kwai handle, 2 to 40 letters, digits, periods, underscores or hyphens (a leading @ is '
+                             'fine).'},
+             {'name': 'cursor',
+              'required': False,
+              'description': "The next_cursor from the previous page's response."}]},
+ {'name': 'kwai_profile',
+  'path': '/kwai/profile',
+  'summary': 'Kwai Profile API',
+  'description': 'A Kwai profile: name, bio, avatar, verification, whether it is private, and follower, following, '
+                 'like and post counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). A private account still returns its profile, with private '
+                 'set to true. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails '
+                 '(not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Kwai handle, 2 to 40 letters, digits, periods, underscores or hyphens (a leading @ is '
+                             'fine).'}]},
+ {'name': 'link_in_bio_page',
+  'path': '/linkinbio',
+  'summary': 'Link in Bio API',
+  'description': 'A link-in-bio page from Linktree, Komi, Pillar or link.me: name, bio, avatar, verification, its '
+                 'links and its social profiles, in one shape for all four. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each platform fills different '
+                 'fields: verified is always null on Komi, bio is always null on Pillar, and any page can come back '
+                 'with no links. The platform field says which one answered. A successful answer with nothing in it '
+                 '(for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful '
+                 'call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is '
+                 'not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A profile page like https://linktr.ee/<name>, https://<name>.komi.io, '
+                             'https://pillar.io/<name> or https://link.me/<name>.'}]},
+ {'name': 'olx_offer',
+  'path': '/olx/offer',
+  'summary': 'OLX Offer API',
+  'description': 'One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), '
+                 'location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an '
+                 'id from another OLX site is a 404. Costs 10 credits per successful call. The time limit is 30 '
+                 'seconds. A call that fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'id', 'required': True, 'description': 'The numeric OLX offer id, from the search endpoint.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Which OLX site: pl (olx.pl), ro, pt, bg, ua or kz. Defaults to pl.'}]},
+ {'name': 'olx_search',
+  'path': '/olx/search',
+  'summary': 'OLX Search API',
+  'description': 'Classified ads on OLX (Poland, Romania, Portugal, Bulgaria, Ukraine, Kazakhstan) by keywords or '
+                 'category: title, price, location, date, seller, photos and link. 40 ads a page. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query, '
+                 'category_id or both. Each page is one call, charged separately. Costs 10 credits per successful '
+                 'call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': False, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Which OLX site: pl (olx.pl), ro, pt, bg, ua or kz. Defaults to pl.'},
+             {'name': 'category_id', 'required': False, 'description': "OLX's numeric category id."},
+             {'name': 'sort',
+              'required': False,
+              'description': "Order of the results. Defaults to OLX's relevance order."},
+             {'name': 'min_price',
+              'required': False,
+              'description': "Lowest price. In the site's currency, 0 to 1000000000."},
+             {'name': 'max_price',
+              'required': False,
+              'description': "Highest price. In the site's currency, 0 to 1000000000."},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 25. Defaults to 1.'}]},
+ {'name': 'pinterest_board',
+  'path': '/pinterest/board',
+  'summary': 'Pinterest Board API',
+  'description': "A Pinterest board's details (owner, pin count, followers, sections, cover) and its pins, with a "
+                 'cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). Each page is one call, charged separately. Logged-out Pinterest gives '
+                 'these pins an obfuscated e1_ id and no url, so they usually carry no url and an id that '
+                 '/pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful answer with '
+                 'nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits '
+                 'per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Pinterest board link like https://www.pinterest.com/<username>/<board>/.'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'pinterest_boards',
+  'path': '/pinterest/boards',
+  'summary': 'Pinterest Boards API',
+  'description': 'The boards of a Pinterest user, about 25 per page, with pin counts, followers and cover image. Costs '
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately. A successful answer with nothing in it (for '
+                 'example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. '
+                 'The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Pinterest username, 1 to 30 letters, digits or underscores (a leading @ is fine).'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'pinterest_pin',
+  'path': '/pinterest/pin',
+  'summary': 'Pinterest Pin API',
+  'description': 'One Pinterest pin: title, description, image, video, outbound link, saves, comments, pinner and '
+                 'board. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 'that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that '
+                 'fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Pinterest pin link like https://www.pinterest.com/pin/<id>/.'}]},
+ {'name': 'pinterest_profile',
+  'path': '/pinterest/profile',
+  'summary': 'Pinterest Profile API',
+  'description': 'A Pinterest profile: name, about text, avatar, website, follower, following, pin and board counts, '
+                 'and monthly views. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is '
+                 '30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Pinterest username, 1 to 30 letters, digits or underscores (a leading @ is fine).'}]},
+ {'name': 'pinterest_search',
+  'path': '/pinterest/search',
+  'summary': 'Pinterest Search API',
+  'description': 'Pins matching a search, about 15 to 25 per page: image, title, description, link, pinner and '
+                 'reaction count, with a cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds '
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. '
+                 'Logged-out Pinterest gives these pins an obfuscated e1_ id and no url, so they usually carry no url '
+                 'and an id that /pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful '
+                 'answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs '
+                 '10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'pinterest_topic',
+  'path': '/pinterest/topic',
+  'summary': 'Pinterest Topic API',
+  'description': 'A Pinterest idea topic: followers, breadcrumbs, refinements, related topics, trending searches and '
+                 'related boards. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call '
+                 'that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Pinterest topic link like https://www.pinterest.com/ideas/<name>/<id>/.'}]},
+ {'name': 'pinterest_user_pins',
+  'path': '/pinterest/user-pins',
+  'summary': 'Pinterest User Pins API',
+  'description': 'The pins a Pinterest user created, about 25 per page, newest first. Costs 10 credits per successful '
+                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, '
+                 'charged separately. A successful answer with nothing in it (for example an account with no posts) is '
+                 'still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call '
+                 'that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Pinterest username, 1 to 30 letters, digits or underscores (a leading @ is fine).'},
+             {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
+ {'name': 'rumble_channel',
+  'path': '/rumble/channel',
+  'summary': 'Rumble Channel API',
+  'description': 'A Rumble channel: name, followers, verification and its videos, one page at a time, with length, '
+                 'date, views, likes, dislikes and comments. Costs 10 credits per successful call. Time limit: 30 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. '
+                 'has_next says whether another page exists. A successful answer with nothing in it (for example an '
+                 'account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Rumble channel link like https://rumble.com/c/<name> or '
+                             'https://rumble.com/user/<name>.'},
+             {'name': 'page', 'required': False, 'description': 'Which page of videos, from 1. Defaults to 1.'}]},
+ {'name': 'rumble_video',
+  'path': '/rumble/video',
+  'summary': 'Rumble Video API',
+  'description': 'One Rumble video: title, channel, length, resolution, thumbnail and embed link. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Rumble video link like https://rumble.com/v<id>-<title>.html.'}]},
+ {'name': 'scholar_papers_author',
+  'path': '/scholar/papers/author',
+  'summary': 'Researcher Profile API',
+  'description': "A researcher's profile: name, affiliations, paper and citation counts, h-index, ORCID and other ids, "
+                 'and their most cited papers. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is '
+                 'filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph '
+                 'shape (paperId, citationCount, externalIds, authors). An author that cannot be found returns 404 and '
+                 'is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on '
+                 'top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'An OpenAlex author id like A5103024730 (from Researcher Search), or an ORCID like '
+                             '0000-0002-7794-2085 (a orcid.org or openalex.org link works too).'},
+             {'name': 'limit',
+              'required': False,
+              'description': 'Most cited papers to include, 1 to 100. Defaults to 10.'}]},
+ {'name': 'scholar_papers_author_search',
+  'path': '/scholar/papers/author/search',
+  'summary': 'Researcher Search API',
+  'description': 'Find researchers by name: matching author profiles with their id, affiliations, paper and citation '
+                 'counts and h-index. Use the id with Researcher Profile. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI '
+                 'that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow '
+                 'an academic-graph shape (paperId, citationCount, externalIds, authors). Returns one page only: there '
+                 'is no offset, so next is always null. The backend allows 30 requests a minute per IP, and the '
+                 'gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits '
+                 'per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'limit', 'required': False, 'description': 'Authors to return, 1 to 50. Defaults to 10.'}]},
+ {'name': 'scholar_papers_paper',
+  'path': '/scholar/papers/paper',
+  'summary': 'Research Paper Details API',
+  'description': 'One paper in full: title, year, abstract, venue, citation count, open-access PDF link, DOI and other '
+                 'ids, authors, and up to 25 of the papers it cites. Costs 10 credits per successful call. Time limit: '
+                 '30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that '
+                 'OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an '
+                 'academic-graph shape (paperId, citationCount, externalIds, authors). A paper that cannot be found '
+                 'returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has '
+                 'its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful '
+                 'call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is '
+                 'not charged.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'An OpenAlex paper id like W2626778328, an openalex.org link to one, or a DOI '
+                             '(10.1126/science.1231143, doi:10..., or a doi.org link).'}]},
+ {'name': 'scholar_papers_search',
+  'path': '/scholar/papers/search',
+  'summary': 'Research Paper Search API',
+  'description': 'Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, '
+                 'open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI '
+                 'that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow '
+                 'an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, '
+                 'charged separately. total is the number of matches, and next is the offset of the following page '
+                 '(null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own '
+                 'limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. '
+                 'The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'limit', 'required': False, 'description': 'Papers per page, 1 to 100. Defaults to 10.'},
+             {'name': 'offset',
+              'required': False,
+              'description': 'Papers to skip, 0 to 9999. Defaults to 0. Use the next value from the response for the '
+                             'following page.'},
+             {'name': 'year',
+              'required': False,
+              'description': 'One year (2020), a range (2018-2022), or open-ended (2020- for 2020 and later, -2015 for '
+                             '2015 and earlier). Years start at 1000.'},
+             {'name': 'fields',
+              'required': False,
+              'description': 'Comma-separated fields to keep in each paper: paperId, title, year, abstract, venue, '
+                             'citationCount, referenceCount, openAccessPdf, externalIds, authors, url. Defaults to '
+                             'all.'}]},
  {'name': 'snapchat_profile_viewer',
   'path': '/snapchat/profile',
   'summary': 'Snapchat Profile API',
@@ -533,6 +1325,202 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'username',
               'required': True,
               'description': 'Snapchat username. Enter a username, with or without the @.'}]},
+ {'name': 'snapchat_spotlight',
+  'path': '/snapchat/spotlight',
+  'summary': 'Snapchat Spotlight API',
+  'description': 'One Snapchat Spotlight video: creator, description, upload date, views, likes, comments, shares, '
+                 'recommends, video and thumbnail links, sound and topics. Costs 10 credits per successful call. Time '
+                 "limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The description is Snapchat's own "
+                 'auto-generated summary of the video. The caption and transcript are null when the video has none. An '
+                 'id that does not exist returns 404. Costs 10 credits per successful call. The time limit is 30 '
+                 'seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotlight link like https://www.snapchat.com/spotlight/<id> or '
+                             'https://www.snapchat.com/@<creator>/spotlight/<id>.'}]},
+ {'name': 'snapchat_spotlight_comments',
+  'path': '/snapchat/spotlight/comments',
+  'summary': 'Snapchat Spotlight Comments API',
+  'description': 'The comments Snapchat shows a logged-out visitor under a Spotlight video: the total, and the first '
+                 'page (about 20 to 25) with text, author, likes, replies and time. Costs 10 credits per successful '
+                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page is '
+                 'public: later pages are not available without the app, so has_more can be true while there is no way '
+                 'to read on. Author names are Snapchat display names. A successful answer with nothing in it (for '
+                 'example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. '
+                 'The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotlight link like https://www.snapchat.com/spotlight/<id> or '
+                             'https://www.snapchat.com/@<creator>/spotlight/<id>.'}]},
+ {'name': 'soundcloud_artist',
+  'path': '/soundcloud/artist',
+  'summary': 'SoundCloud Artist API',
+  'description': 'A SoundCloud profile: name, bio, city, avatar, follower, following, track, playlist and like counts, '
+                 'and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call '
+                 'that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A SoundCloud profile link like https://soundcloud.com/<user>.'}]},
+ {'name': 'soundcloud_track',
+  'path': '/soundcloud/track',
+  'summary': 'SoundCloud Track API',
+  'description': 'One SoundCloud track: plays, likes, reposts, comments, downloads, genre, tags, length, label, '
+                 'license, release data and the artist. Costs 10 credits per successful call. Time limit: 30 seconds '
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit '
+                 'is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A SoundCloud track link like https://soundcloud.com/<user>/<track>.'}]},
+ {'name': 'soundcloud_tracks',
+  'path': '/soundcloud/tracks',
+  'summary': 'SoundCloud Tracks API',
+  'description': "An artist's tracks, 20 per page, newest first, with plays, likes, reposts, comments and release "
+                 'data. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, '
+                 'not charged). Each page is one call, charged separately. A successful answer with nothing in it (for '
+                 'example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. '
+                 'The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A SoundCloud profile link like https://soundcloud.com/<user>.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': "The next_cursor from the previous page's response."}]},
+ {'name': 'spotify_album',
+  'path': '/spotify/album',
+  'summary': 'Spotify Album API',
+  'description': 'A Spotify album: name, label, release date, copyright, cover, artists and the track list. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, '
+                 'rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotify album link like https://open.spotify.com/album/<id>.'}]},
+ {'name': 'spotify_artist',
+  'path': '/spotify/artist',
+  'summary': 'Spotify Artist API',
+  'description': 'A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, '
+                 'top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: '
+                 '30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The '
+                 'time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotify artist link like https://open.spotify.com/artist/<id>.'}]},
+ {'name': 'spotify_episodes',
+  'path': '/spotify/episodes',
+  'summary': 'Spotify Episodes API',
+  'description': "A podcast's episodes, 50 per page, newest first, with title, description, date and length. Costs 10 "
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Each page is one call, charged separately. Episodes of Spotify-exclusive shows can come back marked '
+                 'restricted. A successful answer with nothing in it (for example an account with no posts) is still '
+                 'charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that '
+                 'fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotify show link like https://open.spotify.com/show/<id>.'},
+             {'name': 'offset',
+              'required': False,
+              'description': 'How many items to skip, for the next page. Defaults to 0.'}]},
+ {'name': 'spotify_playlist',
+  'path': '/spotify/playlist',
+  'summary': 'Spotify Playlist API',
+  'description': 'A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs '
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotify playlist link like https://open.spotify.com/playlist/<id>.'},
+             {'name': 'offset',
+              'required': False,
+              'description': 'How many items to skip, for the next page. Defaults to 0.'}]},
+ {'name': 'spotify_podcast',
+  'path': '/spotify/podcast',
+  'summary': 'Spotify Podcast API',
+  'description': 'A Spotify podcast: name, publisher, description, rating and rating count, topics and cover. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, '
+                 'rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotify show link like https://open.spotify.com/show/<id>.'}]},
+ {'name': 'spotify_search',
+  'path': '/spotify/search',
+  'summary': 'Spotify Search API',
+  'description': 'Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful '
+                 'answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs '
+                 '10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'type',
+              'required': False,
+              'description': 'What to search: all, tracks, artists, albums, playlists, podcasts or episodes. Defaults '
+                             'to all.'},
+             {'name': 'limit', 'required': False, 'description': 'Results per type, 1 to 30. Defaults to 10.'}]},
+ {'name': 'spotify_track',
+  'path': '/spotify/track',
+  'summary': 'Spotify Track API',
+  'description': 'One Spotify track: play count, length, explicit flag, track number, artists and album. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'play_count can be null for some tracks. Costs 10 credits per successful call. The time limit is 30 '
+                 'seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Spotify track link like https://open.spotify.com/track/<id>.'}]},
+ {'name': 'telegram_channel',
+  'path': '/telegram/channel',
+  'summary': 'Telegram Channel API',
+  'description': 'A public Telegram channel: title, description, photo, exact subscriber count and verification. Costs '
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Only public channels with a web preview work. Costs 10 credits per successful call. The '
+                 'time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'channel',
+              'required': True,
+              'description': 'A public channel name like durov (a leading @ is fine) or a t.me link to it.'}]},
+ {'name': 'telegram_post',
+  'path': '/telegram/post',
+  'summary': 'Telegram Post API',
+  'description': 'One post of a public channel: text, date, views (the rounded figure Telegram shows, with '
+                 'views_text), author, forwarded-from, reply, media and link preview. Costs 10 credits per successful '
+                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per '
+                 'successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url', 'required': True, 'description': 'A public post link like https://t.me/<channel>/<id>.'}]},
+ {'name': 'telegram_posts',
+  'path': '/telegram/posts',
+  'summary': 'Telegram Posts API',
+  'description': "A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views "
+                 'are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Each page is one call, charged separately. A successful answer with nothing in it (for example an '
+                 'account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'channel',
+              'required': True,
+              'description': 'A public channel name like durov (a leading @ is fine) or a t.me link to it.'},
+             {'name': 'before',
+              'required': False,
+              'description': "The next_before value from the previous page's response, to get older posts."}]},
  {'name': 'tiktok_engagement_rate_calculator',
   'path': '/tiktok/engagement',
   'summary': 'TikTok Engagement Rate API',
@@ -576,6 +1564,104 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'username',
               'required': True,
               'description': 'TikTok username. Type a username with or without the @, or paste a profile link.'}]},
+ {'name': 'twitch_channel',
+  'path': '/twitch/channel',
+  'summary': 'Twitch Channel API',
+  'description': 'A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links '
+                 'and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time '
+                 "limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's "
+                 'integrity check fails from a datacenter IP, and the rest of the profile still comes back. Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate '
+                 'limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Twitch login, 1 to 25 letters, digits or underscores (a leading @ is fine).'}]},
+ {'name': 'twitch_clip',
+  'path': '/twitch/clip',
+  'summary': 'Twitch Clip API',
+  'description': 'One Twitch clip: title, views, length, date, language, thumbnail, broadcaster, who clipped it, game '
+                 'and the video it came from. No transcript. Costs 10 credits per successful call. Time limit: 30 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The '
+                 'time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Twitch clip link: https://clips.twitch.tv/<slug> or '
+                             'https://www.twitch.tv/<channel>/clip/<slug>.'}]},
+ {'name': 'twitch_schedule',
+  'path': '/twitch/schedule',
+  'summary': 'Twitch Schedule API',
+  'description': "A channel's scheduled streams: title, start and end, categories and whether each is cancelled. Costs "
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). has_schedule is false when the channel has no schedule. That answer is still charged 10 '
+                 'credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not '
+                 'found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Twitch login, 1 to 25 letters, digits or underscores (a leading @ is fine).'}]},
+ {'name': 'twitch_videos',
+  'path': '/twitch/videos',
+  'summary': 'Twitch Videos API',
+  'description': "A channel's newest past broadcasts, highlights and uploads with title, date, length, views, game and "
+                 'thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 'that, not charged). Twitch gives no further pages: one call returns up to 100 of the newest videos. '
+                 'has_more says whether older ones exist. A successful answer with nothing in it (for example an '
+                 'account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Twitch login, 1 to 25 letters, digits or underscores (a leading @ is fine).'},
+             {'name': 'limit', 'required': False, 'description': 'Videos to return, 1 to 100. Defaults to 30.'}]},
+ {'name': 'twitter_profile',
+  'path': '/twitter/profile',
+  'summary': 'X (Twitter) Profile API',
+  'description': 'A public X account: name, bio, location, website, avatar, banner, follower, following, post, like '
+                 'and media counts, verified and private flags, join date and pinned post ids. No X account needed. '
+                 'Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Send username or url. An unknown or suspended account is a 404. Costs 10 credits per '
+                 'successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream '
+                 'error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': False,
+              'description': 'An X handle, up to 15 letters, digits or underscores (a leading @ is fine).'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of username: an x.com or twitter.com profile link.'}]},
+ {'name': 'twitter_tweet',
+  'path': '/twitter/tweet',
+  'summary': 'X (Twitter) Post API',
+  'description': 'One X post: text, time, language, author, likes, reply count, hashtags, mentions, links, photos and '
+                 'videos (with the MP4 link), and the quoted post. Costs 10 credits per successful call. Time limit: '
+                 '30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or tweet_id. A deleted or '
+                 'private post is a 404. View and repost counts are not in this answer; the posts endpoint has them. '
+                 'Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, '
+                 'blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': False,
+              'description': 'An x.com or twitter.com post link (…/<user>/status/<id>).'},
+             {'name': 'tweet_id', 'required': False, 'description': 'Instead of url: the numeric post id.'}]},
+ {'name': 'twitter_tweets',
+  'path': '/twitter/tweets',
+  'summary': 'X (Twitter) Posts API',
+  'description': "An X account's latest posts: text, date, likes, replies, reposts, views, reply/repost/quote flags, "
+                 'hashtags and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Send username or url. Reposts are included (isRetweet is '
+                 'true). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not '
+                 'found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': False,
+              'description': 'An X handle, up to 15 letters, digits or underscores (a leading @ is fine).'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of username: an x.com or twitter.com profile link.'},
+             {'name': 'limit', 'required': False, 'description': 'How many posts, 1 to 100. Defaults to 20.'}]},
  {'name': 'walmart_keyword_tool',
   'path': '/walmart/autocomplete',
   'summary': 'Walmart Autocomplete API',
@@ -628,6 +1714,53 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'domain',
               'required': True,
               'description': 'Domain name. Enter a domain such as example.com. Links are cleaned up for you.'}]},
+ {'name': 'weibo_comments',
+  'path': '/weibo/comments',
+  'summary': 'Weibo Comments API',
+  'description': 'Comments on a Weibo post: text, author, time and like count, with a cursor for the next page. Costs '
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time '
+                 'limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'A Weibo post id (numeric like 5375068964397170, or short like RvuSYirU6) or its '
+                             'weibo.com / m.weibo.cn link.'},
+             {'name': 'cursor', 'required': False, 'description': 'The next_cursor from the previous page.'}]},
+ {'name': 'weibo_post',
+  'path': '/weibo/post',
+  'summary': 'Weibo Post API',
+  'description': 'One Weibo post: text, author, time, repost, comment and like counts, images, posting app and region. '
+                 'Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not '
+                 'found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'A Weibo post id (numeric like 5375068964397170, or short like RvuSYirU6) or its '
+                             'weibo.com / m.weibo.cn link.'}]},
+ {'name': 'weibo_profile',
+  'path': '/weibo/profile',
+  'summary': 'Weibo Profile API',
+  'description': "A Weibo user's public profile: name, bio, location, gender, follower, following and post counts, "
+                 'verification, avatar and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Send uid or screen_name; uid wins when both are sent. '
+                 'Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, '
+                 'blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'uid', 'required': False, 'description': 'The numeric Weibo user id.'},
+             {'name': 'screen_name',
+              'required': False,
+              'description': "Instead of uid: the user's screen name, up to 40 characters."}]},
+ {'name': 'weibo_trending',
+  'path': '/weibo/trending',
+  'summary': 'Weibo Trending API',
+  'description': "Weibo's hot search list right now: rank, topic, heat score, label and link. Costs 10 credits per "
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': []},
  {'name': 'x_video_transcript',
   'path': '/twitter/transcript',
   'summary': 'X Video Transcript API',
@@ -640,6 +1773,47 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'X post link. Paste the link of a post that has a video. x.com and twitter.com links both '
                              'work.'}]},
+ {'name': 'yahoo_finance_chart',
+  'path': '/yahoo-finance/chart',
+  'summary': 'Yahoo Finance Chart API',
+  'description': 'Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a '
+                 'range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits '
+                 'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo '
+                 'keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range '
+                 'fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; '
+                 'the interval field in the answer says which. An unknown ticker is a 404. Costs 10 credits per '
+                 'successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream '
+                 'error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'symbol',
+              'required': True,
+              'description': 'One ticker, like AAPL, BRK-B, ^GSPC, EURUSD=X or BTC-USD.'},
+             {'name': 'range', 'required': False, 'description': 'How far back. Defaults to 1mo.'},
+             {'name': 'interval', 'required': False, 'description': 'Time between points. Defaults to 1d.'}]},
+ {'name': 'yahoo_finance_quote',
+  'path': '/yahoo-finance/quote',
+  'summary': 'Yahoo Finance Quote API',
+  'description': 'Live quotes for up to 50 tickers (stocks, ETFs, indexes, currencies, crypto): price, change, day '
+                 'range, volume, pre- and after-market price, market cap, 52-week range, averages, P/E, EPS, dividend, '
+                 'analyst rating and earnings date. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Unknown tickers are listed in not_found. A call where '
+                 'every ticker is unknown still answers with an empty quotes list and is charged 10 credits. Costs 10 '
+                 'credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or '
+                 'upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'symbols',
+              'required': True,
+              'description': '1 to 50 tickers, comma separated, like AAPL,MSFT,BTC-USD,^GSPC.'}]},
+ {'name': 'yahoo_finance_search',
+  'path': '/yahoo-finance/search',
+  'summary': 'Yahoo Finance Search API',
+  'description': 'Tickers and news matching a company name or ticker: symbol, name, type, exchange, sector and '
+                 'industry, plus recent news with publisher, link, time and related tickers. Up to 10 of each. Costs '
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not '
+                 'found, blocked or upstream error) is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'}]},
  {'name': 'youtube_banner_downloader',
   'path': '/youtube/channel/banner',
   'summary': 'YouTube Channel Banner API',
@@ -928,6 +2102,18 @@ class SyncMethods:
         """Your current balance. Free: it does not cost a credit, but it counts toward the rate limit."""
         return self._get("/account/credits", {})
 
+    def airbnb_listing(self, listing_id: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 70 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/airbnb/listing", {"listing_id": listing_id, "url": url})
+
+    def airbnb_reviews(self, listing_id: Optional[str] = None, url: Optional[str] = None, page: Optional[str] = None, sort: Optional[str] = None) -> Any:
+        """Reviews of one Airbnb listing, 50 a page: rating, text, language, date, reviewer (first name, avatar, time on Airbnb), host response and photos, plus the total and the review topics. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 70 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/airbnb/reviews", {"listing_id": listing_id, "url": url, "page": page, "sort": sort})
+
+    def airbnb_search(self, location: str, check_in: Optional[str] = None, check_out: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, currency: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 70 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/airbnb/search", {"location": location, "check_in": check_in, "check_out": check_out, "adults": adults, "children": children, "currency": currency, "cursor": cursor})
+
     def amazon_best_sellers_viewer(self, category_id: str) -> Any:
         """See the top-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com only, and the list changes through the day. A wrong category id returns no results."""
         return self._get("/amazon/bestsellers", {"category_id": category_id})
@@ -939,6 +2125,10 @@ class SyncMethods:
     def amazon_offers(self, asin: Optional[str] = None, url: Optional[str] = None, domain: Optional[str] = None, page: Optional[str] = None) -> Any:
         """Every seller's offer for an Amazon product, 10 per page: price, condition, delivery, ships from, sold by and whether Amazon fulfils it, plus the featured offer and the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send asin or url. amazon.com only for now. Each page is one call, charged separately."""
         return self._get("/amazon/offers", {"asin": asin, "url": url, "domain": domain, "page": page})
+
+    def amazon_product(self, url: str, timeout: Optional[str] = None) -> Any:
+        """One Amazon product page as JSON: title, price, availability, seller, images, description, feature bullets, technical details and specifications, plus the star rating, rating breakdown and number of ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The page is fetched from the Amazon site in the link, by ASIN. Amazon sometimes answers with a variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the variant, so compare them before saving a price. amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no highlights."""
+        return self._get("/amazon/products", {"url": url, "timeout": timeout})
 
     def amazon_product_search(self, query: str, page: Optional[str] = None) -> Any:
         """Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price."""
@@ -952,9 +2142,77 @@ class SyncMethods:
         """Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results are from the US App Store. The order is the store's own and changes over time."""
         return self._get("/apple/search", {"query": query})
 
+    def apple_music_album(self, url: str) -> Any:
+        """An Apple Music album: name, artist, release date, genre, copyright, price, artwork and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/apple-music/album", {"url": url})
+
+    def apple_music_artist(self, url: str) -> Any:
+        """An Apple Music artist: name, genre, link and the artist's albums and songs. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/apple-music/artist", {"url": url})
+
+    def apple_music_search(self, query: str, type: Optional[str] = None, country: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Search Apple Music for songs, albums, artists or music videos, with ids, links, artwork, release dates and prices. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/apple-music/search", {"query": query, "type": type, "country": country, "limit": limit})
+
+    def apple_music_track(self, url: str) -> Any:
+        """One Apple Music song: name, artist, album, track number, length, release date, genre, price, preview link and artwork. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/apple-music/track", {"url": url})
+
     def apple_product(self, product_id: str, country: Optional[str] = None) -> Any:
         """One App Store app's full record: title, developer, description, price, ratings, genres, version and release notes, size, languages, age rating and screenshots. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). """
         return self._get("/apple/product", {"product_id": product_id, "country": country})
+
+    def autoscout24_listing(self, url: str) -> Any:
+        """One AutoScout24 car listing in full: price, vehicle data (mileage, registration, power, fuel, gearbox, body, colour), equipment list, description, seller and all photos. A sold or removed car is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/autoscout24/listing", {"url": url})
+
+    def autoscout24_search(self, make: str, model: Optional[str] = None, page: Optional[str] = None, sort: Optional[str] = None, country: Optional[str] = None, fuel: Optional[str] = None, gear: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, min_year: Optional[str] = None, max_year: Optional[str] = None, max_mileage: Optional[str] = None) -> Any:
+        """Used and new cars for sale on AutoScout24 (Europe) by make and model: price, price rating, mileage, first registration, fuel, gearbox, power, location, dealer and photos. About 20 cars a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/autoscout24/search", {"make": make, "model": model, "page": page, "sort": sort, "country": country, "fuel": fuel, "gear": gear, "min_price": min_price, "max_price": max_price, "min_year": min_year, "max_year": max_year, "max_mileage": max_mileage})
+
+    def bluesky_post(self, url: str) -> Any:
+        """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/bluesky/post", {"url": url})
+
+    def bluesky_posts(self, handle: str, cursor: Optional[str] = None) -> Any:
+        """The newest posts and reposts of a Bluesky account, 50 per page, with text, counts, media and a cursor for older ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/bluesky/posts", {"handle": handle, "cursor": cursor})
+
+    def bluesky_profile(self, handle: str) -> Any:
+        """A Bluesky profile: display name, bio, avatar, banner, follower, following and post counts, verification and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/bluesky/profile", {"handle": handle})
+
+    def cosmos_collection(self, url: str) -> Any:
+        """One Cosmos collection: name, link, description, post count, cover image and owner. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/cosmos/collection", {"url": url})
+
+    def cosmos_collection_posts(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The posts in a Cosmos collection, 40 per page, with type, date, owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/cosmos/collection-posts", {"url": url, "cursor": cursor})
+
+    def cosmos_post(self, url: str) -> Any:
+        """One Cosmos post: type, date, owner, caption or text, source link and author, images or video, and product or website details when it has them. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Posts carry the owner's username and, when Cosmos knows it, the original source link and author. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/cosmos/post", {"url": url})
+
+    def cosmos_profile(self, handle: str) -> Any:
+        """A Cosmos profile: name, bio, avatar, website, premium status, post and collection counts and social links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/cosmos/profile", {"handle": handle})
+
+    def cosmos_search(self, query: str, cursor: Optional[str] = None) -> Any:
+        """Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/cosmos/search", {"query": query, "cursor": cursor})
+
+    def cosmos_user_collections(self, handle: str, cursor: Optional[str] = None) -> Any:
+        """A Cosmos user's public collections, 20 per page, with name, link, description, post count and cover image. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/cosmos/user-collections", {"handle": handle, "cursor": cursor})
+
+    def cosmos_user_posts(self, handle: str, cursor: Optional[str] = None) -> Any:
+        """A Cosmos user's public posts, 40 per page, with type, date, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/cosmos/user-posts", {"handle": handle, "cursor": cursor})
+
+    def creator_emails(self, platform: str, handle: str) -> Any:
+        """Public contact emails for a creator, found from a handle: the profile's own text and links, the link-in-bio pages it points to and the homepages of the websites linked there, each email with the place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after the profile loaded, you get the emails found so far with a warning and partial: true; a profile that does not load in time returns 504. An empty emails list is a normal answer (many creators publish none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that were read. Twitter reads need a scraper account on our side and can answer 503 when none is available; that answer is never charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/social-profiles/emails", {"platform": platform, "handle": handle})
 
     def domain_age_checker(self, domain: str) -> Any:
         """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. Some registries do not publish creation dates, so a few domains return no result."""
@@ -967,6 +2225,22 @@ class SyncMethods:
     def email_verifier(self, email: str) -> Any:
         """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee."""
         return self._get("/email/verify", {"email": email})
+
+    def github_contributions(self, username: str) -> Any:
+        """A user's last year of contributions: the total and a count and level for each day. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/github/contributions", {"username": username})
+
+    def github_trending(self, language: Optional[str] = None, since: Optional[str] = None) -> Any:
+        """The repositories trending on GitHub today, this week or this month, optionally for one language: rank, description, stars gained and totals. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/github/trending", {"language": language, "since": since})
+
+    def github_trending_developers(self, language: Optional[str] = None, since: Optional[str] = None) -> Any:
+        """The developers trending on GitHub today, this week or this month, optionally for one language, with the popular repository that put them there. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/github/trending/developers", {"language": language, "since": since})
+
+    def google_ads_ad(self, advertiser_id: str, creative_id: str) -> Any:
+        """One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). """
+        return self._get("/google/ads-transparency/ad", {"advertiser_id": advertiser_id, "creative_id": creative_id})
 
     def google_ads_ads(self, advertiser_id: Optional[str] = None, domain: Optional[str] = None, region: Optional[str] = None, format: Optional[str] = None, page_token: Optional[str] = None) -> Any:
         """Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately."""
@@ -987,6 +2261,10 @@ class SyncMethods:
     def google_flights(self, departure_id: str, arrival_id: str, outbound_date: str, return_date: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants_in_seat: Optional[str] = None, infants_on_lap: Optional[str] = None, travel_class: Optional[str] = None, stops: Optional[str] = None, currency: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Flights between two airports on a date: the best and other options with price, airlines, times, duration, stops and legs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). At most 9 travellers in total."""
         return self._get("/google/flights", {"departure_id": departure_id, "arrival_id": arrival_id, "outbound_date": outbound_date, "return_date": return_date, "adults": adults, "children": children, "infants_in_seat": infants_in_seat, "infants_on_lap": infants_on_lap, "travel_class": travel_class, "stops": stops, "currency": currency, "country": country, "language": language})
+
+    def google_goto(self, url: str) -> Any:
+        """The address a Google result link points to. Send a google.com /goto or /url link and get the destination, the last HTTP status and the number of hops. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The destination page itself is never requested, only Google's redirect. A /url?q= link is decoded without a request. The whole chain has a 25 second limit. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails is not charged."""
+        return self._get("/google/goto", {"url": url})
 
     def google_hotels(self, query: str, check_in_date: str, check_out_date: str, adults: Optional[str] = None, children_ages: Optional[str] = None, currency: Optional[str] = None, sort: Optional[str] = None, min_rating: Optional[str] = None, hotel_class: Optional[str] = None, next_page_token: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
@@ -1036,6 +2314,10 @@ class SyncMethods:
         """A Google Scholar author profile: name, affiliation, interests, the citation table (citations, h-index, i10-index) and their articles with citation counts. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
+    def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google's organic web results only, from its lighter results page: position, title, link, domain and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds. The time limit is 70 seconds."""
+        return self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
+
     def google_trends_autocomplete(self, query: str, language: Optional[str] = None) -> Any:
         """The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). """
         return self._get("/google/trends/autocomplete", {"query": query, "language": language})
@@ -1043,6 +2325,18 @@ class SyncMethods:
     def google_trends_explorer(self, query: str) -> Any:
         """See how interest in a search term moved over the past year. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart."""
         return self._get("/google/trends", {"query": query})
+
+    def home_depot_product(self, id: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """One Home Depot product: title, brand, model, price, rating, reviews, UPC, store SKU, description, highlights, bullet points, categories, buyable and discontinued flags, and all images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send id or url. An unknown item is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/homedepot/product", {"id": id, "url": url})
+
+    def home_depot_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 400. Home Depot answers only on US residential exits, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/homedepot/search", {"query": query, "page": page})
+
+    def idealista_search(self, location: Optional[str] = None, operation: Optional[str] = None, page: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. Each page is one call, charged separately. Idealista answers only on Spanish residential exits, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/idealista/search", {"location": location, "operation": operation, "page": page, "url": url})
 
     def instagram_highlight_viewer(self, username: str) -> Any:
         """Browse a profile's Instagram highlights and the stories inside them. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Photo and video links come from Instagram's own servers and may stop working after a while, so open them while you need them. A private account may show no highlights."""
@@ -1056,9 +2350,149 @@ class SyncMethods:
         """See if an Instagram username is free, or who has it. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. A name shown as available can still be blocked by Instagram at sign-up."""
         return self._get("/instagram/username/check", {"username": username})
 
+    def kleinanzeigen_search(self, query: str, page: Optional[str] = None, sort: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, location_id: Optional[str] = None) -> Any:
+        """Classified ads on Kleinanzeigen (Germany, formerly eBay Kleinanzeigen) by keywords: title, price, location, date, description snippet, photo and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/kleinanzeigen/search", {"query": query, "page": page, "sort": sort, "min_price": min_price, "max_price": max_price, "location_id": location_id})
+
+    def kwai_post(self, url: str) -> Any:
+        """One Kwai post: caption, hashtags, date, views, likes, comments, shares, length, size, cover, video link and author. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The video and cover links are Kwai CDN links: save the file if you need it, do not rely on the link staying valid. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/kwai/post", {"url": url})
+
+    def kwai_posts(self, username: str, cursor: Optional[str] = None) -> Any:
+        """A Kwai account's posts, 20 per page, newest first, with caption, hashtags, date, views, likes, comments, shares, size, cover and video link. Pinned post ids are listed separately, on the first page only. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A private account's posts are answered with an error and are not charged. The video and cover links are Kwai CDN links: save the file if you need it, do not rely on the link staying valid. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/kwai/posts", {"username": username, "cursor": cursor})
+
+    def kwai_profile(self, username: str) -> Any:
+        """A Kwai profile: name, bio, avatar, verification, whether it is private, and follower, following, like and post counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account still returns its profile, with private set to true. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/kwai/profile", {"username": username})
+
+    def link_in_bio_page(self, url: str) -> Any:
+        """A link-in-bio page from Linktree, Komi, Pillar or link.me: name, bio, avatar, verification, its links and its social profiles, in one shape for all four. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each platform fills different fields: verified is always null on Komi, bio is always null on Pillar, and any page can come back with no links. The platform field says which one answered. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/linkinbio", {"url": url})
+
+    def olx_offer(self, id: str, country: Optional[str] = None) -> Any:
+        """One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an id from another OLX site is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/olx/offer", {"id": id, "country": country})
+
+    def olx_search(self, query: Optional[str] = None, country: Optional[str] = None, category_id: Optional[str] = None, sort: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """Classified ads on OLX (Poland, Romania, Portugal, Bulgaria, Ukraine, Kazakhstan) by keywords or category: title, price, location, date, seller, photos and link. 40 ads a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query, category_id or both. Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/olx/search", {"query": query, "country": country, "category_id": category_id, "sort": sort, "min_price": min_price, "max_price": max_price, "page": page})
+
+    def pinterest_board(self, url: str, cursor: Optional[str] = None) -> Any:
+        """A Pinterest board's details (owner, pin count, followers, sections, cover) and its pins, with a cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Logged-out Pinterest gives these pins an obfuscated e1_ id and no url, so they usually carry no url and an id that /pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/pinterest/board", {"url": url, "cursor": cursor})
+
+    def pinterest_boards(self, username: str, cursor: Optional[str] = None) -> Any:
+        """The boards of a Pinterest user, about 25 per page, with pin counts, followers and cover image. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/pinterest/boards", {"username": username, "cursor": cursor})
+
+    def pinterest_pin(self, url: str) -> Any:
+        """One Pinterest pin: title, description, image, video, outbound link, saves, comments, pinner and board. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/pinterest/pin", {"url": url})
+
+    def pinterest_profile(self, username: str) -> Any:
+        """A Pinterest profile: name, about text, avatar, website, follower, following, pin and board counts, and monthly views. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/pinterest/profile", {"username": username})
+
+    def pinterest_search(self, query: str, cursor: Optional[str] = None) -> Any:
+        """Pins matching a search, about 15 to 25 per page: image, title, description, link, pinner and reaction count, with a cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Logged-out Pinterest gives these pins an obfuscated e1_ id and no url, so they usually carry no url and an id that /pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/pinterest/search", {"query": query, "cursor": cursor})
+
+    def pinterest_topic(self, url: str) -> Any:
+        """A Pinterest idea topic: followers, breadcrumbs, refinements, related topics, trending searches and related boards. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/pinterest/topic", {"url": url})
+
+    def pinterest_user_pins(self, username: str, cursor: Optional[str] = None) -> Any:
+        """The pins a Pinterest user created, about 25 per page, newest first. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/pinterest/user-pins", {"username": username, "cursor": cursor})
+
+    def rumble_channel(self, url: str, page: Optional[str] = None) -> Any:
+        """A Rumble channel: name, followers, verification and its videos, one page at a time, with length, date, views, likes, dislikes and comments. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. has_next says whether another page exists. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/rumble/channel", {"url": url, "page": page})
+
+    def rumble_video(self, url: str) -> Any:
+        """One Rumble video: title, channel, length, resolution, thumbnail and embed link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/rumble/video", {"url": url})
+
+    def scholar_papers_author(self, id: str, limit: Optional[str] = None) -> Any:
+        """A researcher's profile: name, affiliations, paper and citation counts, h-index, ORCID and other ids, and their most cited papers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). An author that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/scholar/papers/author", {"id": id, "limit": limit})
+
+    def scholar_papers_author_search(self, query: str, limit: Optional[str] = None) -> Any:
+        """Find researchers by name: matching author profiles with their id, affiliations, paper and citation counts and h-index. Use the id with Researcher Profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Returns one page only: there is no offset, so next is always null. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/scholar/papers/author/search", {"query": query, "limit": limit})
+
+    def scholar_papers_paper(self, id: str) -> Any:
+        """One paper in full: title, year, abstract, venue, citation count, open-access PDF link, DOI and other ids, authors, and up to 25 of the papers it cites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). A paper that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/scholar/papers/paper", {"id": id})
+
+    def scholar_papers_search(self, query: str, limit: Optional[str] = None, offset: Optional[str] = None, year: Optional[str] = None, fields: Optional[str] = None) -> Any:
+        """Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, charged separately. total is the number of matches, and next is the offset of the following page (null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/scholar/papers/search", {"query": query, "limit": limit, "offset": offset, "year": year, "fields": fields})
+
     def snapchat_profile_viewer(self, username: str) -> Any:
         """See a public Snapchat profile without an account. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles can be read. Private accounts show no data. Subscriber counts shown are the ones Snapchat publishes on the profile."""
         return self._get("/snapchat/profile", {"username": username})
+
+    def snapchat_spotlight(self, url: str) -> Any:
+        """One Snapchat Spotlight video: creator, description, upload date, views, likes, comments, shares, recommends, video and thumbnail links, sound and topics. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The description is Snapchat's own auto-generated summary of the video. The caption and transcript are null when the video has none. An id that does not exist returns 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/snapchat/spotlight", {"url": url})
+
+    def snapchat_spotlight_comments(self, url: str) -> Any:
+        """The comments Snapchat shows a logged-out visitor under a Spotlight video: the total, and the first page (about 20 to 25) with text, author, likes, replies and time. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page is public: later pages are not available without the app, so has_more can be true while there is no way to read on. Author names are Snapchat display names. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/snapchat/spotlight/comments", {"url": url})
+
+    def soundcloud_artist(self, url: str) -> Any:
+        """A SoundCloud profile: name, bio, city, avatar, follower, following, track, playlist and like counts, and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/soundcloud/artist", {"url": url})
+
+    def soundcloud_track(self, url: str) -> Any:
+        """One SoundCloud track: plays, likes, reposts, comments, downloads, genre, tags, length, label, license, release data and the artist. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/soundcloud/track", {"url": url})
+
+    def soundcloud_tracks(self, url: str, cursor: Optional[str] = None) -> Any:
+        """An artist's tracks, 20 per page, newest first, with plays, likes, reposts, comments and release data. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/soundcloud/tracks", {"url": url, "cursor": cursor})
+
+    def spotify_album(self, url: str) -> Any:
+        """A Spotify album: name, label, release date, copyright, cover, artists and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/spotify/album", {"url": url})
+
+    def spotify_artist(self, url: str) -> Any:
+        """A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/spotify/artist", {"url": url})
+
+    def spotify_episodes(self, url: str, offset: Optional[str] = None) -> Any:
+        """A podcast's episodes, 50 per page, newest first, with title, description, date and length. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Episodes of Spotify-exclusive shows can come back marked restricted. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/spotify/episodes", {"url": url, "offset": offset})
+
+    def spotify_playlist(self, url: str, offset: Optional[str] = None) -> Any:
+        """A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/spotify/playlist", {"url": url, "offset": offset})
+
+    def spotify_podcast(self, url: str) -> Any:
+        """A Spotify podcast: name, publisher, description, rating and rating count, topics and cover. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/spotify/podcast", {"url": url})
+
+    def spotify_search(self, query: str, type: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/spotify/search", {"query": query, "type": type, "limit": limit})
+
+    def spotify_track(self, url: str) -> Any:
+        """One Spotify track: play count, length, explicit flag, track number, artists and album. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). play_count can be null for some tracks. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/spotify/track", {"url": url})
+
+    def telegram_channel(self, channel: str) -> Any:
+        """A public Telegram channel: title, description, photo, exact subscriber count and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public channels with a web preview work. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/telegram/channel", {"channel": channel})
+
+    def telegram_post(self, url: str) -> Any:
+        """One post of a public channel: text, date, views (the rounded figure Telegram shows, with views_text), author, forwarded-from, reply, media and link preview. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/telegram/post", {"url": url})
+
+    def telegram_posts(self, channel: str, before: Optional[str] = None) -> Any:
+        """A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/telegram/posts", {"channel": channel, "before": before})
 
     def tiktok_engagement_rate_calculator(self, username: str) -> Any:
         """See an account's engagement rate from its recent videos. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The rate uses only the latest 10 videos, so a recent viral or flop video moves it a lot. Very large accounts often have a low rate by followers but a high rate by views, so read both numbers. Only public data is used."""
@@ -1075,6 +2509,34 @@ class SyncMethods:
     def tiktok_username_checker(self, username: str) -> Any:
         """See if a TikTok username is free, or who has it. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public TikTok data at the time of the search. A name shown as available can still be blocked by TikTok at sign-up."""
         return self._get("/tiktok/username/check", {"username": username})
+
+    def twitch_channel(self, username: str) -> Any:
+        """A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's integrity check fails from a datacenter IP, and the rest of the profile still comes back. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/twitch/channel", {"username": username})
+
+    def twitch_clip(self, url: str) -> Any:
+        """One Twitch clip: title, views, length, date, language, thumbnail, broadcaster, who clipped it, game and the video it came from. No transcript. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/twitch/clip", {"url": url})
+
+    def twitch_schedule(self, username: str) -> Any:
+        """A channel's scheduled streams: title, start and end, categories and whether each is cancelled. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). has_schedule is false when the channel has no schedule. That answer is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/twitch/schedule", {"username": username})
+
+    def twitch_videos(self, username: str, limit: Optional[str] = None) -> Any:
+        """A channel's newest past broadcasts, highlights and uploads with title, date, length, views, game and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100 of the newest videos. has_more says whether older ones exist. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return self._get("/twitch/videos", {"username": username, "limit": limit})
+
+    def twitter_profile(self, username: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """A public X account: name, bio, location, website, avatar, banner, follower, following, post, like and media counts, verified and private flags, join date and pinned post ids. No X account needed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. An unknown or suspended account is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/twitter/profile", {"username": username, "url": url})
+
+    def twitter_tweet(self, url: Optional[str] = None, tweet_id: Optional[str] = None) -> Any:
+        """One X post: text, time, language, author, likes, reply count, hashtags, mentions, links, photos and videos (with the MP4 link), and the quoted post. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or tweet_id. A deleted or private post is a 404. View and repost counts are not in this answer; the posts endpoint has them. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/twitter/tweet", {"url": url, "tweet_id": tweet_id})
+
+    def twitter_tweets(self, username: Optional[str] = None, url: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """An X account's latest posts: text, date, likes, replies, reposts, views, reply/repost/quote flags, hashtags and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. Reposts are included (isRetweet is true). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/twitter/tweets", {"username": username, "url": url, "limit": limit})
 
     def walmart_keyword_tool(self, query: str) -> Any:
         """See the searches Walmart suggests as shoppers type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions show what is popular, not how many searches happen. Results can differ over time."""
@@ -1096,9 +2558,37 @@ class SyncMethods:
         """Estimate a site's organic search traffic and ranking keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). These are estimates built from the keywords a site ranks for. They are not the site's own analytics. Brand-new sites and very small sites often show no data."""
         return self._get("/seo/website-traffic", {"domain": domain})
 
+    def weibo_comments(self, id: str, cursor: Optional[str] = None) -> Any:
+        """Comments on a Weibo post: text, author, time and like count, with a cursor for the next page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/weibo/comments", {"id": id, "cursor": cursor})
+
+    def weibo_post(self, id: str) -> Any:
+        """One Weibo post: text, author, time, repost, comment and like counts, images, posting app and region. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/weibo/post", {"id": id})
+
+    def weibo_profile(self, uid: Optional[str] = None, screen_name: Optional[str] = None) -> Any:
+        """A Weibo user's public profile: name, bio, location, gender, follower, following and post counts, verification, avatar and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send uid or screen_name; uid wins when both are sent. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/weibo/profile", {"uid": uid, "screen_name": screen_name})
+
+    def weibo_trending(self) -> Any:
+        """Weibo's hot search list right now: rank, topic, heat score, label and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/weibo/trending", {})
+
     def x_video_transcript(self, url: str) -> Any:
         """Get the spoken words of any X video as text. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when X has captions for the video. Many videos have none. Auto-generated captions can contain mistakes. Posts without a video, and private accounts, have no transcript."""
         return self._get("/twitter/transcript", {"url": url})
+
+    def yahoo_finance_chart(self, symbol: str, range: Optional[str] = None, interval: Optional[str] = None) -> Any:
+        """Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; the interval field in the answer says which. An unknown ticker is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/yahoo-finance/chart", {"symbol": symbol, "range": range, "interval": interval})
+
+    def yahoo_finance_quote(self, symbols: str) -> Any:
+        """Live quotes for up to 50 tickers (stocks, ETFs, indexes, currencies, crypto): price, change, day range, volume, pre- and after-market price, market cap, 52-week range, averages, P/E, EPS, dividend, analyst rating and earnings date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Unknown tickers are listed in not_found. A call where every ticker is unknown still answers with an empty quotes list and is charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/yahoo-finance/quote", {"symbols": symbols})
+
+    def yahoo_finance_search(self, query: str) -> Any:
+        """Tickers and news matching a company name or ticker: symbol, name, type, exchange, sector and industry, plus recent news with publisher, link, time and related tickers. Up to 10 of each. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return self._get("/yahoo-finance/search", {"query": query})
 
     def youtube_banner_downloader(self, channel_id: str) -> Any:
         """Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show only the profile picture. Images belong to the channel owner. Use them only as the owner allows."""
@@ -1192,6 +2682,18 @@ class AsyncMethods:
         """Your current balance. Free: it does not cost a credit, but it counts toward the rate limit."""
         return await self._get("/account/credits", {})
 
+    async def airbnb_listing(self, listing_id: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 70 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/airbnb/listing", {"listing_id": listing_id, "url": url})
+
+    async def airbnb_reviews(self, listing_id: Optional[str] = None, url: Optional[str] = None, page: Optional[str] = None, sort: Optional[str] = None) -> Any:
+        """Reviews of one Airbnb listing, 50 a page: rating, text, language, date, reviewer (first name, avatar, time on Airbnb), host response and photos, plus the total and the review topics. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 70 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/airbnb/reviews", {"listing_id": listing_id, "url": url, "page": page, "sort": sort})
+
+    async def airbnb_search(self, location: str, check_in: Optional[str] = None, check_out: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, currency: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 70 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/airbnb/search", {"location": location, "check_in": check_in, "check_out": check_out, "adults": adults, "children": children, "currency": currency, "cursor": cursor})
+
     async def amazon_best_sellers_viewer(self, category_id: str) -> Any:
         """See the top-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com only, and the list changes through the day. A wrong category id returns no results."""
         return await self._get("/amazon/bestsellers", {"category_id": category_id})
@@ -1203,6 +2705,10 @@ class AsyncMethods:
     async def amazon_offers(self, asin: Optional[str] = None, url: Optional[str] = None, domain: Optional[str] = None, page: Optional[str] = None) -> Any:
         """Every seller's offer for an Amazon product, 10 per page: price, condition, delivery, ships from, sold by and whether Amazon fulfils it, plus the featured offer and the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send asin or url. amazon.com only for now. Each page is one call, charged separately."""
         return await self._get("/amazon/offers", {"asin": asin, "url": url, "domain": domain, "page": page})
+
+    async def amazon_product(self, url: str, timeout: Optional[str] = None) -> Any:
+        """One Amazon product page as JSON: title, price, availability, seller, images, description, feature bullets, technical details and specifications, plus the star rating, rating breakdown and number of ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The page is fetched from the Amazon site in the link, by ASIN. Amazon sometimes answers with a variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the variant, so compare them before saving a price. amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no highlights."""
+        return await self._get("/amazon/products", {"url": url, "timeout": timeout})
 
     async def amazon_product_search(self, query: str, page: Optional[str] = None) -> Any:
         """Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price."""
@@ -1216,9 +2722,77 @@ class AsyncMethods:
         """Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results are from the US App Store. The order is the store's own and changes over time."""
         return await self._get("/apple/search", {"query": query})
 
+    async def apple_music_album(self, url: str) -> Any:
+        """An Apple Music album: name, artist, release date, genre, copyright, price, artwork and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/apple-music/album", {"url": url})
+
+    async def apple_music_artist(self, url: str) -> Any:
+        """An Apple Music artist: name, genre, link and the artist's albums and songs. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/apple-music/artist", {"url": url})
+
+    async def apple_music_search(self, query: str, type: Optional[str] = None, country: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Search Apple Music for songs, albums, artists or music videos, with ids, links, artwork, release dates and prices. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/apple-music/search", {"query": query, "type": type, "country": country, "limit": limit})
+
+    async def apple_music_track(self, url: str) -> Any:
+        """One Apple Music song: name, artist, album, track number, length, release date, genre, price, preview link and artwork. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/apple-music/track", {"url": url})
+
     async def apple_product(self, product_id: str, country: Optional[str] = None) -> Any:
         """One App Store app's full record: title, developer, description, price, ratings, genres, version and release notes, size, languages, age rating and screenshots. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). """
         return await self._get("/apple/product", {"product_id": product_id, "country": country})
+
+    async def autoscout24_listing(self, url: str) -> Any:
+        """One AutoScout24 car listing in full: price, vehicle data (mileage, registration, power, fuel, gearbox, body, colour), equipment list, description, seller and all photos. A sold or removed car is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/autoscout24/listing", {"url": url})
+
+    async def autoscout24_search(self, make: str, model: Optional[str] = None, page: Optional[str] = None, sort: Optional[str] = None, country: Optional[str] = None, fuel: Optional[str] = None, gear: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, min_year: Optional[str] = None, max_year: Optional[str] = None, max_mileage: Optional[str] = None) -> Any:
+        """Used and new cars for sale on AutoScout24 (Europe) by make and model: price, price rating, mileage, first registration, fuel, gearbox, power, location, dealer and photos. About 20 cars a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/autoscout24/search", {"make": make, "model": model, "page": page, "sort": sort, "country": country, "fuel": fuel, "gear": gear, "min_price": min_price, "max_price": max_price, "min_year": min_year, "max_year": max_year, "max_mileage": max_mileage})
+
+    async def bluesky_post(self, url: str) -> Any:
+        """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/bluesky/post", {"url": url})
+
+    async def bluesky_posts(self, handle: str, cursor: Optional[str] = None) -> Any:
+        """The newest posts and reposts of a Bluesky account, 50 per page, with text, counts, media and a cursor for older ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/bluesky/posts", {"handle": handle, "cursor": cursor})
+
+    async def bluesky_profile(self, handle: str) -> Any:
+        """A Bluesky profile: display name, bio, avatar, banner, follower, following and post counts, verification and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/bluesky/profile", {"handle": handle})
+
+    async def cosmos_collection(self, url: str) -> Any:
+        """One Cosmos collection: name, link, description, post count, cover image and owner. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/cosmos/collection", {"url": url})
+
+    async def cosmos_collection_posts(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The posts in a Cosmos collection, 40 per page, with type, date, owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/cosmos/collection-posts", {"url": url, "cursor": cursor})
+
+    async def cosmos_post(self, url: str) -> Any:
+        """One Cosmos post: type, date, owner, caption or text, source link and author, images or video, and product or website details when it has them. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Posts carry the owner's username and, when Cosmos knows it, the original source link and author. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/cosmos/post", {"url": url})
+
+    async def cosmos_profile(self, handle: str) -> Any:
+        """A Cosmos profile: name, bio, avatar, website, premium status, post and collection counts and social links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/cosmos/profile", {"handle": handle})
+
+    async def cosmos_search(self, query: str, cursor: Optional[str] = None) -> Any:
+        """Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/cosmos/search", {"query": query, "cursor": cursor})
+
+    async def cosmos_user_collections(self, handle: str, cursor: Optional[str] = None) -> Any:
+        """A Cosmos user's public collections, 20 per page, with name, link, description, post count and cover image. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/cosmos/user-collections", {"handle": handle, "cursor": cursor})
+
+    async def cosmos_user_posts(self, handle: str, cursor: Optional[str] = None) -> Any:
+        """A Cosmos user's public posts, 40 per page, with type, date, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/cosmos/user-posts", {"handle": handle, "cursor": cursor})
+
+    async def creator_emails(self, platform: str, handle: str) -> Any:
+        """Public contact emails for a creator, found from a handle: the profile's own text and links, the link-in-bio pages it points to and the homepages of the websites linked there, each email with the place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after the profile loaded, you get the emails found so far with a warning and partial: true; a profile that does not load in time returns 504. An empty emails list is a normal answer (many creators publish none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that were read. Twitter reads need a scraper account on our side and can answer 503 when none is available; that answer is never charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/social-profiles/emails", {"platform": platform, "handle": handle})
 
     async def domain_age_checker(self, domain: str) -> Any:
         """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. Some registries do not publish creation dates, so a few domains return no result."""
@@ -1231,6 +2805,22 @@ class AsyncMethods:
     async def email_verifier(self, email: str) -> Any:
         """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee."""
         return await self._get("/email/verify", {"email": email})
+
+    async def github_contributions(self, username: str) -> Any:
+        """A user's last year of contributions: the total and a count and level for each day. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/github/contributions", {"username": username})
+
+    async def github_trending(self, language: Optional[str] = None, since: Optional[str] = None) -> Any:
+        """The repositories trending on GitHub today, this week or this month, optionally for one language: rank, description, stars gained and totals. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/github/trending", {"language": language, "since": since})
+
+    async def github_trending_developers(self, language: Optional[str] = None, since: Optional[str] = None) -> Any:
+        """The developers trending on GitHub today, this week or this month, optionally for one language, with the popular repository that put them there. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/github/trending/developers", {"language": language, "since": since})
+
+    async def google_ads_ad(self, advertiser_id: str, creative_id: str) -> Any:
+        """One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). """
+        return await self._get("/google/ads-transparency/ad", {"advertiser_id": advertiser_id, "creative_id": creative_id})
 
     async def google_ads_ads(self, advertiser_id: Optional[str] = None, domain: Optional[str] = None, region: Optional[str] = None, format: Optional[str] = None, page_token: Optional[str] = None) -> Any:
         """Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately."""
@@ -1251,6 +2841,10 @@ class AsyncMethods:
     async def google_flights(self, departure_id: str, arrival_id: str, outbound_date: str, return_date: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, infants_in_seat: Optional[str] = None, infants_on_lap: Optional[str] = None, travel_class: Optional[str] = None, stops: Optional[str] = None, currency: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Flights between two airports on a date: the best and other options with price, airlines, times, duration, stops and legs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). At most 9 travellers in total."""
         return await self._get("/google/flights", {"departure_id": departure_id, "arrival_id": arrival_id, "outbound_date": outbound_date, "return_date": return_date, "adults": adults, "children": children, "infants_in_seat": infants_in_seat, "infants_on_lap": infants_on_lap, "travel_class": travel_class, "stops": stops, "currency": currency, "country": country, "language": language})
+
+    async def google_goto(self, url: str) -> Any:
+        """The address a Google result link points to. Send a google.com /goto or /url link and get the destination, the last HTTP status and the number of hops. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The destination page itself is never requested, only Google's redirect. A /url?q= link is decoded without a request. The whole chain has a 25 second limit. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails is not charged."""
+        return await self._get("/google/goto", {"url": url})
 
     async def google_hotels(self, query: str, check_in_date: str, check_out_date: str, adults: Optional[str] = None, children_ages: Optional[str] = None, currency: Optional[str] = None, sort: Optional[str] = None, min_rating: Optional[str] = None, hotel_class: Optional[str] = None, next_page_token: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
@@ -1300,6 +2894,10 @@ class AsyncMethods:
         """A Google Scholar author profile: name, affiliation, interests, the citation table (citations, h-index, i10-index) and their articles with citation counts. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
+    async def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google's organic web results only, from its lighter results page: position, title, link, domain and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds. The time limit is 70 seconds."""
+        return await self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
+
     async def google_trends_autocomplete(self, query: str, language: Optional[str] = None) -> Any:
         """The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). """
         return await self._get("/google/trends/autocomplete", {"query": query, "language": language})
@@ -1307,6 +2905,18 @@ class AsyncMethods:
     async def google_trends_explorer(self, query: str) -> Any:
         """See how interest in a search term moved over the past year. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart."""
         return await self._get("/google/trends", {"query": query})
+
+    async def home_depot_product(self, id: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """One Home Depot product: title, brand, model, price, rating, reviews, UPC, store SKU, description, highlights, bullet points, categories, buyable and discontinued flags, and all images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send id or url. An unknown item is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/homedepot/product", {"id": id, "url": url})
+
+    async def home_depot_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 400. Home Depot answers only on US residential exits, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/homedepot/search", {"query": query, "page": page})
+
+    async def idealista_search(self, location: Optional[str] = None, operation: Optional[str] = None, page: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. Each page is one call, charged separately. Idealista answers only on Spanish residential exits, which is why this costs the proxied tier. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/idealista/search", {"location": location, "operation": operation, "page": page, "url": url})
 
     async def instagram_highlight_viewer(self, username: str) -> Any:
         """Browse a profile's Instagram highlights and the stories inside them. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Photo and video links come from Instagram's own servers and may stop working after a while, so open them while you need them. A private account may show no highlights."""
@@ -1320,9 +2930,149 @@ class AsyncMethods:
         """See if an Instagram username is free, or who has it. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. A name shown as available can still be blocked by Instagram at sign-up."""
         return await self._get("/instagram/username/check", {"username": username})
 
+    async def kleinanzeigen_search(self, query: str, page: Optional[str] = None, sort: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, location_id: Optional[str] = None) -> Any:
+        """Classified ads on Kleinanzeigen (Germany, formerly eBay Kleinanzeigen) by keywords: title, price, location, date, description snippet, photo and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/kleinanzeigen/search", {"query": query, "page": page, "sort": sort, "min_price": min_price, "max_price": max_price, "location_id": location_id})
+
+    async def kwai_post(self, url: str) -> Any:
+        """One Kwai post: caption, hashtags, date, views, likes, comments, shares, length, size, cover, video link and author. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The video and cover links are Kwai CDN links: save the file if you need it, do not rely on the link staying valid. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/kwai/post", {"url": url})
+
+    async def kwai_posts(self, username: str, cursor: Optional[str] = None) -> Any:
+        """A Kwai account's posts, 20 per page, newest first, with caption, hashtags, date, views, likes, comments, shares, size, cover and video link. Pinned post ids are listed separately, on the first page only. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A private account's posts are answered with an error and are not charged. The video and cover links are Kwai CDN links: save the file if you need it, do not rely on the link staying valid. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/kwai/posts", {"username": username, "cursor": cursor})
+
+    async def kwai_profile(self, username: str) -> Any:
+        """A Kwai profile: name, bio, avatar, verification, whether it is private, and follower, following, like and post counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account still returns its profile, with private set to true. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/kwai/profile", {"username": username})
+
+    async def link_in_bio_page(self, url: str) -> Any:
+        """A link-in-bio page from Linktree, Komi, Pillar or link.me: name, bio, avatar, verification, its links and its social profiles, in one shape for all four. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each platform fills different fields: verified is always null on Komi, bio is always null on Pillar, and any page can come back with no links. The platform field says which one answered. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/linkinbio", {"url": url})
+
+    async def olx_offer(self, id: str, country: Optional[str] = None) -> Any:
+        """One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an id from another OLX site is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/olx/offer", {"id": id, "country": country})
+
+    async def olx_search(self, query: Optional[str] = None, country: Optional[str] = None, category_id: Optional[str] = None, sort: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """Classified ads on OLX (Poland, Romania, Portugal, Bulgaria, Ukraine, Kazakhstan) by keywords or category: title, price, location, date, seller, photos and link. 40 ads a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query, category_id or both. Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/olx/search", {"query": query, "country": country, "category_id": category_id, "sort": sort, "min_price": min_price, "max_price": max_price, "page": page})
+
+    async def pinterest_board(self, url: str, cursor: Optional[str] = None) -> Any:
+        """A Pinterest board's details (owner, pin count, followers, sections, cover) and its pins, with a cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Logged-out Pinterest gives these pins an obfuscated e1_ id and no url, so they usually carry no url and an id that /pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/pinterest/board", {"url": url, "cursor": cursor})
+
+    async def pinterest_boards(self, username: str, cursor: Optional[str] = None) -> Any:
+        """The boards of a Pinterest user, about 25 per page, with pin counts, followers and cover image. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/pinterest/boards", {"username": username, "cursor": cursor})
+
+    async def pinterest_pin(self, url: str) -> Any:
+        """One Pinterest pin: title, description, image, video, outbound link, saves, comments, pinner and board. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/pinterest/pin", {"url": url})
+
+    async def pinterest_profile(self, username: str) -> Any:
+        """A Pinterest profile: name, about text, avatar, website, follower, following, pin and board counts, and monthly views. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/pinterest/profile", {"username": username})
+
+    async def pinterest_search(self, query: str, cursor: Optional[str] = None) -> Any:
+        """Pins matching a search, about 15 to 25 per page: image, title, description, link, pinner and reaction count, with a cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Logged-out Pinterest gives these pins an obfuscated e1_ id and no url, so they usually carry no url and an id that /pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/pinterest/search", {"query": query, "cursor": cursor})
+
+    async def pinterest_topic(self, url: str) -> Any:
+        """A Pinterest idea topic: followers, breadcrumbs, refinements, related topics, trending searches and related boards. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/pinterest/topic", {"url": url})
+
+    async def pinterest_user_pins(self, username: str, cursor: Optional[str] = None) -> Any:
+        """The pins a Pinterest user created, about 25 per page, newest first. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/pinterest/user-pins", {"username": username, "cursor": cursor})
+
+    async def rumble_channel(self, url: str, page: Optional[str] = None) -> Any:
+        """A Rumble channel: name, followers, verification and its videos, one page at a time, with length, date, views, likes, dislikes and comments. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. has_next says whether another page exists. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/rumble/channel", {"url": url, "page": page})
+
+    async def rumble_video(self, url: str) -> Any:
+        """One Rumble video: title, channel, length, resolution, thumbnail and embed link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/rumble/video", {"url": url})
+
+    async def scholar_papers_author(self, id: str, limit: Optional[str] = None) -> Any:
+        """A researcher's profile: name, affiliations, paper and citation counts, h-index, ORCID and other ids, and their most cited papers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). An author that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/scholar/papers/author", {"id": id, "limit": limit})
+
+    async def scholar_papers_author_search(self, query: str, limit: Optional[str] = None) -> Any:
+        """Find researchers by name: matching author profiles with their id, affiliations, paper and citation counts and h-index. Use the id with Researcher Profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Returns one page only: there is no offset, so next is always null. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/scholar/papers/author/search", {"query": query, "limit": limit})
+
+    async def scholar_papers_paper(self, id: str) -> Any:
+        """One paper in full: title, year, abstract, venue, citation count, open-access PDF link, DOI and other ids, authors, and up to 25 of the papers it cites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). A paper that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/scholar/papers/paper", {"id": id})
+
+    async def scholar_papers_search(self, query: str, limit: Optional[str] = None, offset: Optional[str] = None, year: Optional[str] = None, fields: Optional[str] = None) -> Any:
+        """Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, charged separately. total is the number of matches, and next is the offset of the following page (null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/scholar/papers/search", {"query": query, "limit": limit, "offset": offset, "year": year, "fields": fields})
+
     async def snapchat_profile_viewer(self, username: str) -> Any:
         """See a public Snapchat profile without an account. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles can be read. Private accounts show no data. Subscriber counts shown are the ones Snapchat publishes on the profile."""
         return await self._get("/snapchat/profile", {"username": username})
+
+    async def snapchat_spotlight(self, url: str) -> Any:
+        """One Snapchat Spotlight video: creator, description, upload date, views, likes, comments, shares, recommends, video and thumbnail links, sound and topics. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The description is Snapchat's own auto-generated summary of the video. The caption and transcript are null when the video has none. An id that does not exist returns 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/snapchat/spotlight", {"url": url})
+
+    async def snapchat_spotlight_comments(self, url: str) -> Any:
+        """The comments Snapchat shows a logged-out visitor under a Spotlight video: the total, and the first page (about 20 to 25) with text, author, likes, replies and time. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page is public: later pages are not available without the app, so has_more can be true while there is no way to read on. Author names are Snapchat display names. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/snapchat/spotlight/comments", {"url": url})
+
+    async def soundcloud_artist(self, url: str) -> Any:
+        """A SoundCloud profile: name, bio, city, avatar, follower, following, track, playlist and like counts, and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/soundcloud/artist", {"url": url})
+
+    async def soundcloud_track(self, url: str) -> Any:
+        """One SoundCloud track: plays, likes, reposts, comments, downloads, genre, tags, length, label, license, release data and the artist. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/soundcloud/track", {"url": url})
+
+    async def soundcloud_tracks(self, url: str, cursor: Optional[str] = None) -> Any:
+        """An artist's tracks, 20 per page, newest first, with plays, likes, reposts, comments and release data. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/soundcloud/tracks", {"url": url, "cursor": cursor})
+
+    async def spotify_album(self, url: str) -> Any:
+        """A Spotify album: name, label, release date, copyright, cover, artists and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/spotify/album", {"url": url})
+
+    async def spotify_artist(self, url: str) -> Any:
+        """A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/spotify/artist", {"url": url})
+
+    async def spotify_episodes(self, url: str, offset: Optional[str] = None) -> Any:
+        """A podcast's episodes, 50 per page, newest first, with title, description, date and length. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Episodes of Spotify-exclusive shows can come back marked restricted. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/spotify/episodes", {"url": url, "offset": offset})
+
+    async def spotify_playlist(self, url: str, offset: Optional[str] = None) -> Any:
+        """A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/spotify/playlist", {"url": url, "offset": offset})
+
+    async def spotify_podcast(self, url: str) -> Any:
+        """A Spotify podcast: name, publisher, description, rating and rating count, topics and cover. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/spotify/podcast", {"url": url})
+
+    async def spotify_search(self, query: str, type: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/spotify/search", {"query": query, "type": type, "limit": limit})
+
+    async def spotify_track(self, url: str) -> Any:
+        """One Spotify track: play count, length, explicit flag, track number, artists and album. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). play_count can be null for some tracks. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/spotify/track", {"url": url})
+
+    async def telegram_channel(self, channel: str) -> Any:
+        """A public Telegram channel: title, description, photo, exact subscriber count and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public channels with a web preview work. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/telegram/channel", {"channel": channel})
+
+    async def telegram_post(self, url: str) -> Any:
+        """One post of a public channel: text, date, views (the rounded figure Telegram shows, with views_text), author, forwarded-from, reply, media and link preview. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/telegram/post", {"url": url})
+
+    async def telegram_posts(self, channel: str, before: Optional[str] = None) -> Any:
+        """A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/telegram/posts", {"channel": channel, "before": before})
 
     async def tiktok_engagement_rate_calculator(self, username: str) -> Any:
         """See an account's engagement rate from its recent videos. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The rate uses only the latest 10 videos, so a recent viral or flop video moves it a lot. Very large accounts often have a low rate by followers but a high rate by views, so read both numbers. Only public data is used."""
@@ -1339,6 +3089,34 @@ class AsyncMethods:
     async def tiktok_username_checker(self, username: str) -> Any:
         """See if a TikTok username is free, or who has it. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public TikTok data at the time of the search. A name shown as available can still be blocked by TikTok at sign-up."""
         return await self._get("/tiktok/username/check", {"username": username})
+
+    async def twitch_channel(self, username: str) -> Any:
+        """A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's integrity check fails from a datacenter IP, and the rest of the profile still comes back. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/twitch/channel", {"username": username})
+
+    async def twitch_clip(self, url: str) -> Any:
+        """One Twitch clip: title, views, length, date, language, thumbnail, broadcaster, who clipped it, game and the video it came from. No transcript. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/twitch/clip", {"url": url})
+
+    async def twitch_schedule(self, username: str) -> Any:
+        """A channel's scheduled streams: title, start and end, categories and whether each is cancelled. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). has_schedule is false when the channel has no schedule. That answer is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/twitch/schedule", {"username": username})
+
+    async def twitch_videos(self, username: str, limit: Optional[str] = None) -> Any:
+        """A channel's newest past broadcasts, highlights and uploads with title, date, length, views, game and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100 of the newest videos. has_more says whether older ones exist. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, rate limited or upstream error) is not charged."""
+        return await self._get("/twitch/videos", {"username": username, "limit": limit})
+
+    async def twitter_profile(self, username: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """A public X account: name, bio, location, website, avatar, banner, follower, following, post, like and media counts, verified and private flags, join date and pinned post ids. No X account needed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. An unknown or suspended account is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/twitter/profile", {"username": username, "url": url})
+
+    async def twitter_tweet(self, url: Optional[str] = None, tweet_id: Optional[str] = None) -> Any:
+        """One X post: text, time, language, author, likes, reply count, hashtags, mentions, links, photos and videos (with the MP4 link), and the quoted post. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or tweet_id. A deleted or private post is a 404. View and repost counts are not in this answer; the posts endpoint has them. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/twitter/tweet", {"url": url, "tweet_id": tweet_id})
+
+    async def twitter_tweets(self, username: Optional[str] = None, url: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """An X account's latest posts: text, date, likes, replies, reposts, views, reply/repost/quote flags, hashtags and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. Reposts are included (isRetweet is true). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/twitter/tweets", {"username": username, "url": url, "limit": limit})
 
     async def walmart_keyword_tool(self, query: str) -> Any:
         """See the searches Walmart suggests as shoppers type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions show what is popular, not how many searches happen. Results can differ over time."""
@@ -1360,9 +3138,37 @@ class AsyncMethods:
         """Estimate a site's organic search traffic and ranking keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). These are estimates built from the keywords a site ranks for. They are not the site's own analytics. Brand-new sites and very small sites often show no data."""
         return await self._get("/seo/website-traffic", {"domain": domain})
 
+    async def weibo_comments(self, id: str, cursor: Optional[str] = None) -> Any:
+        """Comments on a Weibo post: text, author, time and like count, with a cursor for the next page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/weibo/comments", {"id": id, "cursor": cursor})
+
+    async def weibo_post(self, id: str) -> Any:
+        """One Weibo post: text, author, time, repost, comment and like counts, images, posting app and region. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/weibo/post", {"id": id})
+
+    async def weibo_profile(self, uid: Optional[str] = None, screen_name: Optional[str] = None) -> Any:
+        """A Weibo user's public profile: name, bio, location, gender, follower, following and post counts, verification, avatar and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send uid or screen_name; uid wins when both are sent. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/weibo/profile", {"uid": uid, "screen_name": screen_name})
+
+    async def weibo_trending(self) -> Any:
+        """Weibo's hot search list right now: rank, topic, heat score, label and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/weibo/trending", {})
+
     async def x_video_transcript(self, url: str) -> Any:
         """Get the spoken words of any X video as text. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when X has captions for the video. Many videos have none. Auto-generated captions can contain mistakes. Posts without a video, and private accounts, have no transcript."""
         return await self._get("/twitter/transcript", {"url": url})
+
+    async def yahoo_finance_chart(self, symbol: str, range: Optional[str] = None, interval: Optional[str] = None) -> Any:
+        """Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; the interval field in the answer says which. An unknown ticker is a 404. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/yahoo-finance/chart", {"symbol": symbol, "range": range, "interval": interval})
+
+    async def yahoo_finance_quote(self, symbols: str) -> Any:
+        """Live quotes for up to 50 tickers (stocks, ETFs, indexes, currencies, crypto): price, change, day range, volume, pre- and after-market price, market cap, 52-week range, averages, P/E, EPS, dividend, analyst rating and earnings date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Unknown tickers are listed in not_found. A call where every ticker is unknown still answers with an empty quotes list and is charged 10 credits. Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/yahoo-finance/quote", {"symbols": symbols})
+
+    async def yahoo_finance_search(self, query: str) -> Any:
+        """Tickers and news matching a company name or ticker: symbol, name, type, exchange, sector and industry, plus recent news with publisher, link, time and related tickers. Up to 10 of each. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Costs 10 credits per successful call. The time limit is 30 seconds. A call that fails (not found, blocked or upstream error) is not charged."""
+        return await self._get("/yahoo-finance/search", {"query": query})
 
     async def youtube_banner_downloader(self, channel_id: str) -> Any:
         """Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show only the profile picture. Images belong to the channel owner. Use them only as the owner allows."""

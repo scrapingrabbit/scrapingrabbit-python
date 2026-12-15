@@ -74,14 +74,19 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'amazon_best_sellers_viewer',
   'path': '/amazon/bestsellers',
   'summary': 'Amazon Best Sellers API',
-  'description': 'See the top-selling products in any Amazon category. Costs 10 credits per successful call. Time '
-                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com only, and the list '
-                 'changes through the day. A wrong category id returns no results.',
+  'description': 'See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. '
+                 'Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers '
+                 'lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not '
+                 "covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units "
+                 'sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Some ranks are then '
+                 'missing: this page says so in the heading, and the API sets partial to true. Try again later. A list '
+                 'takes about 10 seconds to load. On this page, results are kept for an hour, so a list read again in '
+                 'that time shows the same ranks.',
   'credits': 10,
   'params': [{'name': 'category_id',
               'required': True,
-              'description': 'Category id. Use a category id such as electronics, books or home-garden. A sub-category '
-                             'looks like electronics/281407.'}]},
+              'description': 'Best sellers link or category id. An amazon.com Best Sellers link for any department or '
+                             'sub-category, or a category id like electronics or electronics/281407.'}]},
  {'name': 'amazon_keyword_tool',
   'path': '/amazon/autocomplete',
   'summary': 'Amazon Autocomplete API',
@@ -747,14 +752,17 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'google_news_search',
   'path': '/google/news',
   'summary': 'Google News API',
-  'description': 'Get the latest headlines on any topic from Google News. Costs 10 credits per successful call. Time '
-                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines come from Google News '
-                 "and link to the publisher's own page. Results change often, so the list can differ from one hour to "
-                 'the next.',
+  'description': 'Search Google News and export the headlines with source, date and link. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, '
+                 'sources, dates and links only: Google News search results carry no article text or summary. Up to '
+                 'about 100 stories per search, in the order Google News lists them, which is not strictly newest '
+                 "first. Links open through Google News, which forwards to the publisher's page. On this page, results "
+                 'are kept for 30 minutes, so the same search run again in that time shows the same list.',
   'credits': 10,
   'params': [{'name': 'query',
               'required': True,
-              'description': 'Topic or company. Type a topic, a company or a person.'}]},
+              'description': 'Topic or company. A topic, company or person, up to 150 characters. Add when:7d for the '
+                             'last 7 days, or "quotes" for an exact phrase.'}]},
  {'name': 'google_patent_details',
   'path': '/google/patents/details',
   'summary': 'Google Patent Details API',
@@ -2115,7 +2123,7 @@ class SyncMethods:
         return self._get("/airbnb/search", {"location": location, "check_in": check_in, "check_out": check_out, "adults": adults, "children": children, "currency": currency, "cursor": cursor})
 
     def amazon_best_sellers_viewer(self, category_id: str) -> Any:
-        """See the top-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com only, and the list changes through the day. A wrong category id returns no results."""
+        """See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Some ranks are then missing: this page says so in the heading, and the API sets partial to true. Try again later. A list takes about 10 seconds to load. On this page, results are kept for an hour, so a list read again in that time shows the same ranks."""
         return self._get("/amazon/bestsellers", {"category_id": category_id})
 
     def amazon_keyword_tool(self, query: str) -> Any:
@@ -2287,7 +2295,7 @@ class SyncMethods:
         return self._get("/google/maps/reviews", {"data_id": data_id, "url": url, "sort": sort, "next_page_token": next_page_token, "country": country, "language": language})
 
     def google_news_search(self, query: str) -> Any:
-        """Get the latest headlines on any topic from Google News. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines come from Google News and link to the publisher's own page. Results change often, so the list can differ from one hour to the next."""
+        """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page. On this page, results are kept for 30 minutes, so the same search run again in that time shows the same list."""
         return self._get("/google/news", {"query": query})
 
     def google_patent_details(self, patent_id: str, language: Optional[str] = None) -> Any:
@@ -2695,7 +2703,7 @@ class AsyncMethods:
         return await self._get("/airbnb/search", {"location": location, "check_in": check_in, "check_out": check_out, "adults": adults, "children": children, "currency": currency, "cursor": cursor})
 
     async def amazon_best_sellers_viewer(self, category_id: str) -> Any:
-        """See the top-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com only, and the list changes through the day. A wrong category id returns no results."""
+        """See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Some ranks are then missing: this page says so in the heading, and the API sets partial to true. Try again later. A list takes about 10 seconds to load. On this page, results are kept for an hour, so a list read again in that time shows the same ranks."""
         return await self._get("/amazon/bestsellers", {"category_id": category_id})
 
     async def amazon_keyword_tool(self, query: str) -> Any:
@@ -2867,7 +2875,7 @@ class AsyncMethods:
         return await self._get("/google/maps/reviews", {"data_id": data_id, "url": url, "sort": sort, "next_page_token": next_page_token, "country": country, "language": language})
 
     async def google_news_search(self, query: str) -> Any:
-        """Get the latest headlines on any topic from Google News. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines come from Google News and link to the publisher's own page. Results change often, so the list can differ from one hour to the next."""
+        """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page. On this page, results are kept for 30 minutes, so the same search run again in that time shows the same list."""
         return await self._get("/google/news", {"query": query})
 
     async def google_patent_details(self, patent_id: str, language: Optional[str] = None) -> Any:

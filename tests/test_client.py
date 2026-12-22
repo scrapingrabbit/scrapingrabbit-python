@@ -102,10 +102,17 @@ class ClientTests(unittest.TestCase):
         client = ScrapingRabbit("sr_live_testkey", base_url=self.url)
         for endpoint in ENDPOINTS:
             method = getattr(client, endpoint["name"])
-            signature = inspect.signature(method).parameters
+            # A parameter named after a Python keyword (`from`) is the argument `from_`, plus a **kwargs catch-all.
+            signature = {
+                name.rstrip("_"): argument
+                for name, argument in inspect.signature(method).parameters.items()
+                if argument.kind is not inspect.Parameter.VAR_KEYWORD
+            }
             self.assertEqual(list(signature), [p["name"] for p in endpoint["params"] if p["required"]] + [p["name"] for p in endpoint["params"] if not p["required"]])
             for param in endpoint["params"]:
                 self.assertEqual(signature[param["name"]].default is inspect.Parameter.empty, param["required"], param["name"])
+            # The integration packages pass every parameter by its API name.
+            method(**{param["name"]: "x" for param in endpoint["params"]})
 
     def test_version_comes_from_the_package_metadata(self):
         import scrapingrabbit

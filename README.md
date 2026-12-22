@@ -2,7 +2,7 @@
 
 Python client for the [ScrapingRabbit](https://scrapingrabbit.com) web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data as JSON.
 
-- One method per API endpoint (144 in 0.4.2; the daily release adds new ones as they ship), generated from the API's [OpenAPI file](https://scrapingrabbit.com/openapi.json).
+- One method per API endpoint, generated from the API's [OpenAPI file](https://scrapingrabbit.com/openapi.json). A scheduled release adds new endpoints as they ship; `scrapingrabbit.ENDPOINTS` lists the ones in your version.
 - Sync and async clients. Rate limits (`429`) and server errors are retried; refusals are not.
 - You pay credits only when a call returns data. Failed calls are free, so retrying is safe.
 - New accounts get 1,000 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
@@ -46,6 +46,8 @@ Comments come one page at a time. Pass the token from the previous answer to get
 page = client.youtube_comment_extractor(url=video_url)
 more = client.youtube_comment_extractor(url=video_url, next_page_token=page["pagination"]["next_page_token"])
 ```
+
+A parameter whose API name is a Python keyword takes a trailing underscore: `client.forexfactory_calendar(from_="2026-12-01")`.
 
 ## Errors
 

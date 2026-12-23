@@ -9,7 +9,7 @@ description = "Python client for the ScrapingRabbit web data API: YouTube transc
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
-dependencies = ["httpx>=0.24"]
+dependencies = ["httpx>=0.27.1"]
 keywords = ["scraping", "api", "youtube-transcript", "tiktok", "instagram", "seo", "web-data"]
 classifiers = [
   "Programming Language :: Python :: 3",

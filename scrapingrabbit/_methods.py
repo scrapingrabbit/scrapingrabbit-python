@@ -1152,7 +1152,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'url',
               'required': False,
               'description': 'An Instagram post or reel link: https://www.instagram.com/p/<code>/ (/reel/ and /tv/ '
-                             'work too).'},
+                             'work too). For an instagram.com/share/ link, open it in a browser and send the address '
+                             'it leads to.'},
              {'name': 'shortcode',
               'required': False,
               'description': "Instead of url: the post's code, the part after /p/ or /reel/."}]},
@@ -1447,10 +1448,12 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'LinkedIn Jobs Search API',
   'description': 'LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. '
                  'Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not '
-                 'charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the '
-                 'keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is '
-                 'null when the company has no logo. Fetched through residential proxies on our side. Each page is one '
-                 'call, charged separately.',
+                 'charged). Send at least one of keywords, location, geo_id and company_id. LinkedIn currently ignores '
+                 'workplace, job_type, experience and sort for searches without a login (checked 2026-12-23). '
+                 'Keywords, location, company and posting date work. When nothing fits the keywords, LinkedIn sends '
+                 'other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company '
+                 'has no logo. Fetched through residential proxies on our side. Each page is one call, charged '
+                 'separately.',
   'credits': 10,
   'params': [{'name': 'keywords',
               'required': False,
@@ -1467,15 +1470,18 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'Only jobs posted in the last day, week or month.'},
              {'name': 'job_type',
               'required': False,
-              'description': 'Comma-separated: full_time, part_time, contract, temporary, internship, volunteer, '
-                             'other.'},
+              'description': 'Currently ignored by LinkedIn. Comma-separated: full_time, part_time, contract, '
+                             'temporary, internship, volunteer, other.'},
              {'name': 'experience',
               'required': False,
-              'description': 'Comma-separated: internship, entry, associate, mid_senior, director, executive.'},
-             {'name': 'workplace', 'required': False, 'description': 'Comma-separated: onsite, remote, hybrid.'},
+              'description': 'Currently ignored by LinkedIn. Comma-separated: internship, entry, associate, '
+                             'mid_senior, director, executive.'},
+             {'name': 'workplace',
+              'required': False,
+              'description': 'Currently ignored by LinkedIn. Comma-separated: onsite, remote, hybrid.'},
              {'name': 'sort',
               'required': False,
-              'description': "Most relevant or most recent first. Defaults to LinkedIn's order."},
+              'description': 'Currently ignored by LinkedIn. Most relevant or most recent first.'},
              {'name': 'page', 'required': False, 'description': 'Results page, 1 to 100. Defaults to 1.'}]},
  {'name': 'linkedin_profile',
   'path': '/linkedin/profile',
@@ -2535,9 +2541,10 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a '
                  'range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits '
                  'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo '
-                 'keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range '
-                 'fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; '
-                 'the interval field in the answer says which. An unknown ticker is a 404.',
+                 'keeps short intervals for recent days only, for example 1m for 8 days and 1h for 730. A longer range '
+                 'fails, is not charged, and the message names the ranges that work. With range max Yahoo may answer '
+                 'with a coarser interval than you asked for; the interval field says which. An unknown ticker is a '
+                 '404.',
   'credits': 10,
   'params': [{'name': 'symbol',
               'required': True,
@@ -3259,7 +3266,7 @@ class SyncMethods:
         return self._get("/linkedin/company", {"company": company})
 
     def linkedin_jobs(self, keywords: Optional[str] = None, location: Optional[str] = None, geo_id: Optional[str] = None, company_id: Optional[str] = None, time_posted: Optional[str] = None, job_type: Optional[str] = None, experience: Optional[str] = None, workplace: Optional[str] = None, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
-        """LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately."""
+        """LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. LinkedIn currently ignores workplace, job_type, experience and sort for searches without a login (checked 2026-12-23). Keywords, location, company and posting date work. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately."""
         return self._get("/linkedin/jobs", {"keywords": keywords, "location": location, "geo_id": geo_id, "company_id": company_id, "time_posted": time_posted, "job_type": job_type, "experience": experience, "workplace": workplace, "sort": sort, "page": page})
 
     def linkedin_profile(self, url: str) -> Any:
@@ -3575,7 +3582,7 @@ class SyncMethods:
         return self._get("/twitter/transcript", {"url": url})
 
     def yahoo_finance_chart(self, symbol: str, range: Optional[str] = None, interval: Optional[str] = None) -> Any:
-        """Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; the interval field in the answer says which. An unknown ticker is a 404."""
+        """Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps short intervals for recent days only, for example 1m for 8 days and 1h for 730. A longer range fails, is not charged, and the message names the ranges that work. With range max Yahoo may answer with a coarser interval than you asked for; the interval field says which. An unknown ticker is a 404."""
         return self._get("/yahoo-finance/chart", {"symbol": symbol, "range": range, "interval": interval})
 
     def yahoo_finance_quote(self, symbols: str) -> Any:
@@ -4039,7 +4046,7 @@ class AsyncMethods:
         return await self._get("/linkedin/company", {"company": company})
 
     async def linkedin_jobs(self, keywords: Optional[str] = None, location: Optional[str] = None, geo_id: Optional[str] = None, company_id: Optional[str] = None, time_posted: Optional[str] = None, job_type: Optional[str] = None, experience: Optional[str] = None, workplace: Optional[str] = None, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
-        """LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately."""
+        """LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. LinkedIn currently ignores workplace, job_type, experience and sort for searches without a login (checked 2026-12-23). Keywords, location, company and posting date work. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately."""
         return await self._get("/linkedin/jobs", {"keywords": keywords, "location": location, "geo_id": geo_id, "company_id": company_id, "time_posted": time_posted, "job_type": job_type, "experience": experience, "workplace": workplace, "sort": sort, "page": page})
 
     async def linkedin_profile(self, url: str) -> Any:
@@ -4355,7 +4362,7 @@ class AsyncMethods:
         return await self._get("/twitter/transcript", {"url": url})
 
     async def yahoo_finance_chart(self, symbol: str, range: Optional[str] = None, interval: Optional[str] = None) -> Any:
-        """Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; the interval field in the answer says which. An unknown ticker is a 404."""
+        """Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps short intervals for recent days only, for example 1m for 8 days and 1h for 730. A longer range fails, is not charged, and the message names the ranges that work. With range max Yahoo may answer with a coarser interval than you asked for; the interval field says which. An unknown ticker is a 404."""
         return await self._get("/yahoo-finance/chart", {"symbol": symbol, "range": range, "interval": interval})
 
     async def yahoo_finance_quote(self, symbols: str) -> Any:

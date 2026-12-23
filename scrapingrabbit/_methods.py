@@ -19,8 +19,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety '
                  'notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. '
                  'Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A '
-                 'removed or private listing is a 404. Airbnb answers only through proxy exits on our side, which is '
-                 'why this costs the proxied tier.',
+                 'removed or private listing is a 404. Airbnb answers only through proxy exits on our side.',
   'credits': 10,
   'params': [{'name': 'listing_id',
               'required': False,
@@ -53,7 +52,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs '
                  '10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not '
                  'charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our '
-                 'side, which is why this costs the proxied tier.',
+                 'side.',
   'credits': 10,
   'params': [{'name': 'location',
               'required': True,
@@ -79,10 +78,9 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers '
                  'lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not '
                  "covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units "
-                 'sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Some ranks are then '
-                 'missing: this page says so in the heading, and the API sets partial to true. Try again later. A list '
-                 'takes about 10 seconds to load. On this page, results are kept for an hour, so a list read again in '
-                 'that time shows the same ranks.',
+                 'sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Then partial is '
+                 'true, notice names the missing ranks, and the call is not charged. Try again later. A list takes '
+                 'about 10 seconds to load.',
   'credits': 10,
   'params': [{'name': 'category_id',
               'required': True,
@@ -121,14 +119,17 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'bullets, technical details and specifications, plus the star rating, rating breakdown and number of '
                  'ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 '
                  'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
-                 'The page is fetched from the Amazon site in the link, by ASIN. Amazon sometimes answers with a '
-                 "variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): "
-                 'if they differ, the price and details belong to the variant, so compare them before saving a price. '
-                 'amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty '
-                 '(reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. '
-                 'reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each '
-                 "with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no "
-                 'highlights.',
+                 'The page is fetched from the Amazon site in the link, by ASIN. Amazon shows prices and availability '
+                 'for the place a visitor comes from. amazon.co.uk is asked from the United Kingdom, amazon.de from '
+                 'Germany and every other site from the United States. When Amazon refuses that first try, the .co.uk '
+                 'or .de page is asked from the United States too, and some products then show another price or are '
+                 "not available. Amazon sometimes answers with a variant's page. The answer carries asin (the page's "
+                 'ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the '
+                 'variant, so compare them before saving a price. amazon.com hides review texts from signed-out '
+                 'visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the '
+                 'rating and breakdown are still filled. reviews.review_summary is the "Customers say" text and '
+                 "reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short "
+                 'quotes. Both are left out when the page has no highlights.',
   'credits': 20,
   'params': [{'name': 'url',
               'required': True,
@@ -144,8 +145,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Amazon Product Search API',
   'description': 'Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time '
                  'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, '
-                 'about 16 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change '
-                 'often, and some listings show no price.',
+                 'about 16 to 60 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock '
+                 'change often, and some listings show no price.',
   'credits': 20,
   'params': [{'name': 'query',
               'required': True,
@@ -157,22 +158,39 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/apple/reviews',
   'summary': 'App Store Reviews API',
   'description': 'Read what users say about any app on the App Store. Costs 10 credits per successful call. Time '
-                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Shows one page of the most helpful '
-                 'reviews from the US store. Reviews are as the store shows them. We do not edit them.',
+                 "limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each country's store has its own "
+                 'reviews, so one call reads one country. Reviews are as the store shows them. We do not edit them.',
   'credits': 10,
   'params': [{'name': 'product_id',
               'required': True,
-              'description': "App Store link or app id. Paste an App Store link, or the number after 'id' in it."}]},
+              'description': "App Store link or app id. Paste an App Store link, or the number after 'id' in it."},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code of the App Store to read, for example gb. Defaults to us.'},
+             {'name': 'sort',
+              'required': False,
+              'description': 'Order of the reviews: mosthelpful, mostrecent (newest first) or mostcritical (lowest '
+                             'ratings). Defaults to mosthelpful.'},
+             {'name': 'page',
+              'required': False,
+              'description': 'Page of reviews, 0 to 50, 10 reviews each. Defaults to 0. While has_more is true, send '
+                             'next_page from the last answer, up to 50. Each page is one call, charged separately.'}]},
  {'name': 'app_store_search',
   'path': '/apple/search',
   'summary': 'App Store Search API',
   'description': 'Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. '
-                 'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results are from the US App '
-                 "Store. The order is the store's own and changes over time.",
+                 'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One call returns up to 50 '
+                 "apps (num), and there is no next page. The order is the store's own and changes over time.",
   'credits': 10,
   'params': [{'name': 'query',
               'required': True,
-              'description': 'App name or topic. Type an app name or what the app does.'}]},
+              'description': 'App name or topic. Type an app name or what the app does.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code of the App Store to read, for example gb. Defaults to us.'},
+             {'name': 'num',
+              'required': False,
+              'description': 'How many apps to return, 1 to 50. Defaults to 10. The store can have fewer.'}]},
  {'name': 'apple_music_album',
   'path': '/apple-music/album',
   'summary': 'Apple Music Album API',
@@ -421,8 +439,10 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Domain Age API',
   'description': 'See when a domain was registered and how old it is. Costs 10 credits per successful call. Time '
                  'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was '
-                 'first registered, not when the website launched. Some registries do not publish creation dates, so a '
-                 'few domains return no result.',
+                 'first registered, not when the website launched. If a domain expired and was registered again, the '
+                 "date is the newer one. The registry's record does not show the earlier life of the name. Some "
+                 'registries do not publish creation dates, so a few domains return no result. A subdomain has no '
+                 'registration date of its own, so blog.example.com gives the age of example.com.',
   'credits': 10,
   'params': [{'name': 'domain',
               'required': True,
@@ -445,9 +465,139 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'Check the format, mail servers and type of any email address. Costs 10 credits per successful call. '
                  'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and '
                  "the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox "
-                 'exists. Catch-all domains accept every address, so a valid result there is not a guarantee.',
+                 'exists. Catch-all domains accept every address, so a valid result there is not a guarantee. isValid '
+                 'and validSyntax are always true or false. In every other yes/no field, and in mxRecords, null means '
+                 'that it was not checked, which is not the same as false.',
   'credits': 10,
   'params': [{'name': 'email', 'required': True, 'description': 'Email address. Enter one email address.'}]},
+ {'name': 'facebook_ad_library_ad',
+  'path': '/facebook/ad-library/ad',
+  'summary': 'Facebook Ad Library Ad API',
+  'description': "One ad from Meta's Ad Library by its id: advertiser, dates, platforms, text, call to action, images, "
+                 "videos and cards, plus the ids of the page's other ads. Costs 10 credits per successful call. Time "
+                 'limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only ads the Ad Library still '
+                 'shows by id; an ad it no longer shows, or an unknown id, is a 404 (not charged). Fetched through '
+                 'residential proxies on our side.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'A Meta Ad Library ad id like 1016451784037642, or its '
+                             'https://www.facebook.com/ads/library/?id=<id> link.'}]},
+ {'name': 'facebook_ad_library_companies',
+  'path': '/facebook/ad-library/companies',
+  'summary': 'Facebook Ad Library Advertiser Search API',
+  'description': "Advertisers in Meta's Ad Library whose name matches a search, up to 15: page id, name, category, "
+                 'likes, verification, page link and picture, the linked Instagram account with its followers, and a '
+                 "link to all of the page's ads, plus related searches. Costs 10 credits per successful call. Time "
+                 'limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Pass a page_id to the Facebook Ad '
+                 "Library Search API for the ads that page runs. ads_url always opens the page's ads in every country, "
+                 'whatever country was searched. A country code the Ad Library does not know is a 502 UPSTREAM_ERROR, '
+                 'which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter code of the country to search advertisers in, or ALL. Defaults to ALL.'}]},
+ {'name': 'facebook_ad_library_search',
+  'path': '/facebook/ad-library/search',
+  'summary': 'Facebook Ad Library Search API',
+  'description': "Ads from Meta's Ad Library for a keyword or a Facebook page: advertiser, dates, platforms, text, "
+                 'call to action, images, videos and cards, 30 a call, plus the total count. Costs 10 credits per '
+                 'successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query '
+                 'or page_id. One call returns the first 30 ads; has_more says whether there are more, but there is no '
+                 'next page. total_count stops at 50,001 (meaning 50,000+). Fetched through residential proxies on our '
+                 'side.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': False, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'page_id',
+              'required': False,
+              'description': "Instead of query: a Facebook page's numeric id, for every ad that page runs."},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter code of the country the ads ran in, or ALL. Defaults to ALL.'},
+             {'name': 'active_status',
+              'required': False,
+              'description': 'Active ads, inactive ones, or both. Defaults to active.'},
+             {'name': 'ad_type',
+              'required': False,
+              'description': 'All ads, or only political and issue ads. Defaults to all.'},
+             {'name': 'media_type',
+              'required': False,
+              'description': 'Only ads with this kind of media. Defaults to all.'}]},
+ {'name': 'facebook_marketplace_item',
+  'path': '/facebook/marketplace/item',
+  'summary': 'Facebook Marketplace Listing API',
+  'description': 'One Facebook Marketplace listing: title, price, description, condition, location with coordinates, '
+                 'listing time, status, photos and seller name. Costs 10 credits per successful call. Time limit: 70 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). A removed or unknown listing is a 404. '
+                 'Fetched through residential proxies on our side.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'A Marketplace listing id like 1392062299542603, or its '
+                             'https://www.facebook.com/marketplace/item/<id>/ link.'}]},
+ {'name': 'facebook_marketplace_search',
+  'path': '/facebook/marketplace/search',
+  'summary': 'Facebook Marketplace Search API',
+  'description': 'Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time '
+                 'and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows '
+                 'logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched '
+                 'through residential proxies on our side.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'location',
+              'required': False,
+              'description': 'A Marketplace city slug like nyc, la or chicago, or a numeric city id. Defaults to nyc.'},
+             {'name': 'min_price', 'required': False, 'description': 'Lowest price, a whole number.'},
+             {'name': 'max_price', 'required': False, 'description': 'Highest price, a whole number.'},
+             {'name': 'days_since_listed',
+              'required': False,
+              'description': 'Only listings from the last N days, for example 1, 7 or 30.'},
+             {'name': 'sort',
+              'required': False,
+              'description': "Order of the listings. Defaults to Facebook's own order."}]},
+ {'name': 'facebook_profile',
+  'path': '/facebook/profile',
+  'summary': 'Facebook Page Profile API',
+  'description': 'A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and '
+                 'profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a '
+                 '404.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Facebook page name like NASA (a leading @ is fine), or a facebook.com page or profile '
+                             'link (profile.php?id= links work too).'}]},
+ {'name': 'facebook_transcript',
+  'path': '/facebook/transcript',
+  'summary': 'Facebook Video Transcript API',
+  'description': 'The captions of a public Facebook video or reel as timed segments and plain text, in the language '
+                 'you ask for when Facebook has it. Costs 10 credits per successful call. Time limit: 70 seconds (504 '
+                 "UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. Uses Facebook's own captions: a "
+                 'video without captions, or without the language asked for, is a 404 (not charged); '
+                 'availableLanguages in a successful answer lists the languages it has. Machine translations are '
+                 'returned only when asked for with language.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': False,
+              'description': 'A Facebook video or reel link (facebook.com/reel/<id>, /watch/?v=<id>, '
+                             '/<page>/videos/<id>) or the numeric video id. Share links (fb.watch, /share/) are not '
+                             'supported.'},
+             {'name': 'video_id', 'required': False, 'description': 'Instead of url: the numeric video id.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'A caption language like en, en_US or pt-BR. Defaults to the uploaded captions, else the '
+                             'auto-generated ones.'},
+             {'name': 'format',
+              'required': False,
+              'description': 'segments (timed lines and the text) or text (the text only). Defaults to segments.'},
+             {'name': 'offset',
+              'required': False,
+              'description': 'With format=text: the character to start from, for paging long text. Defaults to 0.'},
+             {'name': 'max_chars',
+              'required': False,
+              'description': 'With format=text: at most this many characters, 1000 to 1000000.'}]},
  {'name': 'forexfactory_calendar',
   'path': '/forexfactory/calendar',
   'summary': 'Forex Factory Calendar API',
@@ -678,13 +828,18 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/google/maps',
   'summary': 'Google Maps Search API',
   'description': 'Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per '
-                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each search '
-                 'returns one page of results, around 20 businesses. Phone numbers and websites appear only where the '
-                 'business published them.',
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the '
+                 'place in the search, such as coffee in austin tx, so that every page is about the same area. Phone '
+                 'numbers and websites appear only where the business published them.',
   'credits': 10,
   'params': [{'name': 'query',
               'required': True,
-              'description': 'What and where. Type a business type and a place, like a search on Google Maps.'}]},
+              'description': 'What and where. Type a business type and a place, like a search on Google Maps.'},
+             {'name': 'page',
+              'required': False,
+              'description': 'Page of results, 1 to 10, around 20 businesses each. Defaults to 1. Read on while '
+                             'has_more is true: a page past the last one is empty and still charged. Each page is one '
+                             'call, charged separately.'}]},
  {'name': 'google_maps_photos',
   'path': '/google/maps/photos',
   'summary': 'Google Maps Photos API',
@@ -761,8 +916,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, '
                  'sources, dates and links only: Google News search results carry no article text or summary. Up to '
                  'about 100 stories per search, in the order Google News lists them, which is not strictly newest '
-                 "first. Links open through Google News, which forwards to the publisher's page. On this page, results "
-                 'are kept for 30 minutes, so the same search run again in that time shows the same list.',
+                 "first. Links open through Google News, which forwards to the publisher's page.",
   'credits': 10,
   'params': [{'name': 'query',
               'required': True,
@@ -841,7 +995,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/google/play/reviews',
   'summary': 'Google Play Reviews API',
   'description': "Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus "
-                 'a page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 '
+                 'a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 '
                  'UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.',
   'credits': 10,
   'params': [{'name': 'app_id',
@@ -866,7 +1020,10 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).',
   'credits': 20,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
-             {'name': 'num', 'required': False, 'description': 'Apps to return, 1 to 50. Defaults to 20.'},
+             {'name': 'num',
+              'required': False,
+              'description': 'Apps to return. Google Play gives up to 30 for a search, without a next page. Defaults '
+                             'to 20. Values up to 50 are accepted and bring no more.'},
              {'name': 'price', 'required': False, 'description': 'all, free or paid. Defaults to all.'},
              {'name': 'country',
               'required': False,
@@ -894,13 +1051,19 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'google_search_light',
   'path': '/google/search/light',
   'summary': 'Google Search Light API',
-  'description': "Google's organic web results only, from its lighter results page: position, title, link, domain and "
-                 'snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: '
-                 '70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Result links are usually Google /goto '
-                 'links (Google no longer puts the real address in the page): domain gives the site, and /google/goto '
-                 'resolves one link per call. Google slows down many in a row, so resolve only the links you need. '
-                 'Each page is one call, charged separately. Read through a paid unblocker, so a call can take about '
-                 '20 seconds.',
+  'description': "Google's organic web results only, from its lighter results page: position, title, link, "
+                 'resolved_url (the real address, when Google opens the link), domain (null when Google shows only the '
+                 "site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 "
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 "resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. "
+                 'Expect it on about a third of the results: Google opens only some links of each page, from almost '
+                 "none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use "
+                 'resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one '
+                 'per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links '
+                 'is removed from resolved_url. domain comes from the real address when that is known, else from the '
+                 'results page. It is null when Google shows only a name that several addresses share, like Quora or '
+                 'LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid '
+                 'unblocker, so a call can take about 20 seconds.',
   'credits': 25,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
              {'name': 'page',
@@ -953,8 +1116,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'charged separately. Some searches open a Home Depot category page instead of a results page (type is '
                  'category in the answer). Category pages have 12 products a page (page_size in the answer); a '
                  'department page that lists its own products has page 1 only, and page 2 or later is a 502 '
-                 'UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits, which is why '
-                 'this costs the proxied tier.',
+                 'UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits.',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
              {'name': 'page', 'required': False, 'description': 'Results page, 1 to 30. Defaults to 1.'}]},
@@ -964,8 +1126,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, '
                  'description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time '
                  'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. '
-                 'Each page is one call, charged separately. Idealista answers only on Spanish residential exits, '
-                 'which is why this costs the proxied tier.',
+                 'Each page is one call, charged separately. Idealista answers only on Spanish residential exits.',
   'credits': 10,
   'params': [{'name': 'location',
               'required': False,
@@ -978,6 +1139,40 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'Instead of location: an idealista.com homes search link, like '
                              'https://www.idealista.com/alquiler-viviendas/barcelona-barcelona/pagina-2.htm. Its '
                              'operation and page are used.'}]},
+ {'name': 'instagram_comments',
+  'path': '/instagram/comments',
+  'summary': 'Instagram Comments API',
+  'description': 'The newest comments on a public post or reel (about a dozen) with text, time and author, plus the '
+                 'total comment count. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Send url or shortcode. Only the first page: Instagram '
+                 'gives logged-out visitors no next page. total_comments says how many there are. likes, replies and '
+                 'comments_disabled are null when Instagram does not send them. When Instagram rate-limits every exit '
+                 'we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': False,
+              'description': 'An Instagram post or reel link: https://www.instagram.com/p/<code>/ (/reel/ and /tv/ '
+                             'work too).'},
+             {'name': 'shortcode',
+              'required': False,
+              'description': "Instead of url: the post's code, the part after /p/ or /reel/."}]},
+ {'name': 'instagram_engagement',
+  'path': '/instagram/engagement',
+  'summary': 'Instagram Engagement Rate API',
+  'description': "A public account's engagement rate over its recent reels (pinned ones left out), with average plays, "
+                 'likes and comments, and the reels measured. Costs 10 credits per successful call. Time limit: 70 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer states its formula. Reels with '
+                 'hidden likes are left out of the like-based figures. A private account is a 502 UPSTREAM_ERROR and '
+                 'an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer '
+                 'is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'An Instagram username like natgeo (a leading @ is fine), or an instagram.com profile '
+                             'link.'},
+             {'name': 'reels',
+              'required': False,
+              'description': 'How many recent reels to measure, 3 to 24. Defaults to 12.'}]},
  {'name': 'instagram_explore',
   'path': '/instagram/explore',
   'summary': 'Instagram Explore API',
@@ -994,17 +1189,82 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'cursor',
               'required': False,
               'description': 'With section: the next_cursor from the previous page.'}]},
+ {'name': 'instagram_hashtag',
+  'path': '/instagram/hashtag',
+  'summary': 'Instagram Hashtag API',
+  'description': 'The top public posts Instagram shows for a hashtag or keyword (up to 24), with caption, date, plays, '
+                 'media and author, plus related keywords. Costs 10 credits per successful call. Time limit: 30 '
+                 "seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top posts only (Instagram's logged-out "
+                 'popular page): no recent posts and no next page. When Instagram rate-limits every exit we try, the '
+                 'answer is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'tag',
+              'required': True,
+              'description': 'A hashtag or keyword, up to 100 characters (# optional), without / ? # or &.'},
+             {'name': 'limit', 'required': False, 'description': 'How many posts, 1 to 24. Defaults to 24.'}]},
  {'name': 'instagram_highlight_viewer',
   'path': '/instagram/highlights',
   'summary': 'Instagram Highlights API',
-  'description': "Browse a profile's Instagram highlights and the stories inside them. Costs 10 credits per successful "
-                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Photo and video links '
-                 "come from Instagram's own servers and may stop working after a while, so open them while you need "
-                 'them. A private account may show no highlights.',
+  'description': 'Browse the story highlights of a public Instagram profile. Costs 10 credits per successful call. '
+                 'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Cover links come from '
+                 "Instagram's own servers and may stop working after a while. A private account may show no "
+                 'highlights.',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
               'description': 'Instagram username. Type a username with or without the @, or paste a profile link.'}]},
+ {'name': 'instagram_location',
+  'path': '/instagram/location',
+  'summary': 'Instagram Location API',
+  'description': 'A place on Instagram by its location id: name, category, post count, coordinates, address and about '
+                 '15 top posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). Top posts only; there is no next page. An unknown id is a 404. When '
+                 'Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'location_id',
+              'required': True,
+              'description': 'An Instagram location id like 212988663, or its instagram.com/explore/locations/<id>/ '
+                             'link.'}]},
+ {'name': 'instagram_posts',
+  'path': '/instagram/posts',
+  'summary': 'Instagram Posts API',
+  'description': "A public account's posts, 12 a page with pinned posts first, with caption, type, thumbnail and alt "
+                 'text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, '
+                 "not charged). Instagram's logged-out grid has no dates or counts; /instagram/reels and "
+                 '/instagram/profile/embed carry counts. A private account is a 502 UPSTREAM_ERROR and an unknown one '
+                 'a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 '
+                 'UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'An Instagram username like natgeo (a leading @ is fine), or an instagram.com profile '
+                             'link.'},
+             {'name': 'cursor', 'required': False, 'description': 'The next_cursor from the previous page.'}]},
+ {'name': 'instagram_profile_by_id',
+  'path': '/instagram/profile/id',
+  'summary': 'Instagram Profile by ID API',
+  'description': 'A public Instagram account looked up by its numeric user id: username, name, bio and links, profile '
+                 'picture, followers, following, post count, verified and private flags, and highlight count. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 "The answer matches the Instagram profile endpoint's, so a username can be read from an id. An "
+                 'unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 '
+                 'UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'A numeric Instagram user id like 13460080 (the id field on other Instagram answers).'}]},
+ {'name': 'instagram_profile_embed',
+  'path': '/instagram/profile/embed',
+  'summary': 'Instagram Profile Embed API',
+  'description': "A public account's embed widget data: name, followers, post count, verified flag, story flag and its "
+                 '6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown or hidden account is a 404. When '
+                 'Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'An Instagram username like natgeo (a leading @ is fine), or an instagram.com profile '
+                             'link.'}]},
  {'name': 'instagram_profile_viewer',
   'path': '/instagram/profile',
   'summary': 'Instagram Profile API',
@@ -1016,6 +1276,20 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'username',
               'required': True,
               'description': 'Instagram username. Type a username with or without the @, or paste a profile link.'}]},
+ {'name': 'instagram_reels',
+  'path': '/instagram/reels',
+  'summary': 'Instagram Reels API',
+  'description': "A public account's reels, 12 a page, with plays, likes, comments and pinned flag. Costs 10 credits "
+                 'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A '
+                 'private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram '
+                 'rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page '
+                 'is one call, charged separately.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'An Instagram username like natgeo (a leading @ is fine), or an instagram.com profile '
+                             'link.'},
+             {'name': 'cursor', 'required': False, 'description': 'The next_cursor from the previous page.'}]},
  {'name': 'instagram_username_checker',
   'path': '/instagram/username/check',
   'summary': 'Instagram Username Availability API',
@@ -1129,6 +1403,132 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'A profile page like https://linktr.ee/<name>, https://<name>.komi.io, '
                              'https://pillar.io/<name> or https://link.me/<name>.'}]},
+ {'name': 'linkedin_ad_library_search',
+  'path': '/linkedin/ad-library/search',
+  'summary': 'LinkedIn Ad Library Search API',
+  'description': "Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, "
+                 'text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, '
+                 'charged separately.',
+  'credits': 10,
+  'params': [{'name': 'keyword', 'required': False, 'description': 'Words in the ad, up to 500 characters.'},
+             {'name': 'company', 'required': False, 'description': "The advertiser's name, up to 500 characters."},
+             {'name': 'country',
+              'required': False,
+              'description': 'Up to 20 comma-separated two-letter country codes where the ads ran, or ALL.'},
+             {'name': 'date_option',
+              'required': False,
+              'description': 'Ads shown in this period. Or send start_date and end_date instead.'},
+             {'name': 'start_date',
+              'required': False,
+              'description': 'With end_date: ads shown from this day, like 2026-11-01.'},
+             {'name': 'end_date',
+              'required': False,
+              'description': 'With start_date: ads shown up to this day, like 2026-11-15.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The next_cursor from the previous page. It contains #, so URL-encode it.'}]},
+ {'name': 'linkedin_company',
+  'path': '/linkedin/company',
+  'summary': 'LinkedIn Company API',
+  'description': 'A public LinkedIn company page: industry, description, website, size, employee and follower counts, '
+                 'headquarters, specialties, locations, recent posts and similar pages. Costs 10 credits per '
+                 'successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what '
+                 'LinkedIn shows logged-out visitors. An unknown company is a 404. logoUrl (also on similarPages and '
+                 'affiliatedPages) and the imageUrl of featuredEmployees are null when LinkedIn has only its grey '
+                 'placeholder. Fetched through residential proxies on our side.',
+  'credits': 10,
+  'params': [{'name': 'company',
+              'required': True,
+              'description': 'A LinkedIn company page name like microsoft, or a linkedin.com/company/<name> or '
+                             '/showcase/<name> link.'}]},
+ {'name': 'linkedin_jobs',
+  'path': '/linkedin/jobs',
+  'summary': 'LinkedIn Jobs Search API',
+  'description': 'LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. '
+                 'Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the '
+                 'keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is '
+                 'null when the company has no logo. Fetched through residential proxies on our side. Each page is one '
+                 'call, charged separately.',
+  'credits': 10,
+  'params': [{'name': 'keywords',
+              'required': False,
+              'description': 'Job title, skill or company words, up to 200 characters.'},
+             {'name': 'location',
+              'required': False,
+              'description': 'A place like United States or Berlin, up to 100 characters.'},
+             {'name': 'geo_id', 'required': False, 'description': "LinkedIn's numeric location id."},
+             {'name': 'company_id',
+              'required': False,
+              'description': 'Up to 10 comma-separated LinkedIn company ids (the id on /linkedin/company).'},
+             {'name': 'time_posted',
+              'required': False,
+              'description': 'Only jobs posted in the last day, week or month.'},
+             {'name': 'job_type',
+              'required': False,
+              'description': 'Comma-separated: full_time, part_time, contract, temporary, internship, volunteer, '
+                             'other.'},
+             {'name': 'experience',
+              'required': False,
+              'description': 'Comma-separated: internship, entry, associate, mid_senior, director, executive.'},
+             {'name': 'workplace', 'required': False, 'description': 'Comma-separated: onsite, remote, hybrid.'},
+             {'name': 'sort',
+              'required': False,
+              'description': "Most relevant or most recent first. Defaults to LinkedIn's order."},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 100. Defaults to 1.'}]},
+ {'name': 'linkedin_profile',
+  'path': '/linkedin/profile',
+  'summary': 'LinkedIn Profile API',
+  'description': 'A public LinkedIn profile: name, headline, about, location, followers, current and past roles, '
+                 'education, awards, languages, recent posts and articles. Costs 10 credits per successful call. Time '
+                 'limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what LinkedIn shows '
+                 'logged-out visitors. An unknown profile is a 404. On many profiles LinkedIn hides job titles, '
+                 'employers and schools from logged-out visitors. Hidden job titles, awards and languages are left '
+                 'out. A hidden employer, school or membership has name: null when its years or link are shown, and is '
+                 'left out otherwise. headline, location and about are null when LinkedIn hides them, and missing when '
+                 'the profile has none. about is plain text. imageUrl is null when the profile or article has only '
+                 "LinkedIn's grey placeholder. Fetched through residential proxies on our side.",
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A LinkedIn profile link like https://www.linkedin.com/in/williamhgates, or just its slug '
+                             '(williamhgates).'}]},
+ {'name': 'linkedin_search_posts',
+  'path': '/linkedin/search/posts',
+  'summary': 'LinkedIn Post Search API',
+  'description': 'Public LinkedIn posts for a keyword, up to 10 a page: link, author with profile link and photo, '
+                 'text, shared title, publish date, likes, comment count and images. Costs 40 credits per successful '
+                 "call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). LinkedIn's own search "
+                 'needs a login, so the posts are found through a search engine: usually 0 to 20 per keyword over the '
+                 'two pages. A keyword with no posts is a normal answer with an empty list and is charged. A post that '
+                 'cannot be read in time is left out of the page. author.image is null when the author has no photo. '
+                 'With a date filter, posts published outside the window (or with no date) are dropped, so a page can '
+                 'hold fewer than limit. Each post page is fetched through residential proxies on our side, which is '
+                 'why this costs more than the other LinkedIn endpoints. Each page is one call, charged separately.',
+  'credits': 40,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'date',
+              'required': False,
+              'description': 'Only posts published in this window: past-day, past-week, past-month or past-year.'},
+             {'name': 'page', 'required': False, 'description': 'Page 1 or 2 (there is no page 3). Defaults to 1.'},
+             {'name': 'limit', 'required': False, 'description': 'Posts per page, 1 to 10. Defaults to 10.'}]},
+ {'name': 'linkedin_url',
+  'path': '/linkedin/url',
+  'summary': 'LinkedIn URL API',
+  'description': "Any public LinkedIn profile, company or job link: works out which it is and returns that page's "
+                 'data. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, '
+                 'not charged). Answers { type, data }: type is profile, company or job; for a profile or company, '
+                 'data matches /linkedin/profile or /linkedin/company, including what is null or left out there. For a '
+                 'job, companyLogoUrl is null when the company has no logo. Post and article links (/posts/, '
+                 '/feed/update/ and /pulse/) are refused with a 400 for now. Fetched through residential proxies on '
+                 'our side.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A LinkedIn profile (/in/), company or showcase page (/company/, /showcase/), or job '
+                             '(/jobs/view/) link. Post and article links (/posts/, /feed/update/, /pulse/) are not '
+                             'supported yet.'}]},
  {'name': 'olx_offer',
   'path': '/olx/offer',
   'summary': 'OLX Offer API',
@@ -1403,21 +1803,31 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'snapchat_profile_viewer',
   'path': '/snapchat/profile',
   'summary': 'Snapchat Profile API',
-  'description': "See a public Snapchat account's bio, subscribers and Spotlight videos. Costs 10 credits per "
+  'description': "See a public Snapchat account's bio, story, highlights and Spotlight videos. Costs 10 credits per "
                  'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public '
-                 'profiles have details. For an account without one, Snapchat shows the name and nothing else. Stories '
-                 'and saved highlights are not included, and neither are private snaps, friends lists or Snap scores. '
-                 'The Spotlight list is the first batch on the profile page (up to about 30 videos). Snapchat leaves '
-                 'out the view count on some of them. In the API, hasMoreHighlights and hasMoreSpotlight say whether '
-                 'the account has any that the answer does not hold. true: it has some and the answer holds none of '
-                 'them. false: Snapchat says it has none. null: Snapchat does not say, which is usual for '
-                 'hasMoreSpotlight when the answer holds videos. A free lookup is kept for 6 hours, so its counts can '
-                 'be that old.',
+                 'profiles have details. For an account without one, Snapchat shows the name and nothing else. Private '
+                 'snaps, friends lists and Snap scores are not included. In the API, story and highlights are an empty '
+                 'list when Snapchat shows none, and null when they could not be read, so check for null first. If '
+                 'include names only story, highlights or both, and none of them could be read, you get a 502 that is '
+                 'not charged. In the API, only the newest snap of a story has postedAt, and a story can hold fewer '
+                 "snaps than Snapchat counts. A highlight's snapCount is null when Snapchat lists it without any "
+                 'snaps, or when not all of them could be read. The Spotlight list is the first batch on the profile '
+                 'page (up to about 30 videos). Snapchat leaves out the view count on some of them. In the API, '
+                 'hasMoreHighlights and hasMoreSpotlight say whether the account has any that the answer does not '
+                 'hold. true: it has some and the answer holds none of them. false: Snapchat says it has none. null: '
+                 'Snapchat does not say, which is usual when the answer holds some. We have not seen Snapchat send '
+                 'more than 32 highlights.',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
               'description': 'Snapchat username or profile link. Enter a username, with or without the @, or paste a '
-                             'snapchat.com/@name or snapchat.com/add/name link.'}]},
+                             'snapchat.com/@name or snapchat.com/add/name link.'},
+             {'name': 'include',
+              'required': False,
+              'description': 'The sections to return, as a comma list without spaces: story, highlights, spotlight. '
+                             'Left out, you get all three, with a title, cover and snapCount for each highlight. Name '
+                             'highlights to also get the snaps inside them (a big account can have over 1,000, about '
+                             '300 KB). A section you do not name is an empty list.'}]},
  {'name': 'snapchat_spotlight',
   'path': '/snapchat/spotlight',
   'summary': 'Snapchat Spotlight API',
@@ -1493,7 +1903,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Spotify Artist API',
   'description': 'A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, '
                  'top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: '
-                 '30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).',
+                 '30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). biography is plain text: a link in it '
+                 'keeps its words, not its address. Escape it like any other text when you put it into a web page.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
@@ -1518,7 +1929,9 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Spotify Playlist API',
   'description': 'A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs '
                  '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
-                 'charged). Each page is one call, charged separately.',
+                 "charged). A playlist's description is plain text: a link in it keeps its words, not its address. "
+                 'Escape it like any other text when you put it into a web page. Each page is one call, charged '
+                 'separately.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
@@ -1539,8 +1952,10 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/spotify/search',
   'summary': 'Spotify Search API',
   'description': 'Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per '
-                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful '
-                 'answer with nothing in it (for example an account with no posts) is still charged 10 credits.',
+                 "successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A playlist's "
+                 'description is plain text: a link in it keeps its words, not its address. Escape it like any other '
+                 'text when you put it into a web page. A successful answer with nothing in it (for example an account '
+                 'with no posts) is still charged 10 credits.',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
              {'name': 'type',
@@ -1606,10 +2021,11 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'threads_posts',
   'path': '/threads/posts',
   'summary': 'Threads Posts API',
-  'description': 'A public Threads profile and its latest posts (about 15) with text, time, likes, replies, reposts, '
-                 'quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
-                 'UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the latest ~15 '
-                 'posts, so there is no next page. A private account returns the profile with no posts.',
+  'description': 'A public Threads profile and its latest posts (about 15 to 25) with text, time, likes, replies, '
+                 'reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the '
+                 'latest 15 to 25 posts or so, so there is no next page. A private account returns the profile with no '
+                 'posts.',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
@@ -2194,7 +2610,9 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'YouTube Channel Banner API',
   'description': "Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time "
                  'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show '
-                 'only the profile picture. Images belong to the channel owner. Use them only as the owner allows.',
+                 'only the profile picture. Some channels use a video as their banner. We link the video, because '
+                 'YouTube has no banner image then. Images belong to the channel owner. Use them only as the owner '
+                 'allows.',
   'credits': 10,
   'params': [{'name': 'channel_id',
               'required': True,
@@ -2288,9 +2706,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/youtube/comments',
   'summary': 'YouTube Comments API',
   'description': 'Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful '
-                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This page shows the '
-                 'first page of top comments, not every comment on the video. Videos with comments turned off return '
-                 'nothing.',
+                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments '
+                 'turned off gives an error that says so. The API does not charge for it.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
@@ -2370,15 +2787,18 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'YouTube videos or channels matching a search: title, link, video id, channel, date, views, length, '
                  'description and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. '
                  'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or continuation. '
-                 'With continuation, limit still applies; the token carries the rest. Each page is one call, charged '
-                 'separately.',
+                 "With continuation, limit still applies. The token goes on with YouTube's next page, so results that "
+                 'a smaller limit left out are skipped. Each page is one call, charged separately.',
   'credits': 10,
   'params': [{'name': 'query', 'required': False, 'description': 'Search words, 2 to 200 characters.'},
              {'name': 'continuation',
               'required': False,
               'description': "The continuation_token from the previous page's response."},
              {'name': 'type', 'required': False, 'description': 'video or channel. Defaults to video.'},
-             {'name': 'limit', 'required': False, 'description': 'Results to return, 1 to 50. Defaults to 20.'},
+             {'name': 'limit',
+              'required': False,
+              'description': 'Results to return. A call reads one page of YouTube: usually no more than 20, often '
+                             'fewer. Defaults to 20. Values up to 50 are accepted.'},
              {'name': 'sp',
               'required': False,
               'description': 'A YouTube search filter, the sp= value of a YouTube results link, like CAI%3D (newest '
@@ -2409,7 +2829,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'category, plus a continuation for more. Costs 10 credits per successful call. Time limit: 30 seconds '
                  '(504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.',
   'credits': 10,
-  'params': [{'name': 'limit', 'required': False, 'description': 'Shorts to return, 1 to 24. Defaults to 24.'},
+  'params': [{'name': 'limit', 'required': False, 'description': 'Shorts to return at most, 1 to 24. Defaults to 24.'},
              {'name': 'continuation',
               'required': False,
               'description': "The continuation from the previous page's response."}]},
@@ -2432,18 +2852,31 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when '
                  'the video has captions, written by the creator or generated by YouTube. Private videos and videos '
                  'with captions turned off return no transcript. Auto-generated captions can contain mistakes, '
-                 'especially with names and technical terms.',
+                 'especially with names and technical terms. language in the answer says which captions you got. A '
+                 'code without a region also finds a regional one: en can give en-GB. A code with a region is exact: '
+                 'pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the '
+                 "404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the "
+                 'code you send come first, then regional ones. Among those, captions the creator added come before '
+                 "automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get "
+                 'the languages the video has.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
               'description': 'YouTube video link. Works with watch, youtu.be, Shorts and embed links, or a bare video '
-                             'ID.'}]},
+                             'ID.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Caption language code, such as de or pt-BR. /youtube/transcript/languages lists the '
+                             'codes a video has. A language the video does not have is a 404 that names the ones it '
+                             'has. Without this parameter you get the captions with the code en or, when there are '
+                             'none, other captions the video has.'}]},
  {'name': 'youtube_transcript_languages',
   'path': '/youtube/transcript/languages',
   'summary': 'YouTube Transcript Languages API',
-  'description': 'The caption languages a YouTube video has, including auto-generated ones, to pick a language for the '
-                 'transcript endpoint. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
-                 'UPSTREAM_TIMEOUT after that, not charged).',
+  'description': 'The caption languages a YouTube video has, including auto-generated ones. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send a code '
+                 'from this list as language to /youtube/transcript, without "(auto-generated)": for "en '
+                 '(auto-generated)" send en. When a language has both, the transcript is the one the creator added.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
@@ -2478,7 +2911,7 @@ class SyncMethods:
         return self._get("/account/credits", {})
 
     def airbnb_listing(self, listing_id: Optional[str] = None, url: Optional[str] = None) -> Any:
-        """One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier."""
+        """One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Airbnb answers only through proxy exits on our side."""
         return self._get("/airbnb/listing", {"listing_id": listing_id, "url": url})
 
     def airbnb_reviews(self, listing_id: Optional[str] = None, url: Optional[str] = None, page: Optional[str] = None, sort: Optional[str] = None) -> Any:
@@ -2486,11 +2919,11 @@ class SyncMethods:
         return self._get("/airbnb/reviews", {"listing_id": listing_id, "url": url, "page": page, "sort": sort})
 
     def airbnb_search(self, location: str, check_in: Optional[str] = None, check_out: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, currency: Optional[str] = None, cursor: Optional[str] = None) -> Any:
-        """Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier."""
+        """Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our side."""
         return self._get("/airbnb/search", {"location": location, "check_in": check_in, "check_out": check_out, "adults": adults, "children": children, "currency": currency, "cursor": cursor})
 
     def amazon_best_sellers_viewer(self, category_id: str) -> Any:
-        """See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Some ranks are then missing: this page says so in the heading, and the API sets partial to true. Try again later. A list takes about 10 seconds to load. On this page, results are kept for an hour, so a list read again in that time shows the same ranks."""
+        """See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Then partial is true, notice names the missing ranks, and the call is not charged. Try again later. A list takes about 10 seconds to load."""
         return self._get("/amazon/bestsellers", {"category_id": category_id})
 
     def amazon_keyword_tool(self, query: str) -> Any:
@@ -2502,20 +2935,20 @@ class SyncMethods:
         return self._get("/amazon/offers", {"asin": asin, "url": url, "domain": domain, "page": page})
 
     def amazon_product(self, url: str, timeout: Optional[str] = None) -> Any:
-        """One Amazon product page as JSON: title, price, availability, seller, images, description, feature bullets, technical details and specifications, plus the star rating, rating breakdown and number of ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The page is fetched from the Amazon site in the link, by ASIN. Amazon sometimes answers with a variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the variant, so compare them before saving a price. amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no highlights."""
+        """One Amazon product page as JSON: title, price, availability, seller, images, description, feature bullets, technical details and specifications, plus the star rating, rating breakdown and number of ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The page is fetched from the Amazon site in the link, by ASIN. Amazon shows prices and availability for the place a visitor comes from. amazon.co.uk is asked from the United Kingdom, amazon.de from Germany and every other site from the United States. When Amazon refuses that first try, the .co.uk or .de page is asked from the United States too, and some products then show another price or are not available. Amazon sometimes answers with a variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the variant, so compare them before saving a price. amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no highlights."""
         return self._get("/amazon/products", {"url": url, "timeout": timeout})
 
     def amazon_product_search(self, query: str, page: Optional[str] = None) -> Any:
-        """Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price."""
+        """Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 to 60 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price."""
         return self._get("/amazon/search", {"query": query, "page": page})
 
-    def app_store_reviews_viewer(self, product_id: str) -> Any:
-        """Read what users say about any app on the App Store. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Shows one page of the most helpful reviews from the US store. Reviews are as the store shows them. We do not edit them."""
-        return self._get("/apple/reviews", {"product_id": product_id})
+    def app_store_reviews_viewer(self, product_id: str, country: Optional[str] = None, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """Read what users say about any app on the App Store. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each country's store has its own reviews, so one call reads one country. Reviews are as the store shows them. We do not edit them."""
+        return self._get("/apple/reviews", {"product_id": product_id, "country": country, "sort": sort, "page": page})
 
-    def app_store_search(self, query: str) -> Any:
-        """Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results are from the US App Store. The order is the store's own and changes over time."""
-        return self._get("/apple/search", {"query": query})
+    def app_store_search(self, query: str, country: Optional[str] = None, num: Optional[str] = None) -> Any:
+        """Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One call returns up to 50 apps (num), and there is no next page. The order is the store's own and changes over time."""
+        return self._get("/apple/search", {"query": query, "country": country, "num": num})
 
     def apple_music_album(self, url: str) -> Any:
         """An Apple Music album: name, artist, release date, genre, copyright, price, artwork and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -2590,7 +3023,7 @@ class SyncMethods:
         return self._get("/social-profiles/emails", {"platform": platform, "handle": handle})
 
     def domain_age_checker(self, domain: str) -> Any:
-        """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. Some registries do not publish creation dates, so a few domains return no result."""
+        """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. If a domain expired and was registered again, the date is the newer one. The registry's record does not show the earlier life of the name. Some registries do not publish creation dates, so a few domains return no result. A subdomain has no registration date of its own, so blog.example.com gives the age of example.com."""
         return self._get("/seo/domain-age", {"domain": domain})
 
     def domain_authority_checker(self, domain: str) -> Any:
@@ -2598,8 +3031,36 @@ class SyncMethods:
         return self._get("/seo/domain-authority", {"domain": domain})
 
     def email_verifier(self, email: str) -> Any:
-        """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee."""
+        """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee. isValid and validSyntax are always true or false. In every other yes/no field, and in mxRecords, null means that it was not checked, which is not the same as false."""
         return self._get("/email/verify", {"email": email})
+
+    def facebook_ad_library_ad(self, id: str) -> Any:
+        """One ad from Meta's Ad Library by its id: advertiser, dates, platforms, text, call to action, images, videos and cards, plus the ids of the page's other ads. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only ads the Ad Library still shows by id; an ad it no longer shows, or an unknown id, is a 404 (not charged). Fetched through residential proxies on our side."""
+        return self._get("/facebook/ad-library/ad", {"id": id})
+
+    def facebook_ad_library_companies(self, query: str, country: Optional[str] = None) -> Any:
+        """Advertisers in Meta's Ad Library whose name matches a search, up to 15: page id, name, category, likes, verification, page link and picture, the linked Instagram account with its followers, and a link to all of the page's ads, plus related searches. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Pass a page_id to the Facebook Ad Library Search API for the ads that page runs. ads_url always opens the page's ads in every country, whatever country was searched. A country code the Ad Library does not know is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/facebook/ad-library/companies", {"query": query, "country": country})
+
+    def facebook_ad_library_search(self, query: Optional[str] = None, page_id: Optional[str] = None, country: Optional[str] = None, active_status: Optional[str] = None, ad_type: Optional[str] = None, media_type: Optional[str] = None) -> Any:
+        """Ads from Meta's Ad Library for a keyword or a Facebook page: advertiser, dates, platforms, text, call to action, images, videos and cards, 30 a call, plus the total count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or page_id. One call returns the first 30 ads; has_more says whether there are more, but there is no next page. total_count stops at 50,001 (meaning 50,000+). Fetched through residential proxies on our side."""
+        return self._get("/facebook/ad-library/search", {"query": query, "page_id": page_id, "country": country, "active_status": active_status, "ad_type": ad_type, "media_type": media_type})
+
+    def facebook_marketplace_item(self, id: str) -> Any:
+        """One Facebook Marketplace listing: title, price, description, condition, location with coordinates, listing time, status, photos and seller name. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A removed or unknown listing is a 404. Fetched through residential proxies on our side."""
+        return self._get("/facebook/marketplace/item", {"id": id})
+
+    def facebook_marketplace_search(self, query: str, location: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, days_since_listed: Optional[str] = None, sort: Optional[str] = None) -> Any:
+        """Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched through residential proxies on our side."""
+        return self._get("/facebook/marketplace/search", {"query": query, "location": location, "min_price": min_price, "max_price": max_price, "days_since_listed": days_since_listed, "sort": sort})
+
+    def facebook_profile(self, username: str) -> Any:
+        """A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404."""
+        return self._get("/facebook/profile", {"username": username})
+
+    def facebook_transcript(self, url: Optional[str] = None, video_id: Optional[str] = None, language: Optional[str] = None, format: Optional[str] = None, offset: Optional[str] = None, max_chars: Optional[str] = None) -> Any:
+        """The captions of a public Facebook video or reel as timed segments and plain text, in the language you ask for when Facebook has it. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. Uses Facebook's own captions: a video without captions, or without the language asked for, is a 404 (not charged); availableLanguages in a successful answer lists the languages it has. Machine translations are returned only when asked for with language."""
+        return self._get("/facebook/transcript", {"url": url, "video_id": video_id, "language": language, "format": format, "offset": offset, "max_chars": max_chars})
 
     def forexfactory_calendar(self, from_: Optional[str] = None, to: Optional[str] = None, currency: Optional[str] = None, impact: Optional[str] = None, query: Optional[str] = None, timezone: Optional[str] = None, **by_api_name: str) -> Any:
         """Events from the Forex Factory calendar: date and time, currency and country, impact, actual, forecast and previous values (with revisions), how the actual compared with the forecast, and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. All-day events (holidays) carry their market's morning, so in UTC a New Zealand or Australian holiday falls on the day before its local date: ask with that market's timezone for local dates. A range with no matching events answers an empty list."""
@@ -2649,9 +3110,9 @@ class SyncMethods:
         """Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/google/hotels", {"query": query, "check_in_date": check_in_date, "check_out_date": check_out_date, "adults": adults, "children_ages": children_ages, "currency": currency, "sort": sort, "min_rating": min_rating, "hotel_class": hotel_class, "next_page_token": next_page_token, "country": country, "language": language})
 
-    def google_maps_business_search(self, query: str) -> Any:
-        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each search returns one page of results, around 20 businesses. Phone numbers and websites appear only where the business published them."""
-        return self._get("/google/maps", {"query": query})
+    def google_maps_business_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
+        return self._get("/google/maps", {"query": query, "page": page})
 
     def google_maps_photos(self, data_id: Optional[str] = None, url: Optional[str] = None, next_page_token: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Photos of a Google Maps place, 10 per page, with the full-size image link, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately."""
@@ -2666,7 +3127,7 @@ class SyncMethods:
         return self._get("/google/maps/reviews", {"data_id": data_id, "url": url, "sort": sort, "next_page_token": next_page_token, "country": country, "language": language})
 
     def google_news_search(self, query: str) -> Any:
-        """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page. On this page, results are kept for 30 minutes, so the same search run again in that time shows the same list."""
+        """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page."""
         return self._get("/google/news", {"query": query})
 
     def google_patent_details(self, patent_id: str, language: Optional[str] = None) -> Any:
@@ -2682,7 +3143,7 @@ class SyncMethods:
         return self._get("/google/play/app", {"app_id": app_id, "country": country, "language": language})
 
     def google_play_reviews(self, app_id: str, sort: Optional[str] = None, num: Optional[str] = None, rating: Optional[str] = None, page_token: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
+        """Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/google/play/reviews", {"app_id": app_id, "sort": sort, "num": num, "rating": rating, "page_token": page_token, "country": country, "language": language})
 
     def google_play_search(self, query: str, num: Optional[str] = None, price: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -2694,7 +3155,7 @@ class SyncMethods:
         return self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
     def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Google's organic web results only, from its lighter results page: position, title, link, domain and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Result links are usually Google /goto links (Google no longer puts the real address in the page): domain gives the site, and /google/goto resolves one link per call. Google slows down many in a row, so resolve only the links you need. Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
+        """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
         return self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
 
     def google_trends_autocomplete(self, query: str, language: Optional[str] = None) -> Any:
@@ -2710,24 +3171,56 @@ class SyncMethods:
         return self._get("/homedepot/product", {"id": id, "url": url})
 
     def home_depot_search(self, query: str, page: Optional[str] = None) -> Any:
-        """Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 502 UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits, which is why this costs the proxied tier."""
+        """Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 502 UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits."""
         return self._get("/homedepot/search", {"query": query, "page": page})
 
     def idealista_search(self, location: Optional[str] = None, operation: Optional[str] = None, page: Optional[str] = None, url: Optional[str] = None) -> Any:
-        """Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. Each page is one call, charged separately. Idealista answers only on Spanish residential exits, which is why this costs the proxied tier."""
+        """Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. Each page is one call, charged separately. Idealista answers only on Spanish residential exits."""
         return self._get("/idealista/search", {"location": location, "operation": operation, "page": page, "url": url})
+
+    def instagram_comments(self, url: Optional[str] = None, shortcode: Optional[str] = None) -> Any:
+        """The newest comments on a public post or reel (about a dozen) with text, time and author, plus the total comment count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or shortcode. Only the first page: Instagram gives logged-out visitors no next page. total_comments says how many there are. likes, replies and comments_disabled are null when Instagram does not send them. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/instagram/comments", {"url": url, "shortcode": shortcode})
+
+    def instagram_engagement(self, username: str, reels: Optional[str] = None) -> Any:
+        """A public account's engagement rate over its recent reels (pinned ones left out), with average plays, likes and comments, and the reels measured. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer states its formula. Reels with hidden likes are left out of the like-based figures. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/instagram/engagement", {"username": username, "reels": reels})
 
     def instagram_explore(self, section: Optional[str] = None, cursor: Optional[str] = None) -> Any:
         """The sections of Instagram's logged-out explore page: trending keywords with post counts and a featured reel, celebrity profiles and browse categories. Without a section, each section's first 12; with one, that section 12 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). What Instagram shows depends on where the visitor is; these come from our server's location. Each page is one call, charged separately."""
         return self._get("/instagram/explore", {"section": section, "cursor": cursor})
 
+    def instagram_hashtag(self, tag: str, limit: Optional[str] = None) -> Any:
+        """The top public posts Instagram shows for a hashtag or keyword (up to 24), with caption, date, plays, media and author, plus related keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top posts only (Instagram's logged-out popular page): no recent posts and no next page. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/instagram/hashtag", {"tag": tag, "limit": limit})
+
     def instagram_highlight_viewer(self, username: str) -> Any:
-        """Browse a profile's Instagram highlights and the stories inside them. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Photo and video links come from Instagram's own servers and may stop working after a while, so open them while you need them. A private account may show no highlights."""
+        """Browse the story highlights of a public Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Cover links come from Instagram's own servers and may stop working after a while. A private account may show no highlights."""
         return self._get("/instagram/highlights", {"username": username})
+
+    def instagram_location(self, location_id: str) -> Any:
+        """A place on Instagram by its location id: name, category, post count, coordinates, address and about 15 top posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top posts only; there is no next page. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/instagram/location", {"location_id": location_id})
+
+    def instagram_posts(self, username: str, cursor: Optional[str] = None) -> Any:
+        """A public account's posts, 12 a page with pinned posts first, with caption, type, thumbnail and alt text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Instagram's logged-out grid has no dates or counts; /instagram/reels and /instagram/profile/embed carry counts. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately."""
+        return self._get("/instagram/posts", {"username": username, "cursor": cursor})
+
+    def instagram_profile_by_id(self, id: str) -> Any:
+        """A public Instagram account looked up by its numeric user id: username, name, bio and links, profile picture, followers, following, post count, verified and private flags, and highlight count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be read from an id. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/instagram/profile/id", {"id": id})
+
+    def instagram_profile_embed(self, username: str) -> Any:
+        """A public account's embed widget data: name, followers, post count, verified flag, story flag and its 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown or hidden account is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/instagram/profile/embed", {"username": username})
 
     def instagram_profile_viewer(self, username: str) -> Any:
         """View the public stats, bio and links of an Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app."""
         return self._get("/instagram/profile", {"username": username})
+
+    def instagram_reels(self, username: str, cursor: Optional[str] = None) -> Any:
+        """A public account's reels, 12 a page, with plays, likes, comments and pinned flag. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately."""
+        return self._get("/instagram/reels", {"username": username, "cursor": cursor})
 
     def instagram_username_checker(self, username: str) -> Any:
         """See if a visible Instagram account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, deactivated, or used by an account that Instagram hides from logged-out visitors, such as an age-restricted one."""
@@ -2756,6 +3249,30 @@ class SyncMethods:
     def link_in_bio_page(self, url: str) -> Any:
         """A link-in-bio page from Linktree, Komi, Pillar or link.me: name, bio, avatar, verification, its links and its social profiles, in one shape for all four. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each platform fills different fields: verified is always null on Komi, bio is always null on Pillar, and any page can come back with no links. The platform field says which one answered. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return self._get("/linkinbio", {"url": url})
+
+    def linkedin_ad_library_search(self, keyword: Optional[str] = None, company: Optional[str] = None, country: Optional[str] = None, date_option: Optional[str] = None, start_date: Optional[str] = None, end_date: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, charged separately."""
+        return self._get("/linkedin/ad-library/search", {"keyword": keyword, "company": company, "country": country, "date_option": date_option, "start_date": start_date, "end_date": end_date, "cursor": cursor})
+
+    def linkedin_company(self, company: str) -> Any:
+        """A public LinkedIn company page: industry, description, website, size, employee and follower counts, headquarters, specialties, locations, recent posts and similar pages. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what LinkedIn shows logged-out visitors. An unknown company is a 404. logoUrl (also on similarPages and affiliatedPages) and the imageUrl of featuredEmployees are null when LinkedIn has only its grey placeholder. Fetched through residential proxies on our side."""
+        return self._get("/linkedin/company", {"company": company})
+
+    def linkedin_jobs(self, keywords: Optional[str] = None, location: Optional[str] = None, geo_id: Optional[str] = None, company_id: Optional[str] = None, time_posted: Optional[str] = None, job_type: Optional[str] = None, experience: Optional[str] = None, workplace: Optional[str] = None, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately."""
+        return self._get("/linkedin/jobs", {"keywords": keywords, "location": location, "geo_id": geo_id, "company_id": company_id, "time_posted": time_posted, "job_type": job_type, "experience": experience, "workplace": workplace, "sort": sort, "page": page})
+
+    def linkedin_profile(self, url: str) -> Any:
+        """A public LinkedIn profile: name, headline, about, location, followers, current and past roles, education, awards, languages, recent posts and articles. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what LinkedIn shows logged-out visitors. An unknown profile is a 404. On many profiles LinkedIn hides job titles, employers and schools from logged-out visitors. Hidden job titles, awards and languages are left out. A hidden employer, school or membership has name: null when its years or link are shown, and is left out otherwise. headline, location and about are null when LinkedIn hides them, and missing when the profile has none. about is plain text. imageUrl is null when the profile or article has only LinkedIn's grey placeholder. Fetched through residential proxies on our side."""
+        return self._get("/linkedin/profile", {"url": url})
+
+    def linkedin_search_posts(self, query: str, date: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Public LinkedIn posts for a keyword, up to 10 a page: link, author with profile link and photo, text, shared title, publish date, likes, comment count and images. Costs 40 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). LinkedIn's own search needs a login, so the posts are found through a search engine: usually 0 to 20 per keyword over the two pages. A keyword with no posts is a normal answer with an empty list and is charged. A post that cannot be read in time is left out of the page. author.image is null when the author has no photo. With a date filter, posts published outside the window (or with no date) are dropped, so a page can hold fewer than limit. Each post page is fetched through residential proxies on our side, which is why this costs more than the other LinkedIn endpoints. Each page is one call, charged separately."""
+        return self._get("/linkedin/search/posts", {"query": query, "date": date, "page": page, "limit": limit})
+
+    def linkedin_url(self, url: str) -> Any:
+        """Any public LinkedIn profile, company or job link: works out which it is and returns that page's data. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Answers { type, data }: type is profile, company or job; for a profile or company, data matches /linkedin/profile or /linkedin/company, including what is null or left out there. For a job, companyLogoUrl is null when the company has no logo. Post and article links (/posts/, /feed/update/ and /pulse/) are refused with a 400 for now. Fetched through residential proxies on our side."""
+        return self._get("/linkedin/url", {"url": url})
 
     def olx_offer(self, id: str, country: Optional[str] = None) -> Any:
         """One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an id from another OLX site is a 404."""
@@ -2833,9 +3350,9 @@ class SyncMethods:
         """A website's traffic from SimilarWeb: monthly visits for the last 3 months with change, bounce rate, pages per visit, visit length, global, country and category rank, traffic sources, top countries, audience, search and social traffic, competitors, company, category and description. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Figures are SimilarWeb's monthly estimates (data_month); a repeat call within 3 days may be served from our cache. A site SimilarWeb has no data for is a 404, which is not charged."""
         return self._get("/similarweb/website", {"domain": domain})
 
-    def snapchat_profile_viewer(self, username: str) -> Any:
-        """See a public Snapchat account's bio, subscribers and Spotlight videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles have details. For an account without one, Snapchat shows the name and nothing else. Stories and saved highlights are not included, and neither are private snaps, friends lists or Snap scores. The Spotlight list is the first batch on the profile page (up to about 30 videos). Snapchat leaves out the view count on some of them. In the API, hasMoreHighlights and hasMoreSpotlight say whether the account has any that the answer does not hold. true: it has some and the answer holds none of them. false: Snapchat says it has none. null: Snapchat does not say, which is usual for hasMoreSpotlight when the answer holds videos. A free lookup is kept for 6 hours, so its counts can be that old."""
-        return self._get("/snapchat/profile", {"username": username})
+    def snapchat_profile_viewer(self, username: str, include: Optional[str] = None) -> Any:
+        """See a public Snapchat account's bio, story, highlights and Spotlight videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles have details. For an account without one, Snapchat shows the name and nothing else. Private snaps, friends lists and Snap scores are not included. In the API, story and highlights are an empty list when Snapchat shows none, and null when they could not be read, so check for null first. If include names only story, highlights or both, and none of them could be read, you get a 502 that is not charged. In the API, only the newest snap of a story has postedAt, and a story can hold fewer snaps than Snapchat counts. A highlight's snapCount is null when Snapchat lists it without any snaps, or when not all of them could be read. The Spotlight list is the first batch on the profile page (up to about 30 videos). Snapchat leaves out the view count on some of them. In the API, hasMoreHighlights and hasMoreSpotlight say whether the account has any that the answer does not hold. true: it has some and the answer holds none of them. false: Snapchat says it has none. null: Snapchat does not say, which is usual when the answer holds some. We have not seen Snapchat send more than 32 highlights."""
+        return self._get("/snapchat/profile", {"username": username, "include": include})
 
     def snapchat_spotlight(self, url: str) -> Any:
         """One Snapchat Spotlight video: creator, description, upload date, views, likes, comments, shares, recommends, video and thumbnail links, sound and topics. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The description is Snapchat's own auto-generated summary of the video. The caption and transcript are null when the video has none. An id that does not exist returns 404."""
@@ -2862,7 +3379,7 @@ class SyncMethods:
         return self._get("/spotify/album", {"url": url})
 
     def spotify_artist(self, url: str) -> Any:
-        """A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
+        """A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). biography is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page."""
         return self._get("/spotify/artist", {"url": url})
 
     def spotify_episodes(self, url: str, offset: Optional[str] = None) -> Any:
@@ -2870,7 +3387,7 @@ class SyncMethods:
         return self._get("/spotify/episodes", {"url": url, "offset": offset})
 
     def spotify_playlist(self, url: str, offset: Optional[str] = None) -> Any:
-        """A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
+        """A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A playlist's description is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page. Each page is one call, charged separately."""
         return self._get("/spotify/playlist", {"url": url, "offset": offset})
 
     def spotify_podcast(self, url: str) -> Any:
@@ -2878,7 +3395,7 @@ class SyncMethods:
         return self._get("/spotify/podcast", {"url": url})
 
     def spotify_search(self, query: str, type: Optional[str] = None, limit: Optional[str] = None) -> Any:
-        """Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
+        """Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A playlist's description is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return self._get("/spotify/search", {"query": query, "type": type, "limit": limit})
 
     def spotify_track(self, url: str) -> Any:
@@ -2902,7 +3419,7 @@ class SyncMethods:
         return self._get("/threads/post", {"url": url})
 
     def threads_posts(self, username: str) -> Any:
-        """A public Threads profile and its latest posts (about 15) with text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the latest ~15 posts, so there is no next page. A private account returns the profile with no posts."""
+        """A public Threads profile and its latest posts (about 15 to 25) with text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the latest 15 to 25 posts or so, so there is no next page. A private account returns the profile with no posts."""
         return self._get("/threads/posts", {"username": username})
 
     def threads_profile(self, username: str) -> Any:
@@ -3082,7 +3599,7 @@ class SyncMethods:
         return self._get("/yelp/search", {"query": query, "location": location, "limit": limit})
 
     def youtube_banner_downloader(self, channel_id: str) -> Any:
-        """Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show only the profile picture. Images belong to the channel owner. Use them only as the owner allows."""
+        """Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show only the profile picture. Some channels use a video as their banner. We link the video, because YouTube has no banner image then. Images belong to the channel owner. Use them only as the owner allows."""
         return self._get("/youtube/channel/banner", {"channel_id": channel_id})
 
     def youtube_channel_id_finder(self, handle: str) -> Any:
@@ -3110,7 +3627,7 @@ class SyncMethods:
         return self._get("/youtube/channel", {"channel_id": channel_id})
 
     def youtube_comment_extractor(self, url: str, next_page_token: Optional[str] = None) -> Any:
-        """Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This page shows the first page of top comments, not every comment on the video. Videos with comments turned off return nothing."""
+        """Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it."""
         return self._get("/youtube/comments", {"url": url, "next_page_token": next_page_token})
 
     def youtube_comment_replies(self, token: str) -> Any:
@@ -3134,7 +3651,7 @@ class SyncMethods:
         return self._get("/youtube/post", {"url": url, "id": id})
 
     def youtube_search(self, query: Optional[str] = None, continuation: Optional[str] = None, type: Optional[str] = None, limit: Optional[str] = None, sp: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """YouTube videos or channels matching a search: title, link, video id, channel, date, views, length, description and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or continuation. With continuation, limit still applies; the token carries the rest. Each page is one call, charged separately."""
+        """YouTube videos or channels matching a search: title, link, video id, channel, date, views, length, description and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or continuation. With continuation, limit still applies. The token goes on with YouTube's next page, so results that a smaller limit left out are skipped. Each page is one call, charged separately."""
         return self._get("/youtube/search", {"query": query, "continuation": continuation, "type": type, "limit": limit, "sp": sp, "country": country, "language": language})
 
     def youtube_search_suggestions(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -3149,12 +3666,12 @@ class SyncMethods:
         """See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator added them. Many videos have none. Tags are a small signal for YouTube search. Title, description and viewer behavior matter far more."""
         return self._get("/youtube/video", {"url": url})
 
-    def youtube_transcript(self, url: str) -> Any:
-        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms."""
-        return self._get("/youtube/transcript", {"url": url})
+    def youtube_transcript(self, url: str, language: Optional[str] = None) -> Any:
+        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms. language in the answer says which captions you got. A code without a region also finds a regional one: en can give en-GB. A code with a region is exact: pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the 404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the code you send come first, then regional ones. Among those, captions the creator added come before automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get the languages the video has."""
+        return self._get("/youtube/transcript", {"url": url, "language": language})
 
     def youtube_transcript_languages(self, url: str) -> Any:
-        """The caption languages a YouTube video has, including auto-generated ones, to pick a language for the transcript endpoint. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
+        """The caption languages a YouTube video has, including auto-generated ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send a code from this list as language to /youtube/transcript, without "(auto-generated)": for "en (auto-generated)" send en. When a language has both, the transcript is the one the creator added."""
         return self._get("/youtube/transcript/languages", {"url": url})
 
     def youtube_video_dislikes(self, url: str) -> Any:
@@ -3174,7 +3691,7 @@ class AsyncMethods:
         return await self._get("/account/credits", {})
 
     async def airbnb_listing(self, listing_id: Optional[str] = None, url: Optional[str] = None) -> Any:
-        """One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier."""
+        """One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Airbnb answers only through proxy exits on our side."""
         return await self._get("/airbnb/listing", {"listing_id": listing_id, "url": url})
 
     async def airbnb_reviews(self, listing_id: Optional[str] = None, url: Optional[str] = None, page: Optional[str] = None, sort: Optional[str] = None) -> Any:
@@ -3182,11 +3699,11 @@ class AsyncMethods:
         return await self._get("/airbnb/reviews", {"listing_id": listing_id, "url": url, "page": page, "sort": sort})
 
     async def airbnb_search(self, location: str, check_in: Optional[str] = None, check_out: Optional[str] = None, adults: Optional[str] = None, children: Optional[str] = None, currency: Optional[str] = None, cursor: Optional[str] = None) -> Any:
-        """Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our side, which is why this costs the proxied tier."""
+        """Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our side."""
         return await self._get("/airbnb/search", {"location": location, "check_in": check_in, "check_out": check_out, "adults": adults, "children": children, "currency": currency, "cursor": cursor})
 
     async def amazon_best_sellers_viewer(self, category_id: str) -> Any:
-        """See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Some ranks are then missing: this page says so in the heading, and the API sets partial to true. Try again later. A list takes about 10 seconds to load. On this page, results are kept for an hour, so a list read again in that time shows the same ranks."""
+        """See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Then partial is true, notice names the missing ranks, and the call is not charged. Try again later. A list takes about 10 seconds to load."""
         return await self._get("/amazon/bestsellers", {"category_id": category_id})
 
     async def amazon_keyword_tool(self, query: str) -> Any:
@@ -3198,20 +3715,20 @@ class AsyncMethods:
         return await self._get("/amazon/offers", {"asin": asin, "url": url, "domain": domain, "page": page})
 
     async def amazon_product(self, url: str, timeout: Optional[str] = None) -> Any:
-        """One Amazon product page as JSON: title, price, availability, seller, images, description, feature bullets, technical details and specifications, plus the star rating, rating breakdown and number of ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The page is fetched from the Amazon site in the link, by ASIN. Amazon sometimes answers with a variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the variant, so compare them before saving a price. amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no highlights."""
+        """One Amazon product page as JSON: title, price, availability, seller, images, description, feature bullets, technical details and specifications, plus the star rating, rating breakdown and number of ratings, and the review topics and "Customers say" summary when the page shows them. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The page is fetched from the Amazon site in the link, by ASIN. Amazon shows prices and availability for the place a visitor comes from. amazon.co.uk is asked from the United Kingdom, amazon.de from Germany and every other site from the United States. When Amazon refuses that first try, the .co.uk or .de page is asked from the United States too, and some products then show another price or are not available. Amazon sometimes answers with a variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the variant, so compare them before saving a price. amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. reviews.review_summary is the "Customers say" text and reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no highlights."""
         return await self._get("/amazon/products", {"url": url, "timeout": timeout})
 
     async def amazon_product_search(self, query: str, page: Optional[str] = None) -> Any:
-        """Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price."""
+        """Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 to 60 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price."""
         return await self._get("/amazon/search", {"query": query, "page": page})
 
-    async def app_store_reviews_viewer(self, product_id: str) -> Any:
-        """Read what users say about any app on the App Store. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Shows one page of the most helpful reviews from the US store. Reviews are as the store shows them. We do not edit them."""
-        return await self._get("/apple/reviews", {"product_id": product_id})
+    async def app_store_reviews_viewer(self, product_id: str, country: Optional[str] = None, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """Read what users say about any app on the App Store. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each country's store has its own reviews, so one call reads one country. Reviews are as the store shows them. We do not edit them."""
+        return await self._get("/apple/reviews", {"product_id": product_id, "country": country, "sort": sort, "page": page})
 
-    async def app_store_search(self, query: str) -> Any:
-        """Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results are from the US App Store. The order is the store's own and changes over time."""
-        return await self._get("/apple/search", {"query": query})
+    async def app_store_search(self, query: str, country: Optional[str] = None, num: Optional[str] = None) -> Any:
+        """Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One call returns up to 50 apps (num), and there is no next page. The order is the store's own and changes over time."""
+        return await self._get("/apple/search", {"query": query, "country": country, "num": num})
 
     async def apple_music_album(self, url: str) -> Any:
         """An Apple Music album: name, artist, release date, genre, copyright, price, artwork and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -3286,7 +3803,7 @@ class AsyncMethods:
         return await self._get("/social-profiles/emails", {"platform": platform, "handle": handle})
 
     async def domain_age_checker(self, domain: str) -> Any:
-        """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. Some registries do not publish creation dates, so a few domains return no result."""
+        """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. If a domain expired and was registered again, the date is the newer one. The registry's record does not show the earlier life of the name. Some registries do not publish creation dates, so a few domains return no result. A subdomain has no registration date of its own, so blog.example.com gives the age of example.com."""
         return await self._get("/seo/domain-age", {"domain": domain})
 
     async def domain_authority_checker(self, domain: str) -> Any:
@@ -3294,8 +3811,36 @@ class AsyncMethods:
         return await self._get("/seo/domain-authority", {"domain": domain})
 
     async def email_verifier(self, email: str) -> Any:
-        """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee."""
+        """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee. isValid and validSyntax are always true or false. In every other yes/no field, and in mxRecords, null means that it was not checked, which is not the same as false."""
         return await self._get("/email/verify", {"email": email})
+
+    async def facebook_ad_library_ad(self, id: str) -> Any:
+        """One ad from Meta's Ad Library by its id: advertiser, dates, platforms, text, call to action, images, videos and cards, plus the ids of the page's other ads. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only ads the Ad Library still shows by id; an ad it no longer shows, or an unknown id, is a 404 (not charged). Fetched through residential proxies on our side."""
+        return await self._get("/facebook/ad-library/ad", {"id": id})
+
+    async def facebook_ad_library_companies(self, query: str, country: Optional[str] = None) -> Any:
+        """Advertisers in Meta's Ad Library whose name matches a search, up to 15: page id, name, category, likes, verification, page link and picture, the linked Instagram account with its followers, and a link to all of the page's ads, plus related searches. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Pass a page_id to the Facebook Ad Library Search API for the ads that page runs. ads_url always opens the page's ads in every country, whatever country was searched. A country code the Ad Library does not know is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/facebook/ad-library/companies", {"query": query, "country": country})
+
+    async def facebook_ad_library_search(self, query: Optional[str] = None, page_id: Optional[str] = None, country: Optional[str] = None, active_status: Optional[str] = None, ad_type: Optional[str] = None, media_type: Optional[str] = None) -> Any:
+        """Ads from Meta's Ad Library for a keyword or a Facebook page: advertiser, dates, platforms, text, call to action, images, videos and cards, 30 a call, plus the total count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or page_id. One call returns the first 30 ads; has_more says whether there are more, but there is no next page. total_count stops at 50,001 (meaning 50,000+). Fetched through residential proxies on our side."""
+        return await self._get("/facebook/ad-library/search", {"query": query, "page_id": page_id, "country": country, "active_status": active_status, "ad_type": ad_type, "media_type": media_type})
+
+    async def facebook_marketplace_item(self, id: str) -> Any:
+        """One Facebook Marketplace listing: title, price, description, condition, location with coordinates, listing time, status, photos and seller name. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A removed or unknown listing is a 404. Fetched through residential proxies on our side."""
+        return await self._get("/facebook/marketplace/item", {"id": id})
+
+    async def facebook_marketplace_search(self, query: str, location: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, days_since_listed: Optional[str] = None, sort: Optional[str] = None) -> Any:
+        """Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched through residential proxies on our side."""
+        return await self._get("/facebook/marketplace/search", {"query": query, "location": location, "min_price": min_price, "max_price": max_price, "days_since_listed": days_since_listed, "sort": sort})
+
+    async def facebook_profile(self, username: str) -> Any:
+        """A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404."""
+        return await self._get("/facebook/profile", {"username": username})
+
+    async def facebook_transcript(self, url: Optional[str] = None, video_id: Optional[str] = None, language: Optional[str] = None, format: Optional[str] = None, offset: Optional[str] = None, max_chars: Optional[str] = None) -> Any:
+        """The captions of a public Facebook video or reel as timed segments and plain text, in the language you ask for when Facebook has it. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. Uses Facebook's own captions: a video without captions, or without the language asked for, is a 404 (not charged); availableLanguages in a successful answer lists the languages it has. Machine translations are returned only when asked for with language."""
+        return await self._get("/facebook/transcript", {"url": url, "video_id": video_id, "language": language, "format": format, "offset": offset, "max_chars": max_chars})
 
     async def forexfactory_calendar(self, from_: Optional[str] = None, to: Optional[str] = None, currency: Optional[str] = None, impact: Optional[str] = None, query: Optional[str] = None, timezone: Optional[str] = None, **by_api_name: str) -> Any:
         """Events from the Forex Factory calendar: date and time, currency and country, impact, actual, forecast and previous values (with revisions), how the actual compared with the forecast, and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. All-day events (holidays) carry their market's morning, so in UTC a New Zealand or Australian holiday falls on the day before its local date: ask with that market's timezone for local dates. A range with no matching events answers an empty list."""
@@ -3345,9 +3890,9 @@ class AsyncMethods:
         """Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/google/hotels", {"query": query, "check_in_date": check_in_date, "check_out_date": check_out_date, "adults": adults, "children_ages": children_ages, "currency": currency, "sort": sort, "min_rating": min_rating, "hotel_class": hotel_class, "next_page_token": next_page_token, "country": country, "language": language})
 
-    async def google_maps_business_search(self, query: str) -> Any:
-        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each search returns one page of results, around 20 businesses. Phone numbers and websites appear only where the business published them."""
-        return await self._get("/google/maps", {"query": query})
+    async def google_maps_business_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
+        return await self._get("/google/maps", {"query": query, "page": page})
 
     async def google_maps_photos(self, data_id: Optional[str] = None, url: Optional[str] = None, next_page_token: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Photos of a Google Maps place, 10 per page, with the full-size image link, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately."""
@@ -3362,7 +3907,7 @@ class AsyncMethods:
         return await self._get("/google/maps/reviews", {"data_id": data_id, "url": url, "sort": sort, "next_page_token": next_page_token, "country": country, "language": language})
 
     async def google_news_search(self, query: str) -> Any:
-        """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page. On this page, results are kept for 30 minutes, so the same search run again in that time shows the same list."""
+        """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page."""
         return await self._get("/google/news", {"query": query})
 
     async def google_patent_details(self, patent_id: str, language: Optional[str] = None) -> Any:
@@ -3378,7 +3923,7 @@ class AsyncMethods:
         return await self._get("/google/play/app", {"app_id": app_id, "country": country, "language": language})
 
     async def google_play_reviews(self, app_id: str, sort: Optional[str] = None, num: Optional[str] = None, rating: Optional[str] = None, page_token: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
+        """Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/google/play/reviews", {"app_id": app_id, "sort": sort, "num": num, "rating": rating, "page_token": page_token, "country": country, "language": language})
 
     async def google_play_search(self, query: str, num: Optional[str] = None, price: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -3390,7 +3935,7 @@ class AsyncMethods:
         return await self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
     async def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Google's organic web results only, from its lighter results page: position, title, link, domain and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Result links are usually Google /goto links (Google no longer puts the real address in the page): domain gives the site, and /google/goto resolves one link per call. Google slows down many in a row, so resolve only the links you need. Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
+        """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
         return await self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
 
     async def google_trends_autocomplete(self, query: str, language: Optional[str] = None) -> Any:
@@ -3406,24 +3951,56 @@ class AsyncMethods:
         return await self._get("/homedepot/product", {"id": id, "url": url})
 
     async def home_depot_search(self, query: str, page: Optional[str] = None) -> Any:
-        """Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 502 UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits, which is why this costs the proxied tier."""
+        """Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 502 UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits."""
         return await self._get("/homedepot/search", {"query": query, "page": page})
 
     async def idealista_search(self, location: Optional[str] = None, operation: Optional[str] = None, page: Optional[str] = None, url: Optional[str] = None) -> Any:
-        """Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. Each page is one call, charged separately. Idealista answers only on Spanish residential exits, which is why this costs the proxied tier."""
+        """Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. Each page is one call, charged separately. Idealista answers only on Spanish residential exits."""
         return await self._get("/idealista/search", {"location": location, "operation": operation, "page": page, "url": url})
+
+    async def instagram_comments(self, url: Optional[str] = None, shortcode: Optional[str] = None) -> Any:
+        """The newest comments on a public post or reel (about a dozen) with text, time and author, plus the total comment count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or shortcode. Only the first page: Instagram gives logged-out visitors no next page. total_comments says how many there are. likes, replies and comments_disabled are null when Instagram does not send them. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/instagram/comments", {"url": url, "shortcode": shortcode})
+
+    async def instagram_engagement(self, username: str, reels: Optional[str] = None) -> Any:
+        """A public account's engagement rate over its recent reels (pinned ones left out), with average plays, likes and comments, and the reels measured. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer states its formula. Reels with hidden likes are left out of the like-based figures. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/instagram/engagement", {"username": username, "reels": reels})
 
     async def instagram_explore(self, section: Optional[str] = None, cursor: Optional[str] = None) -> Any:
         """The sections of Instagram's logged-out explore page: trending keywords with post counts and a featured reel, celebrity profiles and browse categories. Without a section, each section's first 12; with one, that section 12 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). What Instagram shows depends on where the visitor is; these come from our server's location. Each page is one call, charged separately."""
         return await self._get("/instagram/explore", {"section": section, "cursor": cursor})
 
+    async def instagram_hashtag(self, tag: str, limit: Optional[str] = None) -> Any:
+        """The top public posts Instagram shows for a hashtag or keyword (up to 24), with caption, date, plays, media and author, plus related keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top posts only (Instagram's logged-out popular page): no recent posts and no next page. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/instagram/hashtag", {"tag": tag, "limit": limit})
+
     async def instagram_highlight_viewer(self, username: str) -> Any:
-        """Browse a profile's Instagram highlights and the stories inside them. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Photo and video links come from Instagram's own servers and may stop working after a while, so open them while you need them. A private account may show no highlights."""
+        """Browse the story highlights of a public Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Cover links come from Instagram's own servers and may stop working after a while. A private account may show no highlights."""
         return await self._get("/instagram/highlights", {"username": username})
+
+    async def instagram_location(self, location_id: str) -> Any:
+        """A place on Instagram by its location id: name, category, post count, coordinates, address and about 15 top posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top posts only; there is no next page. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/instagram/location", {"location_id": location_id})
+
+    async def instagram_posts(self, username: str, cursor: Optional[str] = None) -> Any:
+        """A public account's posts, 12 a page with pinned posts first, with caption, type, thumbnail and alt text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Instagram's logged-out grid has no dates or counts; /instagram/reels and /instagram/profile/embed carry counts. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately."""
+        return await self._get("/instagram/posts", {"username": username, "cursor": cursor})
+
+    async def instagram_profile_by_id(self, id: str) -> Any:
+        """A public Instagram account looked up by its numeric user id: username, name, bio and links, profile picture, followers, following, post count, verified and private flags, and highlight count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be read from an id. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/instagram/profile/id", {"id": id})
+
+    async def instagram_profile_embed(self, username: str) -> Any:
+        """A public account's embed widget data: name, followers, post count, verified flag, story flag and its 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown or hidden account is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/instagram/profile/embed", {"username": username})
 
     async def instagram_profile_viewer(self, username: str) -> Any:
         """View the public stats, bio and links of an Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app."""
         return await self._get("/instagram/profile", {"username": username})
+
+    async def instagram_reels(self, username: str, cursor: Optional[str] = None) -> Any:
+        """A public account's reels, 12 a page, with plays, likes, comments and pinned flag. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately."""
+        return await self._get("/instagram/reels", {"username": username, "cursor": cursor})
 
     async def instagram_username_checker(self, username: str) -> Any:
         """See if a visible Instagram account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, deactivated, or used by an account that Instagram hides from logged-out visitors, such as an age-restricted one."""
@@ -3452,6 +4029,30 @@ class AsyncMethods:
     async def link_in_bio_page(self, url: str) -> Any:
         """A link-in-bio page from Linktree, Komi, Pillar or link.me: name, bio, avatar, verification, its links and its social profiles, in one shape for all four. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each platform fills different fields: verified is always null on Komi, bio is always null on Pillar, and any page can come back with no links. The platform field says which one answered. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return await self._get("/linkinbio", {"url": url})
+
+    async def linkedin_ad_library_search(self, keyword: Optional[str] = None, company: Optional[str] = None, country: Optional[str] = None, date_option: Optional[str] = None, start_date: Optional[str] = None, end_date: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, charged separately."""
+        return await self._get("/linkedin/ad-library/search", {"keyword": keyword, "company": company, "country": country, "date_option": date_option, "start_date": start_date, "end_date": end_date, "cursor": cursor})
+
+    async def linkedin_company(self, company: str) -> Any:
+        """A public LinkedIn company page: industry, description, website, size, employee and follower counts, headquarters, specialties, locations, recent posts and similar pages. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what LinkedIn shows logged-out visitors. An unknown company is a 404. logoUrl (also on similarPages and affiliatedPages) and the imageUrl of featuredEmployees are null when LinkedIn has only its grey placeholder. Fetched through residential proxies on our side."""
+        return await self._get("/linkedin/company", {"company": company})
+
+    async def linkedin_jobs(self, keywords: Optional[str] = None, location: Optional[str] = None, geo_id: Optional[str] = None, company_id: Optional[str] = None, time_posted: Optional[str] = None, job_type: Optional[str] = None, experience: Optional[str] = None, workplace: Optional[str] = None, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately."""
+        return await self._get("/linkedin/jobs", {"keywords": keywords, "location": location, "geo_id": geo_id, "company_id": company_id, "time_posted": time_posted, "job_type": job_type, "experience": experience, "workplace": workplace, "sort": sort, "page": page})
+
+    async def linkedin_profile(self, url: str) -> Any:
+        """A public LinkedIn profile: name, headline, about, location, followers, current and past roles, education, awards, languages, recent posts and articles. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what LinkedIn shows logged-out visitors. An unknown profile is a 404. On many profiles LinkedIn hides job titles, employers and schools from logged-out visitors. Hidden job titles, awards and languages are left out. A hidden employer, school or membership has name: null when its years or link are shown, and is left out otherwise. headline, location and about are null when LinkedIn hides them, and missing when the profile has none. about is plain text. imageUrl is null when the profile or article has only LinkedIn's grey placeholder. Fetched through residential proxies on our side."""
+        return await self._get("/linkedin/profile", {"url": url})
+
+    async def linkedin_search_posts(self, query: str, date: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Public LinkedIn posts for a keyword, up to 10 a page: link, author with profile link and photo, text, shared title, publish date, likes, comment count and images. Costs 40 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). LinkedIn's own search needs a login, so the posts are found through a search engine: usually 0 to 20 per keyword over the two pages. A keyword with no posts is a normal answer with an empty list and is charged. A post that cannot be read in time is left out of the page. author.image is null when the author has no photo. With a date filter, posts published outside the window (or with no date) are dropped, so a page can hold fewer than limit. Each post page is fetched through residential proxies on our side, which is why this costs more than the other LinkedIn endpoints. Each page is one call, charged separately."""
+        return await self._get("/linkedin/search/posts", {"query": query, "date": date, "page": page, "limit": limit})
+
+    async def linkedin_url(self, url: str) -> Any:
+        """Any public LinkedIn profile, company or job link: works out which it is and returns that page's data. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Answers { type, data }: type is profile, company or job; for a profile or company, data matches /linkedin/profile or /linkedin/company, including what is null or left out there. For a job, companyLogoUrl is null when the company has no logo. Post and article links (/posts/, /feed/update/ and /pulse/) are refused with a 400 for now. Fetched through residential proxies on our side."""
+        return await self._get("/linkedin/url", {"url": url})
 
     async def olx_offer(self, id: str, country: Optional[str] = None) -> Any:
         """One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an id from another OLX site is a 404."""
@@ -3529,9 +4130,9 @@ class AsyncMethods:
         """A website's traffic from SimilarWeb: monthly visits for the last 3 months with change, bounce rate, pages per visit, visit length, global, country and category rank, traffic sources, top countries, audience, search and social traffic, competitors, company, category and description. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Figures are SimilarWeb's monthly estimates (data_month); a repeat call within 3 days may be served from our cache. A site SimilarWeb has no data for is a 404, which is not charged."""
         return await self._get("/similarweb/website", {"domain": domain})
 
-    async def snapchat_profile_viewer(self, username: str) -> Any:
-        """See a public Snapchat account's bio, subscribers and Spotlight videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles have details. For an account without one, Snapchat shows the name and nothing else. Stories and saved highlights are not included, and neither are private snaps, friends lists or Snap scores. The Spotlight list is the first batch on the profile page (up to about 30 videos). Snapchat leaves out the view count on some of them. In the API, hasMoreHighlights and hasMoreSpotlight say whether the account has any that the answer does not hold. true: it has some and the answer holds none of them. false: Snapchat says it has none. null: Snapchat does not say, which is usual for hasMoreSpotlight when the answer holds videos. A free lookup is kept for 6 hours, so its counts can be that old."""
-        return await self._get("/snapchat/profile", {"username": username})
+    async def snapchat_profile_viewer(self, username: str, include: Optional[str] = None) -> Any:
+        """See a public Snapchat account's bio, story, highlights and Spotlight videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles have details. For an account without one, Snapchat shows the name and nothing else. Private snaps, friends lists and Snap scores are not included. In the API, story and highlights are an empty list when Snapchat shows none, and null when they could not be read, so check for null first. If include names only story, highlights or both, and none of them could be read, you get a 502 that is not charged. In the API, only the newest snap of a story has postedAt, and a story can hold fewer snaps than Snapchat counts. A highlight's snapCount is null when Snapchat lists it without any snaps, or when not all of them could be read. The Spotlight list is the first batch on the profile page (up to about 30 videos). Snapchat leaves out the view count on some of them. In the API, hasMoreHighlights and hasMoreSpotlight say whether the account has any that the answer does not hold. true: it has some and the answer holds none of them. false: Snapchat says it has none. null: Snapchat does not say, which is usual when the answer holds some. We have not seen Snapchat send more than 32 highlights."""
+        return await self._get("/snapchat/profile", {"username": username, "include": include})
 
     async def snapchat_spotlight(self, url: str) -> Any:
         """One Snapchat Spotlight video: creator, description, upload date, views, likes, comments, shares, recommends, video and thumbnail links, sound and topics. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The description is Snapchat's own auto-generated summary of the video. The caption and transcript are null when the video has none. An id that does not exist returns 404."""
@@ -3558,7 +4159,7 @@ class AsyncMethods:
         return await self._get("/spotify/album", {"url": url})
 
     async def spotify_artist(self, url: str) -> Any:
-        """A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
+        """A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). biography is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page."""
         return await self._get("/spotify/artist", {"url": url})
 
     async def spotify_episodes(self, url: str, offset: Optional[str] = None) -> Any:
@@ -3566,7 +4167,7 @@ class AsyncMethods:
         return await self._get("/spotify/episodes", {"url": url, "offset": offset})
 
     async def spotify_playlist(self, url: str, offset: Optional[str] = None) -> Any:
-        """A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
+        """A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A playlist's description is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page. Each page is one call, charged separately."""
         return await self._get("/spotify/playlist", {"url": url, "offset": offset})
 
     async def spotify_podcast(self, url: str) -> Any:
@@ -3574,7 +4175,7 @@ class AsyncMethods:
         return await self._get("/spotify/podcast", {"url": url})
 
     async def spotify_search(self, query: str, type: Optional[str] = None, limit: Optional[str] = None) -> Any:
-        """Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
+        """Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A playlist's description is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return await self._get("/spotify/search", {"query": query, "type": type, "limit": limit})
 
     async def spotify_track(self, url: str) -> Any:
@@ -3598,7 +4199,7 @@ class AsyncMethods:
         return await self._get("/threads/post", {"url": url})
 
     async def threads_posts(self, username: str) -> Any:
-        """A public Threads profile and its latest posts (about 15) with text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the latest ~15 posts, so there is no next page. A private account returns the profile with no posts."""
+        """A public Threads profile and its latest posts (about 15 to 25) with text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the latest 15 to 25 posts or so, so there is no next page. A private account returns the profile with no posts."""
         return await self._get("/threads/posts", {"username": username})
 
     async def threads_profile(self, username: str) -> Any:
@@ -3778,7 +4379,7 @@ class AsyncMethods:
         return await self._get("/yelp/search", {"query": query, "location": location, "limit": limit})
 
     async def youtube_banner_downloader(self, channel_id: str) -> Any:
-        """Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show only the profile picture. Images belong to the channel owner. Use them only as the owner allows."""
+        """Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show only the profile picture. Some channels use a video as their banner. We link the video, because YouTube has no banner image then. Images belong to the channel owner. Use them only as the owner allows."""
         return await self._get("/youtube/channel/banner", {"channel_id": channel_id})
 
     async def youtube_channel_id_finder(self, handle: str) -> Any:
@@ -3806,7 +4407,7 @@ class AsyncMethods:
         return await self._get("/youtube/channel", {"channel_id": channel_id})
 
     async def youtube_comment_extractor(self, url: str, next_page_token: Optional[str] = None) -> Any:
-        """Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This page shows the first page of top comments, not every comment on the video. Videos with comments turned off return nothing."""
+        """Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it."""
         return await self._get("/youtube/comments", {"url": url, "next_page_token": next_page_token})
 
     async def youtube_comment_replies(self, token: str) -> Any:
@@ -3830,7 +4431,7 @@ class AsyncMethods:
         return await self._get("/youtube/post", {"url": url, "id": id})
 
     async def youtube_search(self, query: Optional[str] = None, continuation: Optional[str] = None, type: Optional[str] = None, limit: Optional[str] = None, sp: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """YouTube videos or channels matching a search: title, link, video id, channel, date, views, length, description and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or continuation. With continuation, limit still applies; the token carries the rest. Each page is one call, charged separately."""
+        """YouTube videos or channels matching a search: title, link, video id, channel, date, views, length, description and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or continuation. With continuation, limit still applies. The token goes on with YouTube's next page, so results that a smaller limit left out are skipped. Each page is one call, charged separately."""
         return await self._get("/youtube/search", {"query": query, "continuation": continuation, "type": type, "limit": limit, "sp": sp, "country": country, "language": language})
 
     async def youtube_search_suggestions(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -3845,12 +4446,12 @@ class AsyncMethods:
         """See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator added them. Many videos have none. Tags are a small signal for YouTube search. Title, description and viewer behavior matter far more."""
         return await self._get("/youtube/video", {"url": url})
 
-    async def youtube_transcript(self, url: str) -> Any:
-        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms."""
-        return await self._get("/youtube/transcript", {"url": url})
+    async def youtube_transcript(self, url: str, language: Optional[str] = None) -> Any:
+        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms. language in the answer says which captions you got. A code without a region also finds a regional one: en can give en-GB. A code with a region is exact: pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the 404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the code you send come first, then regional ones. Among those, captions the creator added come before automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get the languages the video has."""
+        return await self._get("/youtube/transcript", {"url": url, "language": language})
 
     async def youtube_transcript_languages(self, url: str) -> Any:
-        """The caption languages a YouTube video has, including auto-generated ones, to pick a language for the transcript endpoint. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
+        """The caption languages a YouTube video has, including auto-generated ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send a code from this list as language to /youtube/transcript, without "(auto-generated)": for "en (auto-generated)" send en. When a language has both, the transcript is the one the creator added."""
         return await self._get("/youtube/transcript/languages", {"url": url})
 
     async def youtube_video_dislikes(self, url: str) -> Any:

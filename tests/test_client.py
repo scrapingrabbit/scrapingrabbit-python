@@ -2,12 +2,17 @@
 
 Runs the real client against a fake API on a local port. Checks that the key goes in the header (never the URL), that
 parameters reach the API, that errors carry their code, and that rate limits are retried but other refusals are not.
+KeyTests checks which keys a client takes and that no error text repeats one.
 """
 import asyncio
 import json
+import os
 import threading
+import traceback
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import httpx
 
 from scrapingrabbit import AsyncScrapingRabbit, ScrapingRabbit, ScrapingRabbitError
 
@@ -86,8 +91,6 @@ class ClientTests(unittest.TestCase):
         LIMIT_LEFT[0] = 0
 
     def test_no_key_is_a_clear_error(self):
-        import os
-
         os.environ.pop("SCRAPINGRABBIT_API_KEY", None)
         with self.assertRaises(ScrapingRabbitError) as caught:
             ScrapingRabbit(base_url=self.url)
@@ -140,6 +143,145 @@ class ClientTests(unittest.TestCase):
                 return data
 
         self.assertIn("echo", asyncio.run(run()))
+
+
+KEY = "sr_live_not-a-real-key-0123456789"  # made up
+CLIENTS = (ScrapingRabbit, AsyncScrapingRabbit)
+
+
+class KeyHandler(BaseHTTPRequestHandler):
+    """/v1 answers, /moved/<status> redirects to the second server, /echo repeats the key in its error."""
+
+    seen = []
+    elsewhere = ""
+
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        self.seen.append(self.headers.get("x-api-key"))
+        status, headers, body = 200, {}, {"success": True, "data": {"ok": 1}}
+        if self.path.startswith("/moved/"):
+            status, headers, body = int(self.path.split("/")[2]), {"location": f"{self.elsewhere}/v1"}, {}
+        elif self.path.startswith("/echo"):
+            status, body = 400, {"success": False, "code": f"BAD {self.seen[-1]}", "message": f"No such key: {self.seen[-1]}"}
+        payload = b"" if status in range(300, 400) else json.dumps(body).encode()
+        self.send_response(status)
+        for name, value in headers.items():
+            self.send_header(name, value)
+        self.send_header("content-length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+
+class OtherHandler(KeyHandler):
+    seen = []
+
+
+def call(kind, key, base_url, transport=None):
+    """One call with a new client of the given class."""
+    if kind is ScrapingRabbit:
+        with ScrapingRabbit(key, base_url=base_url, max_retries=0) as client:
+            if transport:
+                client._http = httpx.Client(base_url=base_url, headers=client._http.headers, transport=transport)
+            return client.account_credits()
+
+    async def run():
+        async with AsyncScrapingRabbit(key, base_url=base_url, max_retries=0) as client:
+            if transport:
+                client._http = httpx.AsyncClient(base_url=base_url, headers=client._http.headers, transport=transport)
+            return await client.account_credits()
+
+    return asyncio.run(run())
+
+
+class KeyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.servers = [HTTPServer(("127.0.0.1", 0), handler) for handler in (KeyHandler, OtherHandler)]
+        cls.url, KeyHandler.elsewhere = (f"http://127.0.0.1:{server.server_port}" for server in cls.servers)
+        for server in cls.servers:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        for server in cls.servers:
+            server.shutdown()
+            server.server_close()
+
+    def setUp(self):
+        KeyHandler.seen.clear()
+        OtherHandler.seen.clear()
+
+    def refused(self, *args, **kwargs):
+        """The ScrapingRabbitError of a call, after checking that neither it nor its traceback holds the key."""
+        with self.assertRaises(ScrapingRabbitError) as caught:
+            call(*args, **kwargs)
+        error = caught.exception
+        for text in (str(error), repr(error), error.message, error.code, "".join(traceback.format_exception(type(error), error, None))):
+            self.assertNotIn(KEY, text)
+            self.assertNotIn("second-half", text)
+        return error
+
+    def test_white_space_around_the_key_is_ignored(self):
+        for kind in CLIENTS:
+            for key in (f"{KEY}\n", f"  {KEY}\r\n", f"\t{KEY} "):
+                self.assertEqual(call(kind, key, self.url), {"ok": 1})
+                self.assertEqual(KeyHandler.seen[-1], KEY)
+            self.assertEqual(self.refused(kind, " \n ", self.url).code, "MISSING_API_KEY")
+
+    def test_the_key_of_the_environment_is_checked_too(self):
+        saved = os.environ.get("SCRAPINGRABBIT_API_KEY")
+        try:
+            for kind in CLIENTS:
+                os.environ["SCRAPINGRABBIT_API_KEY"] = f"{KEY}\n"
+                self.assertEqual(call(kind, None, self.url), {"ok": 1})
+                os.environ["SCRAPINGRABBIT_API_KEY"] = f"{KEY}\nsecond-half"
+                self.assertEqual(self.refused(kind, None, self.url).code, "INVALID_API_KEY")
+        finally:
+            os.environ.pop("SCRAPINGRABBIT_API_KEY", None)
+            if saved is not None:
+                os.environ["SCRAPINGRABBIT_API_KEY"] = saved
+
+    def test_a_key_with_a_character_no_key_has_is_refused_when_the_client_is_made(self):
+        for kind in CLIENTS:
+            for broken in ("\n", "\r\n", "\0", "\x7f", " ", "\u201d", "\u200b", "\u00e9"):
+                with self.assertRaises(ScrapingRabbitError) as caught:
+                    kind(f"{KEY}{broken}second-half", base_url=self.url)
+                self.assertEqual(caught.exception.code, "INVALID_API_KEY")
+                self.assertNotIn(KEY, str(caught.exception))
+                self.assertNotIn("second-half", str(caught.exception))
+        self.assertEqual(KeyHandler.seen, [])
+
+    def test_no_error_text_holds_the_key(self):
+        for kind in CLIENTS:
+            self.assertEqual(str(self.refused(kind, KEY, f"{self.url}/echo")), "BAD [key]: No such key: [key]")
+
+            for raised in (httpx.LocalProtocolError, httpx.TooManyRedirects, ValueError):
+                def fail(request, raised=raised):
+                    try:
+                        raise RuntimeError(f"inner {request.headers['x-api-key']}")
+                    except RuntimeError as inner:
+                        raise raised(f"Illegal header value {request.headers['x-api-key']}") from inner
+
+                error = self.refused(kind, KEY, self.url, transport=httpx.MockTransport(fail))
+                self.assertIn("Illegal header value [key]", str(error))
+                self.assertIsNone(error.__cause__)
+                self.assertIsNone(error.__context__)
+
+    def test_an_error_without_the_key_keeps_its_cause(self):
+        def fail(request):
+            raise httpx.ConnectError("refused")
+
+        for kind in CLIENTS:
+            self.assertIsInstance(self.refused(kind, KEY, self.url, transport=httpx.MockTransport(fail)).__cause__, httpx.ConnectError)
+
+    def test_a_redirect_is_not_followed(self):
+        for kind in CLIENTS:
+            for status in (301, 302, 303, 307, 308):
+                error = self.refused(kind, KEY, f"{self.url}/moved/{status}")
+                self.assertEqual((error.status, error.message), (status, f"HTTP {status}"))
+        self.assertEqual(OtherHandler.seen, [])
 
 
 if __name__ == "__main__":

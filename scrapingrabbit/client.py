@@ -4,8 +4,7 @@ import json
 import os
 import re
 import time
-import traceback
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Iterator, Optional
 
 import httpx
 
@@ -29,7 +28,10 @@ class ScrapingRabbitError(Exception):
 
 
 def _resolve_key(api_key: Optional[str]) -> str:
-    key = (api_key or os.environ.get("SCRAPINGRABBIT_API_KEY") or "").strip()
+    key = api_key or os.environ.get("SCRAPINGRABBIT_API_KEY") or ""
+    if isinstance(key, bytes):  # not what the type says, but it has always worked
+        key = key.decode("latin-1")
+    key = key.strip()
     if not key:
         raise ScrapingRabbitError(
             "No API key. Pass api_key=... or set SCRAPINGRABBIT_API_KEY. Get a free key (1,000 credits, no card) at https://scrapingrabbit.com/login",
@@ -43,16 +45,30 @@ def _resolve_key(api_key: Optional[str]) -> str:
     return key
 
 
-def _without_key(text: str, key: str) -> str:
-    return text.replace(key, "[key]")
+def _key_hider(http: Any) -> Callable[[str], str]:
+    """Replaces the client's key in a text. Passed around in place of the key, so that no local variable holds it."""
+    return lambda text: text.replace(http.headers["x-api-key"], "[key]")
 
 
-def _final_error(error: Exception, key: str) -> Optional[ScrapingRabbitError]:
+def _texts(error: Optional[BaseException]) -> Iterator[str]:
+    """str() and repr() of an error and of every error behind it."""
+    todo, seen = [error], set()
+    while todo:
+        current = todo.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        yield str(current)
+        yield repr(current)
+        todo += [current.__cause__, current.__context__]
+
+
+def _final_error(error: Exception, hide: Callable[[str], str]) -> Optional[ScrapingRabbitError]:
     """What to raise for an error of the HTTP library, or None to let the error itself through. Never holds the key."""
-    holds_key = key in "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    holds_key = any(hide(text) != text for text in _texts(error))
     if not holds_key and not isinstance(error, httpx.TransportError):
         return None
-    failure = ScrapingRabbitError(_without_key(f"Could not reach the API: {error}", key), "NETWORK_ERROR")
+    failure = ScrapingRabbitError(f"Could not reach the API: {hide(str(error))}", "NETWORK_ERROR")
     if not holds_key:
         failure.__cause__ = error
     return failure
@@ -62,7 +78,7 @@ def _clean(query: Dict[str, Optional[str]]) -> Dict[str, str]:
     return {name: str(value) for name, value in query.items() if value not in (None, "")}
 
 
-def _unwrap(response: httpx.Response, key: str) -> Any:
+def _unwrap(response: httpx.Response, hide: Callable[[str], str]) -> Any:
     """The `data` of a successful answer, or a ScrapingRabbitError."""
     try:
         body = response.json()
@@ -73,8 +89,7 @@ def _unwrap(response: httpx.Response, key: str) -> Any:
     retry_header = response.headers.get("retry-after")
     retry_after = float(retry_header) if retry_header and retry_header.replace(".", "", 1).isdigit() else None
     if isinstance(body, dict):
-        message, code = str(body.get("message", f"HTTP {response.status_code}")), str(body.get("code", "UNKNOWN"))
-        raise ScrapingRabbitError(_without_key(message, key), _without_key(code, key), response.status_code, retry_after)
+        raise ScrapingRabbitError(hide(str(body.get("message", f"HTTP {response.status_code}"))), hide(str(body.get("code", "UNKNOWN"))), response.status_code, retry_after)
     raise ScrapingRabbitError(f"HTTP {response.status_code}", "UNKNOWN", response.status_code, retry_after)
 
 
@@ -92,16 +107,15 @@ class ScrapingRabbit(SyncMethods):
 
     def __init__(self, api_key: Optional[str] = None, base_url: str = DEFAULT_BASE_URL, timeout: float = DEFAULT_TIMEOUT_SECONDS, max_retries: int = 2):
         self._max_retries = max_retries
-        key = _resolve_key(api_key)
         # The API never redirects.
-        self._http = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout, headers={"x-api-key": key}, follow_redirects=False)
+        self._http = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout, headers={"x-api-key": _resolve_key(api_key)}, follow_redirects=False)
 
     def _get(self, path: str, query: Dict[str, Optional[str]]) -> Any:
         # Retrying is safe: a call is charged only when it succeeds.
-        key = self._http.headers["x-api-key"]
+        hide = _key_hider(self._http)
         for attempt in range(self._max_retries + 1):
             try:
-                return _unwrap(self._http.get(path, params=_clean(query)), key)
+                return _unwrap(self._http.get(path, params=_clean(query)), hide)
             except ScrapingRabbitError as error:
                 wait = _wait_for(error, attempt)
                 if wait is None or attempt == self._max_retries:
@@ -112,7 +126,7 @@ class ScrapingRabbit(SyncMethods):
                 if isinstance(error, httpx.TransportError) and attempt < self._max_retries:
                     time.sleep(min(2.0 ** attempt, _MAX_WAIT_SECONDS))
                     continue
-                failure = _final_error(error, key)
+                failure = _final_error(error, hide)
                 if failure is None:
                     raise
             # Outside the except block, so Python does not attach the library's error to this one.
@@ -134,15 +148,14 @@ class AsyncScrapingRabbit(AsyncMethods):
 
     def __init__(self, api_key: Optional[str] = None, base_url: str = DEFAULT_BASE_URL, timeout: float = DEFAULT_TIMEOUT_SECONDS, max_retries: int = 2):
         self._max_retries = max_retries
-        key = _resolve_key(api_key)
         # The API never redirects.
-        self._http = httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout, headers={"x-api-key": key}, follow_redirects=False)
+        self._http = httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout, headers={"x-api-key": _resolve_key(api_key)}, follow_redirects=False)
 
     async def _get(self, path: str, query: Dict[str, Optional[str]]) -> Any:
-        key = self._http.headers["x-api-key"]
+        hide = _key_hider(self._http)
         for attempt in range(self._max_retries + 1):
             try:
-                return _unwrap(await self._http.get(path, params=_clean(query)), key)
+                return _unwrap(await self._http.get(path, params=_clean(query)), hide)
             except ScrapingRabbitError as error:
                 wait = _wait_for(error, attempt)
                 if wait is None or attempt == self._max_retries:
@@ -153,7 +166,7 @@ class AsyncScrapingRabbit(AsyncMethods):
                 if isinstance(error, httpx.TransportError) and attempt < self._max_retries:
                     await asyncio.sleep(min(2.0 ** attempt, _MAX_WAIT_SECONDS))
                     continue
-                failure = _final_error(error, key)
+                failure = _final_error(error, hide)
                 if failure is None:
                     raise
             # Outside the except block, so Python does not attach the library's error to this one.

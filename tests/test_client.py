@@ -276,6 +276,40 @@ class KeyTests(unittest.TestCase):
         for kind in CLIENTS:
             self.assertIsInstance(self.refused(kind, KEY, self.url, transport=httpx.MockTransport(fail)).__cause__, httpx.ConnectError)
 
+    def test_no_frame_of_the_client_keeps_the_key(self):
+        def refuse(request):
+            return httpx.Response(401, json={"success": False, "code": "INVALID_API_KEY", "message": "Not valid."})
+
+        def unreachable(request):
+            raise httpx.ConnectError("refused")
+
+        for kind in CLIENTS:
+            for answer in (refuse, unreachable):
+                frames = []
+                try:  # not assertRaises, which drops the traceback
+                    call(kind, KEY, self.url, transport=httpx.MockTransport(answer))
+                except ScrapingRabbitError as error:
+                    frames = [frame for frame, _ in traceback.walk_tb(error.__traceback__) if frame.f_code.co_filename.endswith(os.path.join("scrapingrabbit", "client.py"))]
+                self.assertIn("_get", [frame.f_code.co_name for frame in frames])
+                for frame in frames:
+                    for name, value in frame.f_locals.items():
+                        self.assertNotIn(KEY, repr(value), f"{frame.f_code.co_name}.{name}")
+
+    def test_an_unrelated_error_stays_as_it_is_with_a_short_key(self):
+        def fail(request):
+            raise AssertionError("unrelated")
+
+        for kind in CLIENTS:
+            for key in ("test", "key", "client"):
+                with self.assertRaises(AssertionError) as caught:
+                    call(kind, key, self.url, transport=httpx.MockTransport(fail))
+                self.assertIs(type(caught.exception), AssertionError)
+
+    def test_a_key_given_as_bytes_still_works(self):
+        for kind in CLIENTS:
+            self.assertEqual(call(kind, KEY.encode(), self.url), {"ok": 1})
+            self.assertEqual(KeyHandler.seen[-1], KEY)
+
     def test_a_redirect_is_not_followed(self):
         for kind in CLIENTS:
             for status in (301, 302, 303, 307, 308):

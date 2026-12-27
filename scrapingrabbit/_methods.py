@@ -300,6 +300,15 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'max_mileage',
               'required': False,
               'description': 'Highest mileage in km. A whole number from 0 to 10000000.'}]},
+ {'name': 'baidu_search',
+  'path': '/search/baidu',
+  'summary': 'Baidu Search API',
+  'description': 'Baidu web results for a query with title, link, snippet and source, plus related searches. Costs 20 '
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'One page of up to 10 results; there is no next page. Baidu ads appear among the results.',
+  'credits': 20,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'num', 'required': False, 'description': 'Results to return, 1 to 10. Defaults to 10.'}]},
  {'name': 'bluesky_post',
   'path': '/bluesky/post',
   'summary': 'Bluesky Post API',
@@ -461,6 +470,40 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'domain',
               'required': True,
               'description': 'Domain name. Enter a domain such as example.com. Links are cleaned up for you.'}]},
+ {'name': 'duckduckgo_news',
+  'path': '/search/duckduckgo/news',
+  'summary': 'DuckDuckGo News API',
+  'description': 'DuckDuckGo News results for a query, about 30 a page: title, link, source, snippet, date, relative '
+                 'time and image. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). next_page is null on the last page; there are at most 10 pages. Each page '
+                 'is one call, charged separately.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'region',
+              'required': False,
+              'description': 'DuckDuckGo region code, like us-en, uk-en or de-de (wt-wt for no region). Defaults to '
+                             'us-en.'},
+             {'name': 'time',
+              'required': False,
+              'description': 'Only results from the last day, week or month. Defaults to any.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 10. Defaults to 1.'}]},
+ {'name': 'duckduckgo_videos',
+  'path': '/search/duckduckgo/videos',
+  'summary': 'DuckDuckGo Videos API',
+  'description': 'DuckDuckGo video results for a query, about 60 a page: title, link, description, duration, publish '
+                 'date, publisher, uploader, views, thumbnail and embed link. Costs 10 credits per successful call. '
+                 'Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). next_page is null on the last '
+                 'page; there are at most 10 pages. Each page is one call, charged separately.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'region',
+              'required': False,
+              'description': 'DuckDuckGo region code, like us-en, uk-en or de-de (wt-wt for no region). Defaults to '
+                             'us-en.'},
+             {'name': 'time',
+              'required': False,
+              'description': 'Only results from the last day, week or month. Defaults to any.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 10. Defaults to 1.'}]},
  {'name': 'email_verifier',
   'path': '/email/verify',
   'summary': 'Email Verification API',
@@ -701,6 +744,21 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'UPSTREAM_TIMEOUT after that, not charged).',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'}]},
+ {'name': 'google_ai_overview',
+  'path': '/google/ai-overview',
+  'summary': 'Google AI Overview API',
+  'description': 'The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 '
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'When Google shows no AI Overview for the query, ai_overview is null. That is still a successful '
+                 'call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds.',
+  'credits': 25,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'google_autocomplete',
   'path': '/google/autocomplete',
   'summary': 'Google Autocomplete API',
@@ -713,6 +771,22 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'Start of a search. Type a word or phrase. Add a trailing space to see what usually comes '
                              'next.'}]},
+ {'name': 'google_books',
+  'path': '/google/books',
+  'summary': 'Google Books Search API',
+  'description': 'Google Books results, 10 a page, with title, authors, year, preview status, description, cover and '
+                 'Google Books link. Costs 25 credits per successful call. Time limit: 70 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about '
+                 '20 seconds. Each page is one call, charged separately.',
+  'credits': 25,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 10. Defaults to 1.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'google_finance',
   'path': '/google/finance',
   'summary': 'Google Finance API',
@@ -775,6 +849,18 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'language',
               'required': False,
               'description': 'Language code like en or en-US. Defaults to en.'}]},
+ {'name': 'google_gemini',
+  'path': '/google/gemini',
+  'summary': 'Google Gemini API',
+  'description': "Gemini's answer to a prompt, as a logged-out visitor to gemini.google.com gets it: the answer in "
+                 'markdown and the web sources it cites, with title, link and domain. Costs 10 credits per successful '
+                 'call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each call is a new '
+                 'conversation with no account and no history. sources lists the web pages Gemini read, not all of '
+                 'them quoted in the answer; it is empty when Gemini used none. Answers take about 2 to 12 seconds.',
+  'credits': 10,
+  'params': [{'name': 'prompt',
+              'required': True,
+              'description': 'What to ask Gemini, up to 4000 characters. Line breaks are fine.'}]},
  {'name': 'google_goto',
   'path': '/google/goto',
   'summary': 'Google Link Resolver API',
@@ -826,6 +912,20 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'language',
               'required': False,
               'description': 'Language code like en or en-US. Defaults to en.'}]},
+ {'name': 'google_images',
+  'path': '/google/images',
+  'summary': 'Google Images API',
+  'description': 'Google Images results for a query with the full-size image link and size, thumbnail, title and '
+                 'source page. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds.',
+  'credits': 25,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'google_maps_business_search',
   'path': '/google/maps',
   'summary': 'Google Maps Search API',
@@ -842,6 +942,27 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'Page of results, 1 to 10, around 20 businesses each. Defaults to 1. Read on while '
                              'has_more is true: a page past the last one is empty and still charged. Each page is one '
                              'call, charged separately.'}]},
+ {'name': 'google_maps_leads',
+  'path': '/google/maps/leads',
+  'summary': 'Google Maps Leads API',
+  'description': 'Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails '
+                 "and social profiles found on each business's website. Costs 10 credits per successful call. Time "
+                 'limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or '
+                 'is missing is reported per business in contacts_status. No new website is started after 26 seconds, '
+                 'so with a large num some businesses can come back as skipped.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'num', 'required': False, 'description': 'Businesses to return, 1 to 20. Defaults to 10.'},
+             {'name': 'contact_pages',
+              'required': False,
+              'description': 'Extra pages read on each website after its homepage (contact or about pages), 0 to 2. '
+                             'Defaults to 1.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'google_maps_photos',
   'path': '/google/maps/photos',
   'summary': 'Google Maps Photos API',
@@ -993,6 +1114,31 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'language',
               'required': False,
               'description': 'Language code like en or en-US. Defaults to en.'}]},
+ {'name': 'google_play_charts',
+  'path': '/google/play/charts',
+  'summary': 'Google Play Top Charts API',
+  'description': 'Google Play top free, top paid or top grossing apps for a category and country, with rank, '
+                 'developer, rating, price and icon. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged).',
+  'credits': 10,
+  'params': [{'name': 'chart', 'required': False, 'description': 'Which chart. Defaults to top-free.'},
+             {'name': 'category',
+              'required': False,
+              'description': 'Google Play category, any case. Defaults to APPLICATION. One of: APPLICATION, '
+                             'ANDROID_WEAR, ART_AND_DESIGN, AUTO_AND_VEHICLES, BEAUTY, BOOKS_AND_REFERENCE, BUSINESS, '
+                             'COMICS, COMMUNICATION, DATING, EDUCATION, ENTERTAINMENT, EVENTS, FINANCE, '
+                             'FOOD_AND_DRINK, HEALTH_AND_FITNESS, HOUSE_AND_HOME, LIBRARIES_AND_DEMO, LIFESTYLE, '
+                             'MAPS_AND_NAVIGATION, MEDICAL, MUSIC_AND_AUDIO, NEWS_AND_MAGAZINES, PARENTING, '
+                             'PERSONALIZATION, PHOTOGRAPHY, PRODUCTIVITY, SHOPPING, SOCIAL, SPORTS, TOOLS, '
+                             'TRAVEL_AND_LOCAL, VIDEO_PLAYERS, WATCH_FACE, WEATHER, GAME, GAME_ACTION, GAME_ADVENTURE, '
+                             'GAME_ARCADE, GAME_BOARD, GAME_CARD, GAME_CASINO, GAME_CASUAL, GAME_EDUCATIONAL, '
+                             'GAME_MUSIC, GAME_PUZZLE, GAME_RACING, GAME_ROLE_PLAYING, GAME_SIMULATION, GAME_SPORTS, '
+                             'GAME_STRATEGY, GAME_TRIVIA, GAME_WORD, FAMILY.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language', 'required': False, 'description': 'Language code like en or en-US. Defaults to en.'},
+             {'name': 'limit', 'required': False, 'description': 'Apps to return, 1 to 200. Defaults to 50.'}]},
  {'name': 'google_play_reviews',
   'path': '/google/play/reviews',
   'summary': 'Google Play Reviews API',
@@ -1050,6 +1196,33 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'language',
               'required': False,
               'description': 'Language code like en or en-US. Defaults to en.'}]},
+ {'name': 'google_search',
+  'path': '/google/search',
+  'summary': 'Google Search API',
+  'description': 'Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the '
+                 'link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 '
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 "resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. "
+                 'Expect it on about a third of the results: Google opens only some links of each page, from almost '
+                 "none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use "
+                 'resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one '
+                 'per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links '
+                 'is removed from resolved_url. domain comes from the real address when that is known, else from the '
+                 'results page. It is null when Google shows only a name that several addresses share, like Quora or '
+                 'LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 '
+                 'seconds. Each page is one call, charged separately.',
+  'credits': 25,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'page',
+              'required': False,
+              'description': 'Results page, 1 to 3 (10 results per page; Google shows no more to visitors who are not '
+                             'signed in). Defaults to 1.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'google_search_light',
   'path': '/google/search/light',
   'summary': 'Google Search Light API',
@@ -1072,6 +1245,24 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': False,
               'description': 'Results page, 1 to 3 (10 results per page; Google shows no more to visitors who are not '
                              'signed in). Defaults to 1.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
+ {'name': 'google_shorts',
+  'path': '/google/shorts',
+  'summary': 'Google Short Videos API',
+  'description': 'Short videos Google shows for a query (YouTube, Instagram, TikTok, Facebook) with title, link, '
+                 'source and thumbnail. Costs 25 credits per successful call. Time limit: 70 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Result links are usually Google /goto links (Google no '
+                 'longer puts the real address in the page): domain gives the site, or null when Google shows only a '
+                 'name that several addresses share, like Quora or LinkedIn (source then has the name). /google/goto '
+                 'resolves one link per call. Google slows down many in a row, so resolve only the links you need. '
+                 'Read through a paid unblocker, so a call can take about 20 seconds.',
+  'credits': 25,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
              {'name': 'country',
               'required': False,
               'description': 'Two-letter country code, for example us. Defaults to us.'},
@@ -1537,6 +1728,15 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'A LinkedIn profile (/in/), company or showcase page (/company/, /showcase/), or job '
                              '(/jobs/view/) link. Post and article links (/posts/, /feed/update/, /pulse/) are not '
                              'supported yet.'}]},
+ {'name': 'naver_search',
+  'path': '/search/naver',
+  'summary': 'Naver Search API',
+  'description': 'Naver web results for a query, 20 a page, with title, link, snippet and source (web, blog or cafe). '
+                 'Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 20. Defaults to 1.'}]},
  {'name': 'olx_offer',
   'path': '/olx/offer',
   'summary': 'OLX Offer API',
@@ -1752,6 +1952,66 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'Comma-separated fields to keep in each paper: paperId, title, year, abstract, venue, '
                              'citationCount, referenceCount, openAccessPdf, externalIds, authors, url. Defaults to '
                              'all.'}]},
+ {'name': 'scrape_crawl',
+  'path': '/scrape/crawl',
+  'summary': 'Website Crawler API',
+  'description': 'Crawl one website from a start URL, breadth first, and get up to 5 pages with their content, title '
+                 'and description, and optional fields extracted by CSS selectors. Costs 15 credits per successful '
+                 'call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only pages on the start '
+                 'site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A '
+                 'start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A '
+                 'later page over that limit is listed with success false and an error, and the crawl is charged as '
+                 'usual. Only public http and https addresses are fetched: private and internal addresses are refused. '
+                 'You are responsible for the sites you fetch.',
+  'credits': 15,
+  'params': [{'name': 'url', 'required': True, 'description': 'A public http or https link, up to 2048 characters.'},
+             {'name': 'maxPages', 'required': False, 'description': 'Pages to fetch, 1 to 5. Defaults to 5.'},
+             {'name': 'depth',
+              'required': False,
+              'description': 'Link depth from the start page (0 is the start page only), 0 to 3. Defaults to 2.'},
+             {'name': 'includePattern',
+              'required': False,
+              'description': 'Only follow paths matching this glob, like /blog/*. Up to 200 characters.'},
+             {'name': 'excludePattern',
+              'required': False,
+              'description': 'Skip paths matching this glob, like /tag/*. Up to 200 characters.'},
+             {'name': 'format', 'required': False, 'description': 'text, markdown or html. Defaults to markdown.'},
+             {'name': 'schema',
+              'required': False,
+              'description': 'A JSON object of field name to CSS selector, like '
+                             '{"title":"h1","links":{"selector":"a","attr":"href","multiple":true}}. A rule can also '
+                             'set xpath and nested fields. Up to 2000 characters.'},
+             {'name': 'includeContent',
+              'required': False,
+              'description': 'false to return only titles, descriptions and extracted fields. Defaults to true.'}]},
+ {'name': 'scrape_extract',
+  'path': '/scrape/extract',
+  'summary': 'Web Data Extraction API',
+  'description': 'Named fields pulled from one web page with CSS selectors you send as a JSON schema, plus the page '
+                 'title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private '
+                 'and internal addresses are refused. You are responsible for the sites you fetch. A page or file over '
+                 '2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again '
+                 'gives the same answer.',
+  'credits': 10,
+  'params': [{'name': 'url', 'required': True, 'description': 'A public http or https link, up to 2048 characters.'},
+             {'name': 'schema',
+              'required': True,
+              'description': 'A JSON object of field name to CSS selector, like '
+                             '{"title":"h1","links":{"selector":"a","attr":"href","multiple":true}}. A rule can also '
+                             'set xpath and nested fields. Up to 2000 characters.'}]},
+ {'name': 'scrape_url',
+  'path': '/scrape/url',
+  'summary': 'Web Scraping API',
+  'description': 'The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 '
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Only public http and https addresses are fetched: private and internal addresses are refused. You '
+                 'are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is '
+                 'a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A page that blocks '
+                 'us may be read through a fallback reader.',
+  'credits': 10,
+  'params': [{'name': 'url', 'required': True, 'description': 'A public http or https link, up to 2048 characters.'},
+             {'name': 'format', 'required': False, 'description': 'text, markdown or html. Defaults to text.'}]},
  {'name': 'shopify_store',
   'path': '/shopify/store',
   'summary': 'Shopify Store Details API',
@@ -1863,6 +2123,25 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'A Spotlight link like https://www.snapchat.com/spotlight/<id> or '
                              'https://www.snapchat.com/@<creator>/spotlight/<id>.'}]},
+ {'name': 'social_profiles_age_gender',
+  'path': '/social-profiles/age-gender',
+  'summary': 'Age and Gender Detection API',
+  'description': 'Apparent age range and gender from a profile photo, estimated by an AI vision model, with a '
+                 'confidence for each: from a social profile link (its profile photo) or any image link. Costs 15 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Send url or image_url. An estimate of how old the person looks, not their real age: ageRange is low '
+                 'to high years, confidence is 0 to 100 (null when the model gives none). A photo with no face or more '
+                 'than one person (a logo, a group), or a profile with no photo, is a 502 UPSTREAM_ERROR, which is not '
+                 'charged. An unknown profile is a 404, which is not charged. Up to 500 estimates an hour per account; '
+                 'past that the answer is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 15,
+  'params': [{'name': 'url',
+              'required': False,
+              'description': 'A profile link on Instagram, TikTok, YouTube, X, LinkedIn, Twitch or Facebook, like '
+                             'https://x.com/levelsio.'},
+             {'name': 'image_url',
+              'required': False,
+              'description': 'Instead of url: an https link to the image, up to 2048 characters.'}]},
  {'name': 'soundcloud_artist',
   'path': '/soundcloud/artist',
   'summary': 'SoundCloud Artist API',
@@ -2470,6 +2749,42 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'url',
               'required': True,
               'description': 'A walmart.com reviews link, like https://www.walmart.com/reviews/product/15840257186.'}]},
+ {'name': 'wayback_captures',
+  'path': '/wayback/captures',
+  'summary': 'Wayback Machine Captures API',
+  'description': 'Wayback Machine captures of a URL or domain, oldest first, with time, status, type, size and archive '
+                 'link, filtered by date range. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the '
+                 'archived pages.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A URL or a bare domain like example.com, up to 500 characters, no spaces.'},
+             {'name': 'from',
+              'required': False,
+              'description': 'Only captures from this date on. A date like 2020, 2020-05, 2020-05-17 or '
+                             '20200517123000.'},
+             {'name': 'to',
+              'required': False,
+              'description': 'Only captures up to this date. A date like 2020, 2020-05, 2020-05-17 or 20200517123000.'},
+             {'name': 'limit', 'required': False, 'description': 'Captures to return, 1 to 1000. Defaults to 100.'},
+             {'name': 'collapse',
+              'required': False,
+              'description': 'Keep one capture per day, month or year. Defaults to none.'}]},
+ {'name': 'wayback_snapshot',
+  'path': '/wayback/snapshot',
+  'summary': 'Wayback Machine Snapshot API',
+  'description': 'The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. '
+                 'Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Returns capture details and archive.org links, not the archived pages.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A URL or a bare domain like example.com, up to 500 characters, no spaces.'},
+             {'name': 'timestamp',
+              'required': False,
+              'description': 'The capture closest to this date. Leave out for the latest. A date like 2020, 2020-05, '
+                             '2020-05-17 or 20200517123000.'}]},
  {'name': 'website_traffic_checker',
   'path': '/seo/website-traffic',
   'summary': 'Website Traffic API',
@@ -2524,6 +2839,40 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).',
   'credits': 10,
   'params': []},
+ {'name': 'wikipedia_article',
+  'path': '/wikipedia/article',
+  'summary': 'Wikipedia Article API',
+  'description': "A Wikipedia article's summary, description, image, coordinates, Wikidata id and last edit time, with "
+                 'the full plain text on request. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Send title or url. An unknown article is a 404. Wikipedia '
+                 'text is CC BY-SA 4.0: credit Wikipedia and link the article when you republish it.',
+  'credits': 10,
+  'params': [{'name': 'title',
+              'required': False,
+              'description': 'The article title, like Coffee, up to 255 characters.'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of title: an article link like https://en.wikipedia.org/wiki/Coffee. Its '
+                             'language wins over lang.'},
+             {'name': 'lang',
+              'required': False,
+              'description': 'Wikipedia language code like en, de or pt-br. Defaults to en.'},
+             {'name': 'full_text',
+              'required': False,
+              'description': "true to add the article's full plain text (up to 200,000 characters). Defaults to "
+                             'false.'}]},
+ {'name': 'wikipedia_search',
+  'path': '/wikipedia/search',
+  'summary': 'Wikipedia Search API',
+  'description': 'Wikipedia articles matching a query, with title, description, excerpt, thumbnail and link. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Wikipedia text is CC BY-SA 4.0: credit Wikipedia and link the article when you republish it.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'lang',
+              'required': False,
+              'description': 'Wikipedia language code like en, de or pt-br. Defaults to en.'},
+             {'name': 'limit', 'required': False, 'description': 'Articles to return, 1 to 50. Defaults to 10.'}]},
  {'name': 'x_video_transcript',
   'path': '/twitter/transcript',
   'summary': 'X Video Transcript API',
@@ -2575,6 +2924,15 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'charged).',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'}]},
+ {'name': 'yahoo_search',
+  'path': '/search/yahoo',
+  'summary': 'Yahoo Search API',
+  'description': 'Yahoo web results for a query with title, link and snippet. Costs 10 credits per successful call. '
+                 "Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo's page holds 7 to 10 "
+                 'results, so a larger num may return fewer.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
+             {'name': 'num', 'required': False, 'description': 'Results to return, 1 to 100. Defaults to 10.'}]},
  {'name': 'yelp_business',
   'path': '/yelp/business',
   'summary': 'Yelp Business API',
@@ -2988,6 +3346,10 @@ class SyncMethods:
         """Used and new cars for sale on AutoScout24 (Europe) by make and model: price, price rating, mileage, first registration, fuel, gearbox, power, location, dealer and photos. About 20 cars a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/autoscout24/search", {"make": make, "model": model, "page": page, "sort": sort, "country": country, "fuel": fuel, "gear": gear, "min_price": min_price, "max_price": max_price, "min_year": min_year, "max_year": max_year, "max_mileage": max_mileage})
 
+    def baidu_search(self, query: str, num: Optional[str] = None) -> Any:
+        """Baidu web results for a query with title, link, snippet and source, plus related searches. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of up to 10 results; there is no next page. Baidu ads appear among the results."""
+        return self._get("/search/baidu", {"query": query, "num": num})
+
     def bluesky_post(self, url: str) -> Any:
         """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/bluesky/post", {"url": url})
@@ -3039,6 +3401,14 @@ class SyncMethods:
     def domain_authority_checker(self, domain: str) -> Any:
         """See a website's Moz Domain Authority, Page Authority and spam score. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Domain Authority is a Moz score. It is a rough guide to link strength, not a Google ranking factor. Scores move as Moz updates its index, so compare sites on the same day. A new site with few links usually scores low even if its content is good."""
         return self._get("/seo/domain-authority", {"domain": domain})
+
+    def duckduckgo_news(self, query: str, region: Optional[str] = None, time: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """DuckDuckGo News results for a query, about 30 a page: title, link, source, snippet, date, relative time and image. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). next_page is null on the last page; there are at most 10 pages. Each page is one call, charged separately."""
+        return self._get("/search/duckduckgo/news", {"query": query, "region": region, "time": time, "page": page})
+
+    def duckduckgo_videos(self, query: str, region: Optional[str] = None, time: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """DuckDuckGo video results for a query, about 60 a page: title, link, description, duration, publish date, publisher, uploader, views, thumbnail and embed link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). next_page is null on the last page; there are at most 10 pages. Each page is one call, charged separately."""
+        return self._get("/search/duckduckgo/videos", {"query": query, "region": region, "time": time, "page": page})
 
     def email_verifier(self, email: str) -> Any:
         """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee. isValid and validSyntax are always true or false. In every other yes/no field, and in mxRecords, null means that it was not checked, which is not the same as false."""
@@ -3100,9 +3470,17 @@ class SyncMethods:
         """Advertisers in the Google Ads Transparency Center whose name matches a search: advertiser id, name, country and ad count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/google/ads-transparency/advertisers", {"query": query})
 
+    def google_ai_overview(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds."""
+        return self._get("/google/ai-overview", {"query": query, "country": country, "language": language})
+
     def google_autocomplete(self, query: str) -> Any:
         """See the searches Google suggests as people type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions are not search volumes. They show what is popular, not how many searches happen. Results can differ by country, language and time."""
         return self._get("/google/autocomplete", {"query": query})
+
+    def google_books(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google Books results, 10 a page, with title, authors, year, preview status, description, cover and Google Books link. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
+        return self._get("/google/books", {"query": query, "page": page, "country": country, "language": language})
 
     def google_finance(self, ticker: str, language: Optional[str] = None) -> Any:
         """A Google Finance quote: price, change, previous close, after-hours price, key stats, company profile and price history, for stocks, indexes and currency pairs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). about is null when Google has no company profile, or when its parts do not belong to the same company. Check about for null before reading its fields. In other languages, title and about.name are in English. title and about are null when the English names could not be read. price_history holds about a month of daily closes. price_history is empty when Google lists no closes for the last month. If Google gives an average volume but no closes, its answer is incomplete: you get a 502 (UPSTREAM_ERROR), not charged."""
@@ -3112,6 +3490,10 @@ class SyncMethods:
         """Flights between two airports on a date: the best and other options with price, airlines, times, duration, stops and legs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). At most 9 travellers in total."""
         return self._get("/google/flights", {"departure_id": departure_id, "arrival_id": arrival_id, "outbound_date": outbound_date, "return_date": return_date, "adults": adults, "children": children, "infants_in_seat": infants_in_seat, "infants_on_lap": infants_on_lap, "travel_class": travel_class, "stops": stops, "currency": currency, "country": country, "language": language})
 
+    def google_gemini(self, prompt: str) -> Any:
+        """Gemini's answer to a prompt, as a logged-out visitor to gemini.google.com gets it: the answer in markdown and the web sources it cites, with title, link and domain. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each call is a new conversation with no account and no history. sources lists the web pages Gemini read, not all of them quoted in the answer; it is empty when Gemini used none. Answers take about 2 to 12 seconds."""
+        return self._get("/google/gemini", {"prompt": prompt})
+
     def google_goto(self, url: str) -> Any:
         """The address a Google result link points to. Send a google.com /goto or /url link and get the destination, the last HTTP status and the number of hops. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The destination page itself is never requested, only Google's redirect. A /url?q= link is decoded without a request. The whole chain has a 25 second limit. After a link or two, Google may ask callers to wait before it opens the next one. We wait when it fits the limit; otherwise the call fails and is not charged."""
         return self._get("/google/goto", {"url": url})
@@ -3120,9 +3502,17 @@ class SyncMethods:
         """Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/google/hotels", {"query": query, "check_in_date": check_in_date, "check_out_date": check_out_date, "adults": adults, "children_ages": children_ages, "currency": currency, "sort": sort, "min_rating": min_rating, "hotel_class": hotel_class, "next_page_token": next_page_token, "country": country, "language": language})
 
+    def google_images(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google Images results for a query with the full-size image link and size, thumbnail, title and source page. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds."""
+        return self._get("/google/images", {"query": query, "country": country, "language": language})
+
     def google_maps_business_search(self, query: str, page: Optional[str] = None) -> Any:
         """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
         return self._get("/google/maps", {"query": query, "page": page})
+
+    def google_maps_leads(self, query: str, num: Optional[str] = None, contact_pages: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped."""
+        return self._get("/google/maps/leads", {"query": query, "num": num, "contact_pages": contact_pages, "country": country, "language": language})
 
     def google_maps_photos(self, data_id: Optional[str] = None, url: Optional[str] = None, next_page_token: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Photos of a Google Maps place, 10 per page, with the full-size image link, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately."""
@@ -3152,6 +3542,10 @@ class SyncMethods:
         """A Google Play app's details: title, developer, description, rating, reviews, installs, price, version, updated date and screenshots. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/google/play/app", {"app_id": app_id, "country": country, "language": language})
 
+    def google_play_charts(self, chart: Optional[str] = None, category: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Google Play top free, top paid or top grossing apps for a category and country, with rank, developer, rating, price and icon. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
+        return self._get("/google/play/charts", {"chart": chart, "category": category, "country": country, "language": language, "limit": limit})
+
     def google_play_reviews(self, app_id: str, sort: Optional[str] = None, num: Optional[str] = None, rating: Optional[str] = None, page_token: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/google/play/reviews", {"app_id": app_id, "sort": sort, "num": num, "rating": rating, "page_token": page_token, "country": country, "language": language})
@@ -3164,9 +3558,17 @@ class SyncMethods:
         """A Google Scholar author profile: name, affiliation, interests, the citation table (citations, h-index, i10-index) and their articles with citation counts. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
+    def google_search(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
+        return self._get("/google/search", {"query": query, "page": page, "country": country, "language": language})
+
     def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
         return self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
+
+    def google_shorts(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Short videos Google shows for a query (YouTube, Instagram, TikTok, Facebook) with title, link, source and thumbnail. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Result links are usually Google /goto links (Google no longer puts the real address in the page): domain gives the site, or null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). /google/goto resolves one link per call. Google slows down many in a row, so resolve only the links you need. Read through a paid unblocker, so a call can take about 20 seconds."""
+        return self._get("/google/shorts", {"query": query, "country": country, "language": language})
 
     def google_trends_autocomplete(self, query: str, language: Optional[str] = None) -> Any:
         """The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -3284,6 +3686,10 @@ class SyncMethods:
         """Any public LinkedIn profile, company or job link: works out which it is and returns that page's data. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Answers { type, data }: type is profile, company or job; for a profile or company, data matches /linkedin/profile or /linkedin/company, including what is null or left out there. For a job, companyLogoUrl is null when the company has no logo. Post and article links (/posts/, /feed/update/ and /pulse/) are refused with a 400 for now. Fetched through residential proxies on our side."""
         return self._get("/linkedin/url", {"url": url})
 
+    def naver_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Naver web results for a query, 20 a page, with title, link, snippet and source (web, blog or cafe). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
+        return self._get("/search/naver", {"query": query, "page": page})
+
     def olx_offer(self, id: str, country: Optional[str] = None) -> Any:
         """One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an id from another OLX site is a 404."""
         return self._get("/olx/offer", {"id": id, "country": country})
@@ -3344,6 +3750,18 @@ class SyncMethods:
         """Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, charged separately. total is the number of matches, and next is the offset of the following page (null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged."""
         return self._get("/scholar/papers/search", {"query": query, "limit": limit, "offset": offset, "year": year, "fields": fields})
 
+    def scrape_crawl(self, url: str, maxPages: Optional[str] = None, depth: Optional[str] = None, includePattern: Optional[str] = None, excludePattern: Optional[str] = None, format: Optional[str] = None, schema: Optional[str] = None, includeContent: Optional[str] = None) -> Any:
+        """Crawl one website from a start URL, breadth first, and get up to 5 pages with their content, title and description, and optional fields extracted by CSS selectors. Costs 15 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only pages on the start site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A later page over that limit is listed with success false and an error, and the crawl is charged as usual. Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch."""
+        return self._get("/scrape/crawl", {"url": url, "maxPages": maxPages, "depth": depth, "includePattern": includePattern, "excludePattern": excludePattern, "format": format, "schema": schema, "includeContent": includeContent})
+
+    def scrape_extract(self, url: str, schema: str) -> Any:
+        """Named fields pulled from one web page with CSS selectors you send as a JSON schema, plus the page title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer."""
+        return self._get("/scrape/extract", {"url": url, "schema": schema})
+
+    def scrape_url(self, url: str, format: Optional[str] = None) -> Any:
+        """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A page that blocks us may be read through a fallback reader."""
+        return self._get("/scrape/url", {"url": url, "format": format})
+
     def shopify_store(self, store: str) -> Any:
         """A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged."""
         return self._get("/shopify/store", {"store": store})
@@ -3371,6 +3789,10 @@ class SyncMethods:
     def snapchat_spotlight_comments(self, url: str) -> Any:
         """The comments Snapchat shows a logged-out visitor under a Spotlight video: the total, and the first page (about 20 to 25) with text, author, likes, replies and time. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page is public: later pages are not available without the app, so has_more can be true while there is no way to read on. Author names are Snapchat display names. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return self._get("/snapchat/spotlight/comments", {"url": url})
+
+    def social_profiles_age_gender(self, url: Optional[str] = None, image_url: Optional[str] = None) -> Any:
+        """Apparent age range and gender from a profile photo, estimated by an AI vision model, with a confidence for each: from a social profile link (its profile photo) or any image link. Costs 15 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or image_url. An estimate of how old the person looks, not their real age: ageRange is low to high years, confidence is 0 to 100 (null when the model gives none). A photo with no face or more than one person (a logo, a group), or a profile with no photo, is a 502 UPSTREAM_ERROR, which is not charged. An unknown profile is a 404, which is not charged. Up to 500 estimates an hour per account; past that the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/social-profiles/age-gender", {"url": url, "image_url": image_url})
 
     def soundcloud_artist(self, url: str) -> Any:
         """A SoundCloud profile: name, bio, city, avatar, follower, following, track, playlist and like counts, and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -3560,6 +3982,14 @@ class SyncMethods:
         """Reviews of a Walmart product: overall rating, review count, rating breakdown, the top positive and negative review, and a page of reviews. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). total_count is everybody who gave stars. reviews_with_text counts the written reviews, the ones reviews can show."""
         return self._get("/walmart/reviews", {"url": url})
 
+    def wayback_captures(self, url: str, from_: Optional[str] = None, to: Optional[str] = None, limit: Optional[str] = None, collapse: Optional[str] = None, **by_api_name: str) -> Any:
+        """Wayback Machine captures of a URL or domain, oldest first, with time, status, type, size and archive link, filtered by date range. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages."""
+        return self._get("/wayback/captures", with_keyword_params({"url": url, "from": from_, "to": to, "limit": limit, "collapse": collapse}, by_api_name))
+
+    def wayback_snapshot(self, url: str, timestamp: Optional[str] = None) -> Any:
+        """The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages."""
+        return self._get("/wayback/snapshot", {"url": url, "timestamp": timestamp})
+
     def website_traffic_checker(self, domain: str) -> Any:
         """Estimate a site's organic search traffic and ranking keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). These are estimates built from the keywords a site ranks for. They are not the site's own analytics. The estimate is for searches in the United States. A site whose visitors are mostly elsewhere can look smaller than it is. "No data" means the data has no ranking keywords for the domain, not that the site has no visitors. New sites, small sites and domains that do not exist all get the same answer."""
         return self._get("/seo/website-traffic", {"domain": domain})
@@ -3580,6 +4010,14 @@ class SyncMethods:
         """Weibo's hot search list right now: rank, topic, heat score, label and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/weibo/trending", {})
 
+    def wikipedia_article(self, title: Optional[str] = None, url: Optional[str] = None, lang: Optional[str] = None, full_text: Optional[str] = None) -> Any:
+        """A Wikipedia article's summary, description, image, coordinates, Wikidata id and last edit time, with the full plain text on request. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send title or url. An unknown article is a 404. Wikipedia text is CC BY-SA 4.0: credit Wikipedia and link the article when you republish it."""
+        return self._get("/wikipedia/article", {"title": title, "url": url, "lang": lang, "full_text": full_text})
+
+    def wikipedia_search(self, query: str, lang: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Wikipedia articles matching a query, with title, description, excerpt, thumbnail and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Wikipedia text is CC BY-SA 4.0: credit Wikipedia and link the article when you republish it."""
+        return self._get("/wikipedia/search", {"query": query, "lang": lang, "limit": limit})
+
     def x_video_transcript(self, url: str) -> Any:
         """Get the spoken words of any X video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when X has captions for the video. Many videos have none. For a repost, the transcript is of the original post's video, and reposted names that post (tweetId, url, author, description). For any other post reposted is null. Auto-generated captions can contain mistakes. Posts without a video, and private accounts, have no transcript."""
         return self._get("/twitter/transcript", {"url": url})
@@ -3595,6 +4033,10 @@ class SyncMethods:
     def yahoo_finance_search(self, query: str) -> Any:
         """Tickers and news matching a company name or ticker: symbol, name, type, exchange, sector and industry, plus recent news with publisher, link, time and related tickers. Up to 10 of each. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/yahoo-finance/search", {"query": query})
+
+    def yahoo_search(self, query: str, num: Optional[str] = None) -> Any:
+        """Yahoo web results for a query with title, link and snippet. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo's page holds 7 to 10 results, so a larger num may return fewer."""
+        return self._get("/search/yahoo", {"query": query, "num": num})
 
     def yelp_business(self, url: str) -> Any:
         """A Yelp business's details: rating, review count, price range, categories, address, phone, website, open now and opening hours. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown business is a 404."""
@@ -3768,6 +4210,10 @@ class AsyncMethods:
         """Used and new cars for sale on AutoScout24 (Europe) by make and model: price, price rating, mileage, first registration, fuel, gearbox, power, location, dealer and photos. About 20 cars a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/autoscout24/search", {"make": make, "model": model, "page": page, "sort": sort, "country": country, "fuel": fuel, "gear": gear, "min_price": min_price, "max_price": max_price, "min_year": min_year, "max_year": max_year, "max_mileage": max_mileage})
 
+    async def baidu_search(self, query: str, num: Optional[str] = None) -> Any:
+        """Baidu web results for a query with title, link, snippet and source, plus related searches. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of up to 10 results; there is no next page. Baidu ads appear among the results."""
+        return await self._get("/search/baidu", {"query": query, "num": num})
+
     async def bluesky_post(self, url: str) -> Any:
         """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/bluesky/post", {"url": url})
@@ -3819,6 +4265,14 @@ class AsyncMethods:
     async def domain_authority_checker(self, domain: str) -> Any:
         """See a website's Moz Domain Authority, Page Authority and spam score. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Domain Authority is a Moz score. It is a rough guide to link strength, not a Google ranking factor. Scores move as Moz updates its index, so compare sites on the same day. A new site with few links usually scores low even if its content is good."""
         return await self._get("/seo/domain-authority", {"domain": domain})
+
+    async def duckduckgo_news(self, query: str, region: Optional[str] = None, time: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """DuckDuckGo News results for a query, about 30 a page: title, link, source, snippet, date, relative time and image. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). next_page is null on the last page; there are at most 10 pages. Each page is one call, charged separately."""
+        return await self._get("/search/duckduckgo/news", {"query": query, "region": region, "time": time, "page": page})
+
+    async def duckduckgo_videos(self, query: str, region: Optional[str] = None, time: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """DuckDuckGo video results for a query, about 60 a page: title, link, description, duration, publish date, publisher, uploader, views, thumbnail and embed link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). next_page is null on the last page; there are at most 10 pages. Each page is one call, charged separately."""
+        return await self._get("/search/duckduckgo/videos", {"query": query, "region": region, "time": time, "page": page})
 
     async def email_verifier(self, email: str) -> Any:
         """Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee. isValid and validSyntax are always true or false. In every other yes/no field, and in mxRecords, null means that it was not checked, which is not the same as false."""
@@ -3880,9 +4334,17 @@ class AsyncMethods:
         """Advertisers in the Google Ads Transparency Center whose name matches a search: advertiser id, name, country and ad count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/google/ads-transparency/advertisers", {"query": query})
 
+    async def google_ai_overview(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds."""
+        return await self._get("/google/ai-overview", {"query": query, "country": country, "language": language})
+
     async def google_autocomplete(self, query: str) -> Any:
         """See the searches Google suggests as people type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions are not search volumes. They show what is popular, not how many searches happen. Results can differ by country, language and time."""
         return await self._get("/google/autocomplete", {"query": query})
+
+    async def google_books(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google Books results, 10 a page, with title, authors, year, preview status, description, cover and Google Books link. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
+        return await self._get("/google/books", {"query": query, "page": page, "country": country, "language": language})
 
     async def google_finance(self, ticker: str, language: Optional[str] = None) -> Any:
         """A Google Finance quote: price, change, previous close, after-hours price, key stats, company profile and price history, for stocks, indexes and currency pairs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). about is null when Google has no company profile, or when its parts do not belong to the same company. Check about for null before reading its fields. In other languages, title and about.name are in English. title and about are null when the English names could not be read. price_history holds about a month of daily closes. price_history is empty when Google lists no closes for the last month. If Google gives an average volume but no closes, its answer is incomplete: you get a 502 (UPSTREAM_ERROR), not charged."""
@@ -3892,6 +4354,10 @@ class AsyncMethods:
         """Flights between two airports on a date: the best and other options with price, airlines, times, duration, stops and legs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). At most 9 travellers in total."""
         return await self._get("/google/flights", {"departure_id": departure_id, "arrival_id": arrival_id, "outbound_date": outbound_date, "return_date": return_date, "adults": adults, "children": children, "infants_in_seat": infants_in_seat, "infants_on_lap": infants_on_lap, "travel_class": travel_class, "stops": stops, "currency": currency, "country": country, "language": language})
 
+    async def google_gemini(self, prompt: str) -> Any:
+        """Gemini's answer to a prompt, as a logged-out visitor to gemini.google.com gets it: the answer in markdown and the web sources it cites, with title, link and domain. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each call is a new conversation with no account and no history. sources lists the web pages Gemini read, not all of them quoted in the answer; it is empty when Gemini used none. Answers take about 2 to 12 seconds."""
+        return await self._get("/google/gemini", {"prompt": prompt})
+
     async def google_goto(self, url: str) -> Any:
         """The address a Google result link points to. Send a google.com /goto or /url link and get the destination, the last HTTP status and the number of hops. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The destination page itself is never requested, only Google's redirect. A /url?q= link is decoded without a request. The whole chain has a 25 second limit. After a link or two, Google may ask callers to wait before it opens the next one. We wait when it fits the limit; otherwise the call fails and is not charged."""
         return await self._get("/google/goto", {"url": url})
@@ -3900,9 +4366,17 @@ class AsyncMethods:
         """Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/google/hotels", {"query": query, "check_in_date": check_in_date, "check_out_date": check_out_date, "adults": adults, "children_ages": children_ages, "currency": currency, "sort": sort, "min_rating": min_rating, "hotel_class": hotel_class, "next_page_token": next_page_token, "country": country, "language": language})
 
+    async def google_images(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google Images results for a query with the full-size image link and size, thumbnail, title and source page. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds."""
+        return await self._get("/google/images", {"query": query, "country": country, "language": language})
+
     async def google_maps_business_search(self, query: str, page: Optional[str] = None) -> Any:
         """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
         return await self._get("/google/maps", {"query": query, "page": page})
+
+    async def google_maps_leads(self, query: str, num: Optional[str] = None, contact_pages: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped."""
+        return await self._get("/google/maps/leads", {"query": query, "num": num, "contact_pages": contact_pages, "country": country, "language": language})
 
     async def google_maps_photos(self, data_id: Optional[str] = None, url: Optional[str] = None, next_page_token: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Photos of a Google Maps place, 10 per page, with the full-size image link, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately."""
@@ -3932,6 +4406,10 @@ class AsyncMethods:
         """A Google Play app's details: title, developer, description, rating, reviews, installs, price, version, updated date and screenshots. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/google/play/app", {"app_id": app_id, "country": country, "language": language})
 
+    async def google_play_charts(self, chart: Optional[str] = None, category: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Google Play top free, top paid or top grossing apps for a category and country, with rank, developer, rating, price and icon. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
+        return await self._get("/google/play/charts", {"chart": chart, "category": category, "country": country, "language": language, "limit": limit})
+
     async def google_play_reviews(self, app_id: str, sort: Optional[str] = None, num: Optional[str] = None, rating: Optional[str] = None, page_token: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/google/play/reviews", {"app_id": app_id, "sort": sort, "num": num, "rating": rating, "page_token": page_token, "country": country, "language": language})
@@ -3944,9 +4422,17 @@ class AsyncMethods:
         """A Google Scholar author profile: name, affiliation, interests, the citation table (citations, h-index, i10-index) and their articles with citation counts. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
+    async def google_search(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
+        return await self._get("/google/search", {"query": query, "page": page, "country": country, "language": language})
+
     async def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
         return await self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
+
+    async def google_shorts(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Short videos Google shows for a query (YouTube, Instagram, TikTok, Facebook) with title, link, source and thumbnail. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Result links are usually Google /goto links (Google no longer puts the real address in the page): domain gives the site, or null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). /google/goto resolves one link per call. Google slows down many in a row, so resolve only the links you need. Read through a paid unblocker, so a call can take about 20 seconds."""
+        return await self._get("/google/shorts", {"query": query, "country": country, "language": language})
 
     async def google_trends_autocomplete(self, query: str, language: Optional[str] = None) -> Any:
         """The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -4064,6 +4550,10 @@ class AsyncMethods:
         """Any public LinkedIn profile, company or job link: works out which it is and returns that page's data. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Answers { type, data }: type is profile, company or job; for a profile or company, data matches /linkedin/profile or /linkedin/company, including what is null or left out there. For a job, companyLogoUrl is null when the company has no logo. Post and article links (/posts/, /feed/update/ and /pulse/) are refused with a 400 for now. Fetched through residential proxies on our side."""
         return await self._get("/linkedin/url", {"url": url})
 
+    async def naver_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Naver web results for a query, 20 a page, with title, link, snippet and source (web, blog or cafe). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
+        return await self._get("/search/naver", {"query": query, "page": page})
+
     async def olx_offer(self, id: str, country: Optional[str] = None) -> Any:
         """One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an id from another OLX site is a 404."""
         return await self._get("/olx/offer", {"id": id, "country": country})
@@ -4124,6 +4614,18 @@ class AsyncMethods:
         """Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, charged separately. total is the number of matches, and next is the offset of the following page (null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged."""
         return await self._get("/scholar/papers/search", {"query": query, "limit": limit, "offset": offset, "year": year, "fields": fields})
 
+    async def scrape_crawl(self, url: str, maxPages: Optional[str] = None, depth: Optional[str] = None, includePattern: Optional[str] = None, excludePattern: Optional[str] = None, format: Optional[str] = None, schema: Optional[str] = None, includeContent: Optional[str] = None) -> Any:
+        """Crawl one website from a start URL, breadth first, and get up to 5 pages with their content, title and description, and optional fields extracted by CSS selectors. Costs 15 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only pages on the start site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A later page over that limit is listed with success false and an error, and the crawl is charged as usual. Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch."""
+        return await self._get("/scrape/crawl", {"url": url, "maxPages": maxPages, "depth": depth, "includePattern": includePattern, "excludePattern": excludePattern, "format": format, "schema": schema, "includeContent": includeContent})
+
+    async def scrape_extract(self, url: str, schema: str) -> Any:
+        """Named fields pulled from one web page with CSS selectors you send as a JSON schema, plus the page title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer."""
+        return await self._get("/scrape/extract", {"url": url, "schema": schema})
+
+    async def scrape_url(self, url: str, format: Optional[str] = None) -> Any:
+        """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A page that blocks us may be read through a fallback reader."""
+        return await self._get("/scrape/url", {"url": url, "format": format})
+
     async def shopify_store(self, store: str) -> Any:
         """A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged."""
         return await self._get("/shopify/store", {"store": store})
@@ -4151,6 +4653,10 @@ class AsyncMethods:
     async def snapchat_spotlight_comments(self, url: str) -> Any:
         """The comments Snapchat shows a logged-out visitor under a Spotlight video: the total, and the first page (about 20 to 25) with text, author, likes, replies and time. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page is public: later pages are not available without the app, so has_more can be true while there is no way to read on. Author names are Snapchat display names. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return await self._get("/snapchat/spotlight/comments", {"url": url})
+
+    async def social_profiles_age_gender(self, url: Optional[str] = None, image_url: Optional[str] = None) -> Any:
+        """Apparent age range and gender from a profile photo, estimated by an AI vision model, with a confidence for each: from a social profile link (its profile photo) or any image link. Costs 15 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or image_url. An estimate of how old the person looks, not their real age: ageRange is low to high years, confidence is 0 to 100 (null when the model gives none). A photo with no face or more than one person (a logo, a group), or a profile with no photo, is a 502 UPSTREAM_ERROR, which is not charged. An unknown profile is a 404, which is not charged. Up to 500 estimates an hour per account; past that the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/social-profiles/age-gender", {"url": url, "image_url": image_url})
 
     async def soundcloud_artist(self, url: str) -> Any:
         """A SoundCloud profile: name, bio, city, avatar, follower, following, track, playlist and like counts, and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -4340,6 +4846,14 @@ class AsyncMethods:
         """Reviews of a Walmart product: overall rating, review count, rating breakdown, the top positive and negative review, and a page of reviews. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). total_count is everybody who gave stars. reviews_with_text counts the written reviews, the ones reviews can show."""
         return await self._get("/walmart/reviews", {"url": url})
 
+    async def wayback_captures(self, url: str, from_: Optional[str] = None, to: Optional[str] = None, limit: Optional[str] = None, collapse: Optional[str] = None, **by_api_name: str) -> Any:
+        """Wayback Machine captures of a URL or domain, oldest first, with time, status, type, size and archive link, filtered by date range. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages."""
+        return await self._get("/wayback/captures", with_keyword_params({"url": url, "from": from_, "to": to, "limit": limit, "collapse": collapse}, by_api_name))
+
+    async def wayback_snapshot(self, url: str, timestamp: Optional[str] = None) -> Any:
+        """The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages."""
+        return await self._get("/wayback/snapshot", {"url": url, "timestamp": timestamp})
+
     async def website_traffic_checker(self, domain: str) -> Any:
         """Estimate a site's organic search traffic and ranking keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). These are estimates built from the keywords a site ranks for. They are not the site's own analytics. The estimate is for searches in the United States. A site whose visitors are mostly elsewhere can look smaller than it is. "No data" means the data has no ranking keywords for the domain, not that the site has no visitors. New sites, small sites and domains that do not exist all get the same answer."""
         return await self._get("/seo/website-traffic", {"domain": domain})
@@ -4360,6 +4874,14 @@ class AsyncMethods:
         """Weibo's hot search list right now: rank, topic, heat score, label and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/weibo/trending", {})
 
+    async def wikipedia_article(self, title: Optional[str] = None, url: Optional[str] = None, lang: Optional[str] = None, full_text: Optional[str] = None) -> Any:
+        """A Wikipedia article's summary, description, image, coordinates, Wikidata id and last edit time, with the full plain text on request. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send title or url. An unknown article is a 404. Wikipedia text is CC BY-SA 4.0: credit Wikipedia and link the article when you republish it."""
+        return await self._get("/wikipedia/article", {"title": title, "url": url, "lang": lang, "full_text": full_text})
+
+    async def wikipedia_search(self, query: str, lang: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Wikipedia articles matching a query, with title, description, excerpt, thumbnail and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Wikipedia text is CC BY-SA 4.0: credit Wikipedia and link the article when you republish it."""
+        return await self._get("/wikipedia/search", {"query": query, "lang": lang, "limit": limit})
+
     async def x_video_transcript(self, url: str) -> Any:
         """Get the spoken words of any X video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when X has captions for the video. Many videos have none. For a repost, the transcript is of the original post's video, and reposted names that post (tweetId, url, author, description). For any other post reposted is null. Auto-generated captions can contain mistakes. Posts without a video, and private accounts, have no transcript."""
         return await self._get("/twitter/transcript", {"url": url})
@@ -4375,6 +4897,10 @@ class AsyncMethods:
     async def yahoo_finance_search(self, query: str) -> Any:
         """Tickers and news matching a company name or ticker: symbol, name, type, exchange, sector and industry, plus recent news with publisher, link, time and related tickers. Up to 10 of each. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/yahoo-finance/search", {"query": query})
+
+    async def yahoo_search(self, query: str, num: Optional[str] = None) -> Any:
+        """Yahoo web results for a query with title, link and snippet. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo's page holds 7 to 10 results, so a larger num may return fewer."""
+        return await self._get("/search/yahoo", {"query": query, "num": num})
 
     async def yelp_business(self, url: str) -> Any:
         """A Yelp business's details: rating, review count, price range, categories, address, phone, website, open now and opening hours. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown business is a 404."""

@@ -946,11 +946,14 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/google/maps/leads',
   'summary': 'Google Maps Leads API',
   'description': 'Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails '
-                 "and social profiles found on each business's website. Costs 10 credits per successful call. Time "
+                 "and social profiles found on each business's website. Costs 25 credits per successful call. Time "
                  'limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or '
                  'is missing is reported per business in contacts_status. No new website is started after 26 seconds, '
-                 'so with a large num some businesses can come back as skipped.',
-  'credits': 10,
+                 'so with a large num some businesses can come back as skipped. A website on a social platform is '
+                 'reported as social_only, and one on a booking, form or link service as service_page. No emails are '
+                 'read from either, because they would belong to the platform. redirected_to names the new domain when '
+                 'a website forwards to another one.',
+  'credits': 25,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
              {'name': 'num', 'required': False, 'description': 'Businesses to return, 1 to 20. Defaults to 10.'},
              {'name': 'contact_pages',
@@ -1961,8 +1964,12 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A '
                  'start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A '
                  'later page over that limit is listed with success false and an error, and the crawl is charged as '
-                 'usual. Only public http and https addresses are fetched: private and internal addresses are refused. '
-                 'You are responsible for the sites you fetch.',
+                 'usual. A link to a PDF, Word (.docx), JSON or other text file returns its text. Other files, such as '
+                 'images, videos and zip files, are refused with a 502 UPSTREAM_ERROR, which is not charged. With a '
+                 'schema, a start link to any file is refused with a 502 UPSTREAM_ERROR, which is not charged. A file '
+                 'found later is listed with its text, or with success false and an error. Links that end in .pdf, '
+                 '.json, .zip or an image or video ending are not followed. Only public http and https addresses are '
+                 'fetched: private and internal addresses are refused. You are responsible for the sites you fetch.',
   'credits': 15,
   'params': [{'name': 'url', 'required': True, 'description': 'A public http or https link, up to 2048 characters.'},
              {'name': 'maxPages', 'required': False, 'description': 'Pages to fetch, 1 to 5. Defaults to 5.'},
@@ -1992,7 +1999,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private '
                  'and internal addresses are refused. You are responsible for the sites you fetch. A page or file over '
                  '2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again '
-                 'gives the same answer.',
+                 'gives the same answer. Selectors work only on web pages: a link to any file, also a PDF, is refused '
+                 'with a 502 UPSTREAM_ERROR, which is not charged.',
   'credits': 10,
   'params': [{'name': 'url', 'required': True, 'description': 'A public http or https link, up to 2048 characters.'},
              {'name': 'schema',
@@ -2007,8 +2015,10 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
                  'Only public http and https addresses are fetched: private and internal addresses are refused. You '
                  'are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is '
-                 'a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A page that blocks '
-                 'us may be read through a fallback reader.',
+                 'a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A link to a PDF, '
+                 'Word (.docx), JSON or other text file returns its text. Other files, such as images, videos and zip '
+                 'files, are refused with a 502 UPSTREAM_ERROR, which is not charged. A page that blocks us may be '
+                 'read through a fallback reader.',
   'credits': 10,
   'params': [{'name': 'url', 'required': True, 'description': 'A public http or https link, up to 2048 characters.'},
              {'name': 'format', 'required': False, 'description': 'text, markdown or html. Defaults to text.'}]},
@@ -2380,8 +2390,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username '
-                             'link.'},
+              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link. '
+                             'Short links from the app work too.'},
              {'name': 'cursor',
               'required': False,
               'description': 'The next_cursor from the previous page. Defaults to 0 (the first page).'}]},
@@ -2403,14 +2413,13 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'TikTok Comments API',
   'description': 'Comments on a TikTok video with text, time, likes, reply count, language and author, up to 50 a '
                  'page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, '
-                 'not charged). Send url or video_id. For a photo post send video_id: its /photo/ link is refused. An '
-                 'unknown video, or one with comments turned off, answers an empty list. Each page is one call, '
-                 'charged separately.',
+                 'not charged). Send url or video_id. Both work for photo posts too. An unknown video, or one with '
+                 'comments turned off, answers an empty list. Each page is one call, charged separately.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': False,
-              'description': 'A TikTok video link (tiktok.com/@user/video/<id>) or a short link '
-                             '(vm.tiktok.com/<code>).'},
+              'description': 'A link to a TikTok video or photo post (tiktok.com/@user/video/<id>). Short links from '
+                             'the app (vm.tiktok.com/<code>) work too.'},
              {'name': 'video_id', 'required': False, 'description': 'Instead of url: the numeric video id.'},
              {'name': 'count', 'required': False, 'description': 'Comments per page, 1 to 50. Defaults to 20.'},
              {'name': 'cursor',
@@ -2426,7 +2435,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'TikTok username. Type a username with or without the @, or paste a profile link.'}]},
+              'description': 'TikTok username. Type a username with or without the @, or paste a profile or video '
+                             'link. Short links from the app work too.'}]},
  {'name': 'tiktok_hashtag',
   'path': '/tiktok/hashtag',
   'summary': 'TikTok Hashtag API',
@@ -2448,8 +2458,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username '
-                             'link.'}]},
+              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link. '
+                             'Short links from the app work too.'}]},
  {'name': 'tiktok_playlists',
   'path': '/tiktok/playlists',
   'summary': 'TikTok Playlists API',
@@ -2460,8 +2470,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username '
-                             'link.'},
+              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link. '
+                             'Short links from the app work too.'},
              {'name': 'cursor',
               'required': False,
               'description': 'The next_cursor from the previous page. Defaults to 0 (the first page).'}]},
@@ -2475,8 +2485,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username '
-                             'link.'}]},
+              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link. '
+                             'Short links from the app work too.'}]},
  {'name': 'tiktok_profile_videos',
   'path': '/tiktok/profile/videos',
   'summary': 'TikTok Profile Videos API',
@@ -2487,8 +2497,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username '
-                             'link.'},
+              'description': 'A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link. '
+                             'Short links from the app work too.'},
              {'name': 'cursor', 'required': False, 'description': 'The next_cursor from the previous page.'}]},
  {'name': 'tiktok_profile_viewer',
   'path': '/tiktok/profile',
@@ -2501,7 +2511,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'TikTok username. Type a username with or without the @, or paste a profile link.'}]},
+              'description': 'TikTok username. Type a username with or without the @, or paste a profile or video '
+                             'link. Short links from the app work too.'}]},
  {'name': 'tiktok_search_suggestions',
   'path': '/tiktok/search/suggestions',
   'summary': 'TikTok Search Suggestions API',
@@ -2528,8 +2539,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'TikTok video link. Paste the full video link. Short vm.tiktok.com links are not '
-                             'supported, open them first and copy the long link.'}]},
+              'description': 'TikTok video link. Send the link of a video, like '
+                             'https://www.tiktok.com/@username/video/<number>. Short links from the app work too.'}]},
  {'name': 'tiktok_username_checker',
   'path': '/tiktok/username/check',
   'summary': 'TikTok Username Availability API',
@@ -2543,7 +2554,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'TikTok username. Type a username with or without the @, or paste a profile link.'}]},
+              'description': 'TikTok username. Type a username with or without the @, or paste a profile or video '
+                             'link. Short links from the app work too.'}]},
  {'name': 'twitch_channel',
   'path': '/twitch/channel',
   'summary': 'Twitch Channel API',
@@ -2776,7 +2788,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Wayback Machine Snapshot API',
   'description': 'The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. '
                  'Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
-                 'charged). Returns capture details and archive.org links, not the archived pages.',
+                 'charged). Returns capture details and archive.org links, not the archived pages. If the archive only '
+                 'has redirects or error pages for an address, the answer can be a 404.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
@@ -3206,13 +3219,18 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'YouTube Tags API',
   'description': 'See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: '
                  '30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator '
-                 'added them. Many videos have none. Tags are a small signal for YouTube search. Title, description '
-                 'and viewer behavior matter far more.',
+                 'added them. Many videos have none. include=related adds up to about 20 videos at the same price: '
+                 'position, id, title, link, channel name, views, age, length and thumbnail. YouTube chooses them for '
+                 'a visitor without an account, and they change over time. If the answer has none, the call fails and '
+                 'is not charged.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
               'description': 'YouTube video link. Works with watch, youtu.be, Shorts and embed links, or a bare video '
-                             'ID.'}]},
+                             'ID.'},
+             {'name': 'include',
+              'required': False,
+              'description': 'related adds the videos YouTube suggests next to this one, as related.'}]},
  {'name': 'youtube_transcript',
   'path': '/youtube/transcript',
   'summary': 'YouTube Transcript API',
@@ -3226,7 +3244,9 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  "404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the "
                  'code you send come first, then regional ones. Among those, captions the creator added come before '
                  "automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get "
-                 'the languages the video has.',
+                 'the languages the video has. format=text returns text, its textLength and no timed lines. With '
+                 'max_chars the text comes in pages: send nextOffset from the answer as offset to get the next one. '
+                 'The last page has no nextOffset. Each page is one call.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
@@ -3237,7 +3257,16 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'Caption language code, such as de or pt-BR. /youtube/transcript/languages lists the '
                              'codes a video has. A language the video does not have is a 404 that names the ones it '
                              'has. Without this parameter you get the captions with the code en or, when there are '
-                             'none, other captions the video has.'}]},
+                             'none, other captions the video has.'},
+             {'name': 'format',
+              'required': False,
+              'description': 'segments (timed lines) or text (the text only). Defaults to segments.'},
+             {'name': 'offset',
+              'required': False,
+              'description': 'With format=text: the character to start from, for paging long text. Defaults to 0.'},
+             {'name': 'max_chars',
+              'required': False,
+              'description': 'With format=text: at most this many characters, 1000 to 1000000.'}]},
  {'name': 'youtube_transcript_languages',
   'path': '/youtube/transcript/languages',
   'summary': 'YouTube Transcript Languages API',
@@ -3511,7 +3540,7 @@ class SyncMethods:
         return self._get("/google/maps", {"query": query, "page": page})
 
     def google_maps_leads(self, query: str, num: Optional[str] = None, contact_pages: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped."""
+        """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped. A website on a social platform is reported as social_only, and one on a booking, form or link service as service_page. No emails are read from either, because they would belong to the platform. redirected_to names the new domain when a website forwards to another one."""
         return self._get("/google/maps/leads", {"query": query, "num": num, "contact_pages": contact_pages, "country": country, "language": language})
 
     def google_maps_photos(self, data_id: Optional[str] = None, url: Optional[str] = None, next_page_token: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -3751,15 +3780,15 @@ class SyncMethods:
         return self._get("/scholar/papers/search", {"query": query, "limit": limit, "offset": offset, "year": year, "fields": fields})
 
     def scrape_crawl(self, url: str, maxPages: Optional[str] = None, depth: Optional[str] = None, includePattern: Optional[str] = None, excludePattern: Optional[str] = None, format: Optional[str] = None, schema: Optional[str] = None, includeContent: Optional[str] = None) -> Any:
-        """Crawl one website from a start URL, breadth first, and get up to 5 pages with their content, title and description, and optional fields extracted by CSS selectors. Costs 15 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only pages on the start site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A later page over that limit is listed with success false and an error, and the crawl is charged as usual. Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch."""
+        """Crawl one website from a start URL, breadth first, and get up to 5 pages with their content, title and description, and optional fields extracted by CSS selectors. Costs 15 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only pages on the start site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A later page over that limit is listed with success false and an error, and the crawl is charged as usual. A link to a PDF, Word (.docx), JSON or other text file returns its text. Other files, such as images, videos and zip files, are refused with a 502 UPSTREAM_ERROR, which is not charged. With a schema, a start link to any file is refused with a 502 UPSTREAM_ERROR, which is not charged. A file found later is listed with its text, or with success false and an error. Links that end in .pdf, .json, .zip or an image or video ending are not followed. Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch."""
         return self._get("/scrape/crawl", {"url": url, "maxPages": maxPages, "depth": depth, "includePattern": includePattern, "excludePattern": excludePattern, "format": format, "schema": schema, "includeContent": includeContent})
 
     def scrape_extract(self, url: str, schema: str) -> Any:
-        """Named fields pulled from one web page with CSS selectors you send as a JSON schema, plus the page title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer."""
+        """Named fields pulled from one web page with CSS selectors you send as a JSON schema, plus the page title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. Selectors work only on web pages: a link to any file, also a PDF, is refused with a 502 UPSTREAM_ERROR, which is not charged."""
         return self._get("/scrape/extract", {"url": url, "schema": schema})
 
     def scrape_url(self, url: str, format: Optional[str] = None) -> Any:
-        """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A page that blocks us may be read through a fallback reader."""
+        """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A link to a PDF, Word (.docx), JSON or other text file returns its text. Other files, such as images, videos and zip files, are refused with a 502 UPSTREAM_ERROR, which is not charged. A page that blocks us may be read through a fallback reader."""
         return self._get("/scrape/url", {"url": url, "format": format})
 
     def shopify_store(self, store: str) -> Any:
@@ -3879,7 +3908,7 @@ class SyncMethods:
         return self._get("/tiktok/comments/replies", {"video_id": video_id, "comment_id": comment_id, "count": count, "cursor": cursor})
 
     def tiktok_comments(self, url: Optional[str] = None, video_id: Optional[str] = None, count: Optional[str] = None, cursor: Optional[str] = None) -> Any:
-        """Comments on a TikTok video with text, time, likes, reply count, language and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. For a photo post send video_id: its /photo/ link is refused. An unknown video, or one with comments turned off, answers an empty list. Each page is one call, charged separately."""
+        """Comments on a TikTok video with text, time, likes, reply count, language and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. Both work for photo posts too. An unknown video, or one with comments turned off, answers an empty list. Each page is one call, charged separately."""
         return self._get("/tiktok/comments", {"url": url, "video_id": video_id, "count": count, "cursor": cursor})
 
     def tiktok_engagement_rate_calculator(self, username: str) -> Any:
@@ -3987,7 +4016,7 @@ class SyncMethods:
         return self._get("/wayback/captures", with_keyword_params({"url": url, "from": from_, "to": to, "limit": limit, "collapse": collapse}, by_api_name))
 
     def wayback_snapshot(self, url: str, timestamp: Optional[str] = None) -> Any:
-        """The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages."""
+        """The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages. If the archive only has redirects or error pages for an address, the answer can be a 404."""
         return self._get("/wayback/snapshot", {"url": url, "timestamp": timestamp})
 
     def website_traffic_checker(self, domain: str) -> Any:
@@ -4114,13 +4143,13 @@ class SyncMethods:
         """The Shorts YouTube's logged-out feed shows now: id, title, channel, views, likes, date, length and category, plus a continuation for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return self._get("/youtube/shorts/trending", {"limit": limit, "continuation": continuation})
 
-    def youtube_tag_extractor(self, url: str) -> Any:
-        """See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator added them. Many videos have none. Tags are a small signal for YouTube search. Title, description and viewer behavior matter far more."""
-        return self._get("/youtube/video", {"url": url})
+    def youtube_tag_extractor(self, url: str, include: Optional[str] = None) -> Any:
+        """See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator added them. Many videos have none. include=related adds up to about 20 videos at the same price: position, id, title, link, channel name, views, age, length and thumbnail. YouTube chooses them for a visitor without an account, and they change over time. If the answer has none, the call fails and is not charged."""
+        return self._get("/youtube/video", {"url": url, "include": include})
 
-    def youtube_transcript(self, url: str, language: Optional[str] = None) -> Any:
-        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms. language in the answer says which captions you got. A code without a region also finds a regional one: en can give en-GB. A code with a region is exact: pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the 404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the code you send come first, then regional ones. Among those, captions the creator added come before automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get the languages the video has."""
-        return self._get("/youtube/transcript", {"url": url, "language": language})
+    def youtube_transcript(self, url: str, language: Optional[str] = None, format: Optional[str] = None, offset: Optional[str] = None, max_chars: Optional[str] = None) -> Any:
+        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms. language in the answer says which captions you got. A code without a region also finds a regional one: en can give en-GB. A code with a region is exact: pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the 404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the code you send come first, then regional ones. Among those, captions the creator added come before automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get the languages the video has. format=text returns text, its textLength and no timed lines. With max_chars the text comes in pages: send nextOffset from the answer as offset to get the next one. The last page has no nextOffset. Each page is one call."""
+        return self._get("/youtube/transcript", {"url": url, "language": language, "format": format, "offset": offset, "max_chars": max_chars})
 
     def youtube_transcript_languages(self, url: str) -> Any:
         """The caption languages a YouTube video has, including auto-generated ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send a code from this list as language to /youtube/transcript, without "(auto-generated)": for "en (auto-generated)" send en. When a language has both, the transcript is the one the creator added."""
@@ -4375,7 +4404,7 @@ class AsyncMethods:
         return await self._get("/google/maps", {"query": query, "page": page})
 
     async def google_maps_leads(self, query: str, num: Optional[str] = None, contact_pages: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped."""
+        """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped. A website on a social platform is reported as social_only, and one on a booking, form or link service as service_page. No emails are read from either, because they would belong to the platform. redirected_to names the new domain when a website forwards to another one."""
         return await self._get("/google/maps/leads", {"query": query, "num": num, "contact_pages": contact_pages, "country": country, "language": language})
 
     async def google_maps_photos(self, data_id: Optional[str] = None, url: Optional[str] = None, next_page_token: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -4615,15 +4644,15 @@ class AsyncMethods:
         return await self._get("/scholar/papers/search", {"query": query, "limit": limit, "offset": offset, "year": year, "fields": fields})
 
     async def scrape_crawl(self, url: str, maxPages: Optional[str] = None, depth: Optional[str] = None, includePattern: Optional[str] = None, excludePattern: Optional[str] = None, format: Optional[str] = None, schema: Optional[str] = None, includeContent: Optional[str] = None) -> Any:
-        """Crawl one website from a start URL, breadth first, and get up to 5 pages with their content, title and description, and optional fields extracted by CSS selectors. Costs 15 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only pages on the start site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A later page over that limit is listed with success false and an error, and the crawl is charged as usual. Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch."""
+        """Crawl one website from a start URL, breadth first, and get up to 5 pages with their content, title and description, and optional fields extracted by CSS selectors. Costs 15 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only pages on the start site are followed. A crawl that runs out of time returns the pages fetched so far with a warning. A start page over 2 MB ends the crawl: the answer is a 502 UPSTREAM_ERROR, which is not charged. A later page over that limit is listed with success false and an error, and the crawl is charged as usual. A link to a PDF, Word (.docx), JSON or other text file returns its text. Other files, such as images, videos and zip files, are refused with a 502 UPSTREAM_ERROR, which is not charged. With a schema, a start link to any file is refused with a 502 UPSTREAM_ERROR, which is not charged. A file found later is listed with its text, or with success false and an error. Links that end in .pdf, .json, .zip or an image or video ending are not followed. Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch."""
         return await self._get("/scrape/crawl", {"url": url, "maxPages": maxPages, "depth": depth, "includePattern": includePattern, "excludePattern": excludePattern, "format": format, "schema": schema, "includeContent": includeContent})
 
     async def scrape_extract(self, url: str, schema: str) -> Any:
-        """Named fields pulled from one web page with CSS selectors you send as a JSON schema, plus the page title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer."""
+        """Named fields pulled from one web page with CSS selectors you send as a JSON schema, plus the page title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. Selectors work only on web pages: a link to any file, also a PDF, is refused with a 502 UPSTREAM_ERROR, which is not charged."""
         return await self._get("/scrape/extract", {"url": url, "schema": schema})
 
     async def scrape_url(self, url: str, format: Optional[str] = None) -> Any:
-        """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A page that blocks us may be read through a fallback reader."""
+        """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A link to a PDF, Word (.docx), JSON or other text file returns its text. Other files, such as images, videos and zip files, are refused with a 502 UPSTREAM_ERROR, which is not charged. A page that blocks us may be read through a fallback reader."""
         return await self._get("/scrape/url", {"url": url, "format": format})
 
     async def shopify_store(self, store: str) -> Any:
@@ -4743,7 +4772,7 @@ class AsyncMethods:
         return await self._get("/tiktok/comments/replies", {"video_id": video_id, "comment_id": comment_id, "count": count, "cursor": cursor})
 
     async def tiktok_comments(self, url: Optional[str] = None, video_id: Optional[str] = None, count: Optional[str] = None, cursor: Optional[str] = None) -> Any:
-        """Comments on a TikTok video with text, time, likes, reply count, language and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. For a photo post send video_id: its /photo/ link is refused. An unknown video, or one with comments turned off, answers an empty list. Each page is one call, charged separately."""
+        """Comments on a TikTok video with text, time, likes, reply count, language and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. Both work for photo posts too. An unknown video, or one with comments turned off, answers an empty list. Each page is one call, charged separately."""
         return await self._get("/tiktok/comments", {"url": url, "video_id": video_id, "count": count, "cursor": cursor})
 
     async def tiktok_engagement_rate_calculator(self, username: str) -> Any:
@@ -4851,7 +4880,7 @@ class AsyncMethods:
         return await self._get("/wayback/captures", with_keyword_params({"url": url, "from": from_, "to": to, "limit": limit, "collapse": collapse}, by_api_name))
 
     async def wayback_snapshot(self, url: str, timestamp: Optional[str] = None) -> Any:
-        """The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages."""
+        """The Wayback Machine capture of a URL closest to a date, or the latest one, with its archive link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Returns capture details and archive.org links, not the archived pages. If the archive only has redirects or error pages for an address, the answer can be a 404."""
         return await self._get("/wayback/snapshot", {"url": url, "timestamp": timestamp})
 
     async def website_traffic_checker(self, domain: str) -> Any:
@@ -4978,13 +5007,13 @@ class AsyncMethods:
         """The Shorts YouTube's logged-out feed shows now: id, title, channel, views, likes, date, length and category, plus a continuation for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
         return await self._get("/youtube/shorts/trending", {"limit": limit, "continuation": continuation})
 
-    async def youtube_tag_extractor(self, url: str) -> Any:
-        """See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator added them. Many videos have none. Tags are a small signal for YouTube search. Title, description and viewer behavior matter far more."""
-        return await self._get("/youtube/video", {"url": url})
+    async def youtube_tag_extractor(self, url: str, include: Optional[str] = None) -> Any:
+        """See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator added them. Many videos have none. include=related adds up to about 20 videos at the same price: position, id, title, link, channel name, views, age, length and thumbnail. YouTube chooses them for a visitor without an account, and they change over time. If the answer has none, the call fails and is not charged."""
+        return await self._get("/youtube/video", {"url": url, "include": include})
 
-    async def youtube_transcript(self, url: str, language: Optional[str] = None) -> Any:
-        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms. language in the answer says which captions you got. A code without a region also finds a regional one: en can give en-GB. A code with a region is exact: pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the 404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the code you send come first, then regional ones. Among those, captions the creator added come before automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get the languages the video has."""
-        return await self._get("/youtube/transcript", {"url": url, "language": language})
+    async def youtube_transcript(self, url: str, language: Optional[str] = None, format: Optional[str] = None, offset: Optional[str] = None, max_chars: Optional[str] = None) -> Any:
+        """Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms. language in the answer says which captions you got. A code without a region also finds a regional one: en can give en-GB. A code with a region is exact: pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the 404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the code you send come first, then regional ones. Among those, captions the creator added come before automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get the languages the video has. format=text returns text, its textLength and no timed lines. With max_chars the text comes in pages: send nextOffset from the answer as offset to get the next one. The last page has no nextOffset. Each page is one call."""
+        return await self._get("/youtube/transcript", {"url": url, "language": language, "format": format, "offset": offset, "max_chars": max_chars})
 
     async def youtube_transcript_languages(self, url: str) -> Any:
         """The caption languages a YouTube video has, including auto-generated ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send a code from this list as language to /youtube/transcript, without "(auto-generated)": for "en (auto-generated)" send en. When a language has both, the transcript is the one the creator added."""

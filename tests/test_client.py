@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import httpx
 
 from scrapingrabbit import AsyncScrapingRabbit, ScrapingRabbit, ScrapingRabbitError
+from scrapingrabbit.client import _wait_for
 
 SEEN = []
 LIMIT_LEFT = [0]
@@ -89,6 +90,13 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "RATE_LIMITED")
         self.assertEqual(len(SEEN), 3)
         LIMIT_LEFT[0] = 0
+
+    def test_waits_exactly_as_long_as_the_api_says_or_gives_up(self):
+        for status in (429, 502, 503):
+            for retry_after, expected in ((0.0, 0.0), (5.0, 5.0), (60.0, 60.0), (61.0, None), (600.0, None), (None, 2.0)):
+                error = ScrapingRabbitError("busy", "X", status, retry_after)
+                self.assertEqual(_wait_for(error, 1), expected, (status, retry_after))
+        self.assertIsNone(_wait_for(ScrapingRabbitError("no", "X", 402, 5.0), 0))
 
     def test_no_key_is_a_clear_error(self):
         os.environ.pop("SCRAPINGRABBIT_API_KEY", None)

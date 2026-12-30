@@ -11,7 +11,9 @@ import httpx
 from ._methods import AsyncMethods, SyncMethods
 
 DEFAULT_BASE_URL = "https://api.scrapingrabbit.com/v1"
-_MAX_WAIT_SECONDS = 30.0
+_MAX_BACKOFF_SECONDS = 30.0
+# The longest Retry-After that is waited for: the 60 seconds of the per-minute limit.
+_MAX_RETRY_AFTER_SECONDS = 60.0
 # Longer than the API's slowest route class (70 s at the gateway), so the API's own answer arrives first.
 DEFAULT_TIMEOUT_SECONDS = 90.0
 
@@ -95,11 +97,12 @@ def _unwrap(response: httpx.Response, hide: Callable[[str], str]) -> Any:
 
 def _wait_for(error: ScrapingRabbitError, attempt: int) -> Optional[float]:
     """Seconds to wait before retrying, or None to give up. Only rate limits and server errors are retried."""
-    if error.status == 429:
-        return min(error.retry_after if error.retry_after is not None else 2.0 ** attempt, _MAX_WAIT_SECONDS)
-    if error.status is not None and error.status >= 500:
-        return min(2.0 ** attempt, _MAX_WAIT_SECONDS)
-    return None
+    if error.status is None or not (error.status == 429 or error.status >= 500):
+        return None
+    if error.retry_after is None:
+        return min(2.0 ** attempt, _MAX_BACKOFF_SECONDS)
+    # Asking sooner than the API said only earns another refusal. A longer wait is for the caller to decide.
+    return error.retry_after if error.retry_after <= _MAX_RETRY_AFTER_SECONDS else None
 
 
 class ScrapingRabbit(SyncMethods):
@@ -124,7 +127,7 @@ class ScrapingRabbit(SyncMethods):
                 continue
             except Exception as error:
                 if isinstance(error, httpx.TransportError) and attempt < self._max_retries:
-                    time.sleep(min(2.0 ** attempt, _MAX_WAIT_SECONDS))
+                    time.sleep(min(2.0 ** attempt, _MAX_BACKOFF_SECONDS))
                     continue
                 failure = _final_error(error, hide)
                 if failure is None:
@@ -164,7 +167,7 @@ class AsyncScrapingRabbit(AsyncMethods):
                 continue
             except Exception as error:
                 if isinstance(error, httpx.TransportError) and attempt < self._max_retries:
-                    await asyncio.sleep(min(2.0 ** attempt, _MAX_WAIT_SECONDS))
+                    await asyncio.sleep(min(2.0 ** attempt, _MAX_BACKOFF_SECONDS))
                     continue
                 failure = _final_error(error, hide)
                 if failure is None:

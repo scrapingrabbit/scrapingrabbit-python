@@ -309,6 +309,37 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 20,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 300 characters.'},
              {'name': 'num', 'required': False, 'description': 'Results to return, 1 to 10. Defaults to 10.'}]},
+ {'name': 'bilibili_popular',
+  'path': '/bilibili/popular',
+  'summary': 'Bilibili Popular Videos API',
+  'description': "Bilibili's popular list, 20 videos a page, with title, uploader, category, length, publish date, "
+                 'thumbnail, views, likes, coins, favorites, shares, comments, danmaku and why it is popular. Costs 10 '
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Each page is one call, charged separately. next_page is null on the last page.',
+  'credits': 10,
+  'params': [{'name': 'page', 'required': False, 'description': 'Page of the popular list, 1 to 20. Defaults to 1.'}]},
+ {'name': 'bilibili_search',
+  'path': '/bilibili/search',
+  'summary': 'Bilibili Video Search API',
+  'description': 'Bilibili videos for a search, 20 a page, with title, uploader, length, publish date, tags, views, '
+                 'danmaku, favorites and comments, plus the total count. Costs 10 credits per successful call. Time '
+                 'limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged '
+                 "separately. Titles come back without Bilibili's search highlighting. Bilibili caps the total count "
+                 'at 1,000.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 50. Defaults to 1.'}]},
+ {'name': 'bilibili_video',
+  'path': '/bilibili/video',
+  'summary': 'Bilibili Video API',
+  'description': 'One Bilibili video: title, description, length, publish date, thumbnail, number of parts, uploader, '
+                 'and views, likes, coins, favorites, shares, comments and danmaku. Costs 10 credits per successful '
+                 'call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown id is a 404, '
+                 'which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'video',
+              'required': True,
+              'description': 'A BV id like BV17x411w7KC, an av id like av170001, or a bilibili.com/video/ link.'}]},
  {'name': 'bluesky_post',
   'path': '/bluesky/post',
   'summary': 'Bluesky Post API',
@@ -328,7 +359,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'handle',
               'required': True,
-              'description': 'A Bluesky handle like bsky.app (a leading @ is fine) or a did:plc identifier.'},
+              'description': 'A Bluesky handle like bsky.app (a leading @ is fine), a profile link like '
+                             'https://bsky.app/profile/bsky.app or a did:plc identifier.'},
              {'name': 'cursor', 'required': False, 'description': "The cursor from the previous page's response."}]},
  {'name': 'bluesky_profile',
   'path': '/bluesky/profile',
@@ -339,7 +371,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'handle',
               'required': True,
-              'description': 'A Bluesky handle like bsky.app (a leading @ is fine) or a did:plc identifier.'}]},
+              'description': 'A Bluesky handle like bsky.app (a leading @ is fine), a profile link like '
+                             'https://bsky.app/profile/bsky.app or a did:plc identifier.'}]},
  {'name': 'cosmos_collection',
   'path': '/cosmos/collection',
   'summary': 'Cosmos Collection API',
@@ -389,7 +422,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Cosmos Search API',
   'description': 'Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images '
                  'or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
-                 "that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, "
+                 'that, not charged). Each page is one call, charged separately. Cosmos caps the total count at 500: '
+                 "total_capped is then true, and the real number is not known. Posts carry the owner's username and, "
                  'when Cosmos knows it, the original source link and author. A successful answer with nothing in it '
                  '(for example an account with no posts) is still charged 10 credits.',
   'credits': 10,
@@ -445,6 +479,96 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': "The creator's handle (a leading @ is fine), or a link to their profile. For YouTube, a "
                              'channel id, @handle or channel link.'}]},
+ {'name': 'dailymotion_search',
+  'path': '/dailymotion/search',
+  'summary': 'Dailymotion Video Search API',
+  'description': 'Dailymotion videos for a search with title, description, channel, views, likes, length, publish '
+                 'date, category, tags, language and thumbnail, plus the total count. Costs 10 credits per successful '
+                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, '
+                 'charged separately. Dailymotion caps the total count at 1,000: total_capped is then true, and the '
+                 'real number is not known. has_more says whether another page exists. Dailymotion serves at most the '
+                 'first 1,000 results (page times limit up to 1,000).',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'sort',
+              'required': False,
+              'description': 'Most relevant, newest, most viewed or trending first. Defaults to relevance.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 50. Defaults to 1.'},
+             {'name': 'limit', 'required': False, 'description': 'Videos per page, 1 to 100. Defaults to 20.'}]},
+ {'name': 'dailymotion_user',
+  'path': '/dailymotion/user',
+  'summary': 'Dailymotion Channel API',
+  'description': 'A Dailymotion channel: name, description, followers, video count, total views, country, creation '
+                 'date, avatar and its 10 latest videos. Costs 10 credits per successful call. Time limit: 30 seconds '
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). An unknown channel is a 404, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Dailymotion channel name like france24, or a https://www.dailymotion.com/<name> '
+                             'link.'}]},
+ {'name': 'dailymotion_video',
+  'path': '/dailymotion/video',
+  'summary': 'Dailymotion Video API',
+  'description': 'One Dailymotion video: title, description, channel, views, likes, length, publish date, category, '
+                 'tags, language and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). An unknown video is a 404, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'A video id like xa3xhrg, or a dailymotion.com/video/ or dai.ly link.'}]},
+ {'name': 'deezer_album',
+  'path': '/deezer/album',
+  'summary': 'Deezer Album API',
+  'description': 'One Deezer album: title, UPC, artist, label, release date, type, genres, length, fans, explicit '
+                 'flag, cover and its tracks. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). An unknown album is a 404, which is not charged. '
+                 "preview_url is Deezer's 30-second preview, a signed link that expires after a while.",
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'An album id like 302127, or a deezer.com/album/<id> link.'}]},
+ {'name': 'deezer_artist',
+  'path': '/deezer/artist',
+  'summary': 'Deezer Artist API',
+  'description': 'One Deezer artist: name, fans, album count, picture and their 10 top tracks. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown '
+                 "artist is a 404, which is not charged. preview_url is Deezer's 30-second preview, a signed link that "
+                 'expires after a while.',
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'An artist id like 27, or a deezer.com/artist/<id> link.'}]},
+ {'name': 'deezer_search',
+  'path': '/deezer/search',
+  'summary': 'Deezer Search API',
+  'description': 'Deezer tracks, artists, albums or playlists for a search, with the total count. Tracks come with '
+                 'length, rank, explicit flag, preview, artist and album; artists with fans and album count; albums '
+                 'with artist and track count. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). next_index is the index for the next call, null on the '
+                 'last one. Deezer stops counting at about 300. total_capped is true from 250 on, because the real '
+                 'number may be higher. It is false when the answer holds every result Deezer returns for the search, '
+                 'and null when nothing in it tells. A search with no match answers an empty list. preview_url is '
+                 "Deezer's 30-second preview, a signed link that expires after a while.",
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'type',
+              'required': False,
+              'description': 'What to search: track, artist, album or playlist. Defaults to track.'},
+             {'name': 'limit', 'required': False, 'description': 'Results per call, 1 to 100. Defaults to 25.'},
+             {'name': 'index',
+              'required': False,
+              'description': 'How many results to skip, 0 to 2,000. Defaults to 0.'}]},
+ {'name': 'deezer_track',
+  'path': '/deezer/track',
+  'summary': 'Deezer Track API',
+  'description': 'One Deezer track: title, length, ISRC, BPM, release date, explicit flag, rank, preview, artist, '
+                 'album with cover, and contributors with their roles. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown track is a 404, which '
+                 "is not charged. preview_url is Deezer's 30-second preview, a signed link that expires after a while.",
+  'credits': 10,
+  'params': [{'name': 'id',
+              'required': True,
+              'description': 'A track id like 3135556, or a deezer.com/track/<id> link.'}]},
  {'name': 'domain_age_checker',
   'path': '/seo/domain-age',
   'summary': 'Domain Age API',
@@ -627,8 +751,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'url',
               'required': False,
               'description': 'A Facebook video or reel link (facebook.com/reel/<id>, /watch/?v=<id>, '
-                             '/<page>/videos/<id>) or the numeric video id. Share links (fb.watch, /share/) are not '
-                             'supported.'},
+                             '/<page>/videos/<id>), a link from the Share button (facebook.com/share/r/, /share/v/ or '
+                             'fb.watch) or the numeric video id.'},
              {'name': 'video_id', 'required': False, 'description': 'Instead of url: the numeric video id.'},
              {'name': 'language',
               'required': False,
@@ -821,11 +945,11 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'Three-letter airport code to fly to, for example LAX.'},
              {'name': 'outbound_date',
               'required': True,
-              'description': 'Departure date, YYYY-MM-DD, from today to a year ahead.'},
+              'description': 'Departure date, YYYY-MM-DD, from today to 330 days ahead.'},
              {'name': 'return_date',
               'required': False,
-              'description': 'Return date for a round trip, YYYY-MM-DD, on or after outbound_date. Leave out for one '
-                             'way.'},
+              'description': 'Return date for a round trip, YYYY-MM-DD, on or after outbound_date and at most 330 days '
+                             'ahead. Leave out for one way.'},
              {'name': 'adults', 'required': False, 'description': 'Adults, 1 to 9. Defaults to 1.'},
              {'name': 'children', 'required': False, 'description': 'Children, 0 to 8. Defaults to 0.'},
              {'name': 'infants_in_seat',
@@ -1441,21 +1565,23 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/instagram/profile/id',
   'summary': 'Instagram Profile by ID API',
   'description': 'A public Instagram account looked up by its numeric user id: username, name, bio and links, profile '
-                 'picture, followers, following, post count, verified and private flags, and highlight count. Costs 10 '
-                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
-                 "The answer matches the Instagram profile endpoint's, so a username can be read from an id. An "
-                 'unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 '
-                 'UPSTREAM_ERROR, which is not charged.',
+                 'picture, followers, following, post count, verified and private flags, highlight count, and up to 6 '
+                 'newest posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 "after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be "
+                 'read from an id. recentPosts is an empty list when the account has no posts, and null when they '
+                 'could not be read or the account is private. An unknown id is a 404. When Instagram rate-limits '
+                 'every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.',
   'credits': 10,
   'params': [{'name': 'id',
               'required': True,
-              'description': 'A numeric Instagram user id like 13460080 (the id field on other Instagram answers).'}]},
+              'description': 'A numeric Instagram user id like 528817151 (the id field on other Instagram answers).'}]},
  {'name': 'instagram_profile_embed',
   'path': '/instagram/profile/embed',
   'summary': 'Instagram Profile Embed API',
-  'description': "A public account's embed widget data: name, followers, post count, verified flag, story flag and its "
-                 '6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 '
-                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown or hidden account is a 404. When '
+  'description': "A public account's embed widget data: name, followers, post count, verified flag, story flag and up "
+                 'to 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: '
+                 '30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). recent_posts is null when Instagram sends '
+                 'no list or the posts belong to a private account. An unknown or hidden account is a 404. When '
                  'Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.',
   'credits': 10,
   'params': [{'name': 'username',
@@ -1465,10 +1591,14 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'instagram_profile_viewer',
   'path': '/instagram/profile',
   'summary': 'Instagram Profile API',
-  'description': 'View the public stats, bio and links of an Instagram profile. Costs 10 credits per successful call. '
-                 'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is '
-                 'returned. Private accounts show their public header only. Counts are a snapshot and can differ '
-                 'slightly from the app.',
+  'description': 'See a public Instagram profile and its newest posts without an account. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). recentPosts '
+                 'holds up to 6 of the newest posts, each with type, caption, likes, comments, date (taken_at), link '
+                 'and thumbnail. It is an empty list when the account has no posts, and null when the posts could not '
+                 "be read or the account is private. Picture addresses come from Instagram's own servers and expire "
+                 'after a few days. Save the picture if you need to keep it. Only public information is returned. '
+                 'Private accounts show their public header only. Counts are a snapshot and can differ slightly from '
+                 'the app.',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
@@ -1487,6 +1617,25 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'An Instagram username like natgeo (a leading @ is fine), or an instagram.com profile '
                              'link.'},
              {'name': 'cursor', 'required': False, 'description': 'The next_cursor from the previous page.'}]},
+ {'name': 'instagram_reels_trending',
+  'path': '/instagram/reels/trending',
+  'summary': 'Instagram Trending Reels API',
+  'description': 'The trending reels Instagram shows logged-out visitors in a country, 12 a page: id, shortcode, link, '
+                 'caption, time, creator, video and thumbnail links, size, likes, comments and audio type. Costs 100 '
+                 'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'About 50 reels in all over 5 pages; next_cursor is null on the last page. The feed has no play '
+                 'counts. Fetched through residential proxies in the chosen country on our side, which is why this '
+                 'costs more than the other Instagram endpoints. Each page is one call, charged separately.',
+  'credits': 100,
+  'params': [{'name': 'country',
+              'required': False,
+              'description': 'Two-letter code of the country whose feed to read: us, ca, mx, br, ar, cl, co, pe, gb, '
+                             'ie, fr, de, nl, be, lu, ch, at, it, es, pt, se, no, dk, fi, pl, cz, sk, hu, ro, bg, gr, '
+                             'hr, si, rs, ua, lt, lv, ee, tr, il, ae, sa, eg, ma, za, ng, ke, in, pk, bd, lk, jp, kr, '
+                             'tw, hk, sg, my, th, vn, ph, id, au, nz. Defaults to us.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The next_cursor from the previous page (send the same country with it).'}]},
  {'name': 'instagram_username_checker',
   'path': '/instagram/username/check',
   'summary': 'Instagram Username Availability API',
@@ -1524,6 +1673,59 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
              {'name': 'cursor',
               'required': False,
               'description': 'The next_cursor of the previous page, for the next page.'}]},
+ {'name': 'kick_channel',
+  'path': '/kick/channel',
+  'summary': 'Kick Channel API',
+  'description': 'A Kick channel: name, bio, followers, verified and banned flags, avatar, social links, whether it is '
+                 'live (with title, viewers, start time, language and categories) and recent categories. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'An unknown channel is a 404, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'channel',
+              'required': True,
+              'description': 'A Kick channel name like xqc, or a kick.com/<name> link.'}]},
+ {'name': 'kick_clip',
+  'path': '/kick/clip',
+  'summary': 'Kick Clip API',
+  'description': 'One Kick clip: title, channel, creator, category, views, length, date, mature flag, thumbnail and '
+                 'video link (HLS). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT '
+                 'after that, not charged). An unknown clip is a 404, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'clip',
+              'required': True,
+              'description': 'A Kick clip id like clip_01HENP2EGF195T4FFNH472YEEK, or a kick.com/<channel>/clips/<id> '
+                             'link.'}]},
+ {'name': 'kick_clips',
+  'path': '/kick/clips',
+  'summary': 'Kick Clips API',
+  'description': "A Kick channel's clips, 20 a page, by views or date over a day, week, month or all time, with title, "
+                 'creator, category, views, length, date, thumbnail and video link. Costs 10 credits per successful '
+                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, '
+                 'charged separately. next_cursor is null on the last page. An unknown channel is a 404, which is not '
+                 'charged.',
+  'credits': 10,
+  'params': [{'name': 'channel',
+              'required': True,
+              'description': 'A Kick channel name like xqc, or a kick.com/<name> link.'},
+             {'name': 'sort', 'required': False, 'description': 'Most viewed or newest first. Defaults to view.'},
+             {'name': 'time',
+              'required': False,
+              'description': 'Clips from the last day, week, month, or all time. Defaults to all.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The next_cursor from the previous page with the same sort, sent back unchanged '
+                             '(URL-encode it).'}]},
+ {'name': 'kick_videos',
+  'path': '/kick/videos',
+  'summary': 'Kick Past Broadcasts API',
+  'description': "A Kick channel's past broadcasts with title, start time, length, views, peak viewers, language and "
+                 'categories. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after '
+                 'that, not charged). Kick returns every saved broadcast in one answer; there is no paging. An unknown '
+                 'channel is a 404, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'channel',
+              'required': True,
+              'description': 'A Kick channel name like xqc, or a kick.com/<name> link.'}]},
  {'name': 'kleinanzeigen_search',
   'path': '/kleinanzeigen/search',
   'summary': 'Kleinanzeigen Search API',
@@ -1810,7 +2012,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'A Pinterest pin link like https://www.pinterest.com/pin/<id>/.'}]},
+              'description': 'A Pinterest pin link like https://www.pinterest.com/pin/<id>/, a pin.it link from the '
+                             "app, or the pin's number."}]},
  {'name': 'pinterest_profile',
   'path': '/pinterest/profile',
   'summary': 'Pinterest Profile API',
@@ -1869,6 +2072,32 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'A Rumble channel link like https://rumble.com/c/<name> or '
                              'https://rumble.com/user/<name>.'},
              {'name': 'page', 'required': False, 'description': 'Which page of videos, from 1. Defaults to 1.'}]},
+ {'name': 'rumble_comments',
+  'path': '/rumble/comments',
+  'summary': 'Rumble Comments API',
+  'description': 'The comments and replies Rumble shows on a video, with author, time, text, likes, reply count and '
+                 'the comment each reply answers. Costs 10 credits per successful call. Time limit: 70 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). One call returns every comment Rumble sends for the video '
+                 '(not always all of them); there is no paging. Some channels show comments only to signed-in '
+                 'visitors, so their videos cannot be read: the call fails with a 502 UPSTREAM_ERROR and is not '
+                 'charged. An unknown video is a 404, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Rumble video link like https://rumble.com/v<id>-<title>.html.'}]},
+ {'name': 'rumble_search',
+  'path': '/rumble/search',
+  'summary': 'Rumble Video Search API',
+  'description': 'Rumble videos for a search, 50 a page, with title, channel, followers, length, views, likes, '
+                 'dislikes, comments, upload date, thumbnail and short and live flags. Costs 10 credits per successful '
+                 'call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, '
+                 'charged separately. next_page is null on the last page.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'sort',
+              'required': False,
+              'description': 'Most relevant, newest or most viewed first. Defaults to relevance.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 40. Defaults to 1.'}]},
  {'name': 'rumble_video',
   'path': '/rumble/video',
   'summary': 'Rumble Video API',
@@ -2022,6 +2251,61 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url', 'required': True, 'description': 'A public http or https link, up to 2048 characters.'},
              {'name': 'format', 'required': False, 'description': 'text, markdown or html. Defaults to text.'}]},
+ {'name': 'shopify_collections',
+  'path': '/shopify/collections',
+  'summary': 'Shopify Store Collections API',
+  'description': 'The collections of a Shopify store: title, handle, product count, last update and link, up to 250 a '
+                 'page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, '
+                 'not charged). Each page is one call, charged separately. A site without a public product feed (not a '
+                 'Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on '
+                 'what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US '
+                 "residential exits on our side; the store's own domain is the only site read.",
+  'credits': 10,
+  'params': [{'name': 'store',
+              'required': True,
+              'description': "A Shopify store's domain like allbirds.com (a link to it works too). IP addresses and "
+                             'ports are refused.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 20. Defaults to 1.'}]},
+ {'name': 'shopify_product',
+  'path': '/shopify/product',
+  'summary': 'Shopify Product API',
+  'description': 'One product of a Shopify store by its handle or link: price range, availability, images, options, '
+                 'variants and the description HTML. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). Send store and handle, or url. An unknown handle is a '
+                 '404, which is not charged. A price is null when the store sends none. A site without a public '
+                 'product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 '
+                 'UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is '
+                 "charged. Fetched through US residential exits on our side; the store's own domain is the only site "
+                 'read.',
+  'credits': 10,
+  'params': [{'name': 'store',
+              'required': False,
+              'description': "A Shopify store's domain like allbirds.com (a link to it works too). IP addresses and "
+                             'ports are refused.'},
+             {'name': 'handle',
+              'required': False,
+              'description': 'The product handle, the part after /products/ in its link.'},
+             {'name': 'url',
+              'required': False,
+              'description': 'Instead of store and handle: the product link, https://<store>/products/<handle>.'}]},
+ {'name': 'shopify_products',
+  'path': '/shopify/products',
+  'summary': 'Shopify Store Products API',
+  'description': 'Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, '
+                 'availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Each page is one call, charged separately. A price is null when the store sends none. A site without '
+                 'a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 '
+                 'UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is '
+                 "charged. Fetched through US residential exits on our side; the store's own domain is the only site "
+                 'read.',
+  'credits': 10,
+  'params': [{'name': 'store',
+              'required': True,
+              'description': "A Shopify store's domain like allbirds.com (a link to it works too). IP addresses and "
+                             'ports are refused.'},
+             {'name': 'page', 'required': False, 'description': 'Results page, 1 to 100. Defaults to 1.'},
+             {'name': 'limit', 'required': False, 'description': 'Products per page, 1 to 250. Defaults to 50.'}]},
  {'name': 'shopify_store',
   'path': '/shopify/store',
   'summary': 'Shopify Store Details API',
@@ -2194,7 +2478,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'A Spotify album link like https://open.spotify.com/album/<id>.'}]},
+              'description': 'A Spotify album link like https://open.spotify.com/album/<id>. The id alone or '
+                             'spotify:album:<id> works too.'}]},
  {'name': 'spotify_artist',
   'path': '/spotify/artist',
   'summary': 'Spotify Artist API',
@@ -2205,7 +2490,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'A Spotify artist link like https://open.spotify.com/artist/<id>.'}]},
+              'description': 'A Spotify artist link like https://open.spotify.com/artist/<id>. The id alone or '
+                             'spotify:artist:<id> works too.'}]},
  {'name': 'spotify_episodes',
   'path': '/spotify/episodes',
   'summary': 'Spotify Episodes API',
@@ -2217,7 +2503,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'A Spotify show link like https://open.spotify.com/show/<id>.'},
+              'description': 'A Spotify show link like https://open.spotify.com/show/<id>. The id alone or '
+                             'spotify:show:<id> works too.'},
              {'name': 'offset',
               'required': False,
               'description': 'How many items to skip, for the next page. Defaults to 0.'}]},
@@ -2232,7 +2519,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'A Spotify playlist link like https://open.spotify.com/playlist/<id>.'},
+              'description': 'A Spotify playlist link like https://open.spotify.com/playlist/<id>. The id alone or '
+                             'spotify:playlist:<id> works too.'},
              {'name': 'offset',
               'required': False,
               'description': 'How many items to skip, for the next page. Defaults to 0.'}]},
@@ -2244,7 +2532,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'A Spotify show link like https://open.spotify.com/show/<id>.'}]},
+              'description': 'A Spotify show link like https://open.spotify.com/show/<id>. The id alone or '
+                             'spotify:show:<id> works too.'}]},
  {'name': 'spotify_search',
   'path': '/spotify/search',
   'summary': 'Spotify Search API',
@@ -2269,7 +2558,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
-              'description': 'A Spotify track link like https://open.spotify.com/track/<id>.'}]},
+              'description': 'A Spotify track link like https://open.spotify.com/track/<id>. The id alone or '
+                             'spotify:track:<id> works too.'}]},
  {'name': 'telegram_channel',
   'path': '/telegram/channel',
   'summary': 'Telegram Channel API',
@@ -2294,8 +2584,9 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': "A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views "
                  'are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 '
                  'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
-                 'Each page is one call, charged separately. A successful answer with nothing in it (for example an '
-                 'account with no posts) is still charged 10 credits.',
+                 'Each page is one call, charged separately. A video has a thumbnail; its url is null when Telegram '
+                 'shows no file for it. A successful answer with nothing in it (for example an account with no posts) '
+                 'is still charged 10 credits.',
   'credits': 10,
   'params': [{'name': 'channel',
               'required': True,
@@ -2529,6 +2820,23 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged.',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'}]},
+ {'name': 'tiktok_search_videos',
+  'path': '/tiktok/search/videos',
+  'summary': 'TikTok Video Search API',
+  'description': "TikTok videos for a keyword, as TikTok's discover page shows them: id, link, description, time, "
+                 'hashtags, ad and AI-generated flags, views, likes, comments, shares and saves, author with '
+                 'followers, cover, length and music. Costs 10 credits per successful call. Time limit: 30 seconds '
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). Each keyword has about 80 to 90 videos in all; '
+                 'next_cursor is null on the last page. Only keywords with a TikTok discover page have videos. For a '
+                 "query without one, the closest of TikTok's search suggestions is used and named in matched_keyword; "
+                 'when none matches, videos is empty. Each page is one call, charged separately.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter code of the country to search in. Defaults to US.'},
+             {'name': 'limit', 'required': False, 'description': 'Videos per page, 1 to 100. Defaults to 30.'},
+             {'name': 'cursor', 'required': False, 'description': 'The next_cursor from the previous page.'}]},
  {'name': 'tiktok_transcript',
   'path': '/tiktok/transcript',
   'summary': 'TikTok Transcript API',
@@ -2556,6 +2864,50 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'TikTok username. Type a username with or without the @, or paste a profile or video '
                              'link. Short links from the app work too.'}]},
+ {'name': 'truth_social_post',
+  'path': '/truthsocial/post',
+  'summary': 'Truth Social Post API',
+  'description': 'One Truth Social post: text, time, author, replies, reposts, likes, media, link card and the post it '
+                 'reposts or quotes. Costs 10 credits per successful call. Time limit: 70 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). A deleted or unknown post is a 404, which is not charged. '
+                 'Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the '
+                 'answer is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Truth Social post link like https://truthsocial.com/@<user>/<id>, or the post id.'}]},
+ {'name': 'truth_social_posts',
+  'path': '/truthsocial/posts',
+  'summary': 'Truth Social Posts API',
+  'description': "A Truth Social account's posts, 20 a page, newest first, with text, time, replies, reposts, likes, "
+                 'media, link card, and the post it reposts or quotes, plus the profile. Costs 10 credits per '
+                 'successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is '
+                 "one call, charged separately. A repost's text starts with RT; the original post is under reblog_of "
+                 'or quote_of. An unknown account is a 404, which is not charged. Fetched through US residential exits '
+                 'on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which '
+                 'is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Truth Social username like realDonaldTrump (a leading @ is fine), or a truthsocial.com '
+                             'profile link.'},
+             {'name': 'max_id', 'required': False, 'description': 'The next_max_id from the previous page.'},
+             {'name': 'include_replies',
+              'required': False,
+              'description': "true to include the account's replies to others. Defaults to false."}]},
+ {'name': 'truth_social_profile',
+  'path': '/truthsocial/profile',
+  'summary': 'Truth Social Profile API',
+  'description': 'A public Truth Social profile: name, bio, website, avatar, header, verified flag, followers, '
+                 'following, post count, join date and last post date. Costs 10 credits per successful call. Time '
+                 'limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown account is a 404, which '
+                 'is not charged. Fetched through US residential exits on our side. When Truth Social blocks every '
+                 'exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Truth Social username like realDonaldTrump (a leading @ is fine), or a truthsocial.com '
+                             'profile link.'}]},
  {'name': 'twitch_channel',
   'path': '/twitch/channel',
   'summary': 'Twitch Channel API',
@@ -2608,7 +2960,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'A public X account: name, bio, location, website, avatar, banner, follower, following, post, like '
                  'and media counts, verified and private flags, join date and pinned post ids. No X account needed. '
                  'Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
-                 'charged). Send username or url. An unknown or suspended account is a 404.',
+                 'charged). Send username or url. An unknown, suspended or age-restricted account is a 404.',
   'credits': 10,
   'params': [{'name': 'username',
               'required': False,
@@ -3379,6 +3731,18 @@ class SyncMethods:
         """Baidu web results for a query with title, link, snippet and source, plus related searches. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of up to 10 results; there is no next page. Baidu ads appear among the results."""
         return self._get("/search/baidu", {"query": query, "num": num})
 
+    def bilibili_popular(self, page: Optional[str] = None) -> Any:
+        """Bilibili's popular list, 20 videos a page, with title, uploader, category, length, publish date, thumbnail, views, likes, coins, favorites, shares, comments, danmaku and why it is popular. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. next_page is null on the last page."""
+        return self._get("/bilibili/popular", {"page": page})
+
+    def bilibili_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Bilibili videos for a search, 20 a page, with title, uploader, length, publish date, tags, views, danmaku, favorites and comments, plus the total count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Titles come back without Bilibili's search highlighting. Bilibili caps the total count at 1,000."""
+        return self._get("/bilibili/search", {"query": query, "page": page})
+
+    def bilibili_video(self, video: str) -> Any:
+        """One Bilibili video: title, description, length, publish date, thumbnail, number of parts, uploader, and views, likes, coins, favorites, shares, comments and danmaku. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown id is a 404, which is not charged."""
+        return self._get("/bilibili/video", {"video": video})
+
     def bluesky_post(self, url: str) -> Any:
         """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/bluesky/post", {"url": url})
@@ -3408,7 +3772,7 @@ class SyncMethods:
         return self._get("/cosmos/profile", {"handle": handle})
 
     def cosmos_search(self, query: str, cursor: Optional[str] = None) -> Any:
-        """Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
+        """Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Cosmos caps the total count at 500: total_capped is then true, and the real number is not known. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return self._get("/cosmos/search", {"query": query, "cursor": cursor})
 
     def cosmos_user_collections(self, handle: str, cursor: Optional[str] = None) -> Any:
@@ -3422,6 +3786,34 @@ class SyncMethods:
     def creator_emails(self, platform: str, handle: str) -> Any:
         """Public contact emails for a creator, found from a handle: the profile's own text and links, the link-in-bio pages it points to and the homepages of the websites linked there, each email with the place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after the profile loaded, you get the emails found so far with a warning and partial: true; a profile that does not load in time is a 502 UPSTREAM_ERROR, which is not charged. An empty emails list is a normal answer (many creators publish none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that were read or no longer exist, pages_failed those that could not be read. When no address was found and none of the creator's websites could be read, the call fails and is not charged. Twitter reads need a scraper account on our side, so the answer can be a 502 UPSTREAM_ERROR when none is available; that answer is never charged."""
         return self._get("/social-profiles/emails", {"platform": platform, "handle": handle})
+
+    def dailymotion_search(self, query: str, sort: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Dailymotion videos for a search with title, description, channel, views, likes, length, publish date, category, tags, language and thumbnail, plus the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Dailymotion caps the total count at 1,000: total_capped is then true, and the real number is not known. has_more says whether another page exists. Dailymotion serves at most the first 1,000 results (page times limit up to 1,000)."""
+        return self._get("/dailymotion/search", {"query": query, "sort": sort, "page": page, "limit": limit})
+
+    def dailymotion_user(self, username: str) -> Any:
+        """A Dailymotion channel: name, description, followers, video count, total views, country, creation date, avatar and its 10 latest videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown channel is a 404, which is not charged."""
+        return self._get("/dailymotion/user", {"username": username})
+
+    def dailymotion_video(self, id: str) -> Any:
+        """One Dailymotion video: title, description, channel, views, likes, length, publish date, category, tags, language and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown video is a 404, which is not charged."""
+        return self._get("/dailymotion/video", {"id": id})
+
+    def deezer_album(self, id: str) -> Any:
+        """One Deezer album: title, UPC, artist, label, release date, type, genres, length, fans, explicit flag, cover and its tracks. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown album is a 404, which is not charged. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return self._get("/deezer/album", {"id": id})
+
+    def deezer_artist(self, id: str) -> Any:
+        """One Deezer artist: name, fans, album count, picture and their 10 top tracks. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown artist is a 404, which is not charged. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return self._get("/deezer/artist", {"id": id})
+
+    def deezer_search(self, query: str, type: Optional[str] = None, limit: Optional[str] = None, index: Optional[str] = None) -> Any:
+        """Deezer tracks, artists, albums or playlists for a search, with the total count. Tracks come with length, rank, explicit flag, preview, artist and album; artists with fans and album count; albums with artist and track count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). next_index is the index for the next call, null on the last one. Deezer stops counting at about 300. total_capped is true from 250 on, because the real number may be higher. It is false when the answer holds every result Deezer returns for the search, and null when nothing in it tells. A search with no match answers an empty list. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return self._get("/deezer/search", {"query": query, "type": type, "limit": limit, "index": index})
+
+    def deezer_track(self, id: str) -> Any:
+        """One Deezer track: title, length, ISRC, BPM, release date, explicit flag, rank, preview, artist, album with cover, and contributors with their roles. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown track is a 404, which is not charged. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return self._get("/deezer/track", {"id": id})
 
     def domain_age_checker(self, domain: str) -> Any:
         """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. If a domain expired and was registered again, the date is the newer one. The registry's record does not show the earlier life of the name. Some registries do not publish creation dates, so a few domains return no result. A subdomain has no registration date of its own, so blog.example.com gives the age of example.com."""
@@ -3648,20 +4040,24 @@ class SyncMethods:
         return self._get("/instagram/posts", {"username": username, "cursor": cursor})
 
     def instagram_profile_by_id(self, id: str) -> Any:
-        """A public Instagram account looked up by its numeric user id: username, name, bio and links, profile picture, followers, following, post count, verified and private flags, and highlight count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be read from an id. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        """A public Instagram account looked up by its numeric user id: username, name, bio and links, profile picture, followers, following, post count, verified and private flags, highlight count, and up to 6 newest posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be read from an id. recentPosts is an empty list when the account has no posts, and null when they could not be read or the account is private. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return self._get("/instagram/profile/id", {"id": id})
 
     def instagram_profile_embed(self, username: str) -> Any:
-        """A public account's embed widget data: name, followers, post count, verified flag, story flag and its 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown or hidden account is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        """A public account's embed widget data: name, followers, post count, verified flag, story flag and up to 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). recent_posts is null when Instagram sends no list or the posts belong to a private account. An unknown or hidden account is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return self._get("/instagram/profile/embed", {"username": username})
 
     def instagram_profile_viewer(self, username: str) -> Any:
-        """View the public stats, bio and links of an Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app."""
+        """See a public Instagram profile and its newest posts without an account. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). recentPosts holds up to 6 of the newest posts, each with type, caption, likes, comments, date (taken_at), link and thumbnail. It is an empty list when the account has no posts, and null when the posts could not be read or the account is private. Picture addresses come from Instagram's own servers and expire after a few days. Save the picture if you need to keep it. Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app."""
         return self._get("/instagram/profile", {"username": username})
 
     def instagram_reels(self, username: str, cursor: Optional[str] = None) -> Any:
         """A public account's reels, 12 a page, with plays, likes, comments and pinned flag. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately."""
         return self._get("/instagram/reels", {"username": username, "cursor": cursor})
+
+    def instagram_reels_trending(self, country: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """The trending reels Instagram shows logged-out visitors in a country, 12 a page: id, shortcode, link, caption, time, creator, video and thumbnail links, size, likes, comments and audio type. Costs 100 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). About 50 reels in all over 5 pages; next_cursor is null on the last page. The feed has no play counts. Fetched through residential proxies in the chosen country on our side, which is why this costs more than the other Instagram endpoints. Each page is one call, charged separately."""
+        return self._get("/instagram/reels/trending", {"country": country, "cursor": cursor})
 
     def instagram_username_checker(self, username: str) -> Any:
         """See if a visible Instagram account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, deactivated, or used by an account that Instagram hides from logged-out visitors, such as an age-restricted one."""
@@ -3670,6 +4066,22 @@ class SyncMethods:
     def investing_economic_calendar(self, from_: Optional[str] = None, to: Optional[str] = None, country: Optional[str] = None, importance: Optional[str] = None, limit: Optional[str] = None, cursor: Optional[str] = None, **by_api_name: str) -> Any:
         """Economic events from Investing.com's calendar: time, country and currency, event and category, importance, reference period, actual, forecast and previous values (with revisions), how the actual compared with the forecast, source and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. Events come in time order; next_cursor is null on the last page. Each page is one call, charged separately. A range with no matching events answers an empty list."""
         return self._get("/investing/economic-calendar", with_keyword_params({"from": from_, "to": to, "country": country, "importance": importance, "limit": limit, "cursor": cursor}, by_api_name))
+
+    def kick_channel(self, channel: str) -> Any:
+        """A Kick channel: name, bio, followers, verified and banned flags, avatar, social links, whether it is live (with title, viewers, start time, language and categories) and recent categories. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown channel is a 404, which is not charged."""
+        return self._get("/kick/channel", {"channel": channel})
+
+    def kick_clip(self, clip: str) -> Any:
+        """One Kick clip: title, channel, creator, category, views, length, date, mature flag, thumbnail and video link (HLS). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown clip is a 404, which is not charged."""
+        return self._get("/kick/clip", {"clip": clip})
+
+    def kick_clips(self, channel: str, sort: Optional[str] = None, time: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """A Kick channel's clips, 20 a page, by views or date over a day, week, month or all time, with title, creator, category, views, length, date, thumbnail and video link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. next_cursor is null on the last page. An unknown channel is a 404, which is not charged."""
+        return self._get("/kick/clips", {"channel": channel, "sort": sort, "time": time, "cursor": cursor})
+
+    def kick_videos(self, channel: str) -> Any:
+        """A Kick channel's past broadcasts with title, start time, length, views, peak viewers, language and categories. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Kick returns every saved broadcast in one answer; there is no paging. An unknown channel is a 404, which is not charged."""
+        return self._get("/kick/videos", {"channel": channel})
 
     def kleinanzeigen_search(self, query: str, page: Optional[str] = None, sort: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, location_id: Optional[str] = None) -> Any:
         """Classified ads on Kleinanzeigen (Germany, formerly eBay Kleinanzeigen) by keywords: title, price, location, date, description snippet, photo and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
@@ -3759,6 +4171,14 @@ class SyncMethods:
         """A Rumble channel: name, followers, verification and its videos, one page at a time, with length, date, views, likes, dislikes and comments. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. has_next says whether another page exists. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return self._get("/rumble/channel", {"url": url, "page": page})
 
+    def rumble_comments(self, url: str) -> Any:
+        """The comments and replies Rumble shows on a video, with author, time, text, likes, reply count and the comment each reply answers. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One call returns every comment Rumble sends for the video (not always all of them); there is no paging. Some channels show comments only to signed-in visitors, so their videos cannot be read: the call fails with a 502 UPSTREAM_ERROR and is not charged. An unknown video is a 404, which is not charged."""
+        return self._get("/rumble/comments", {"url": url})
+
+    def rumble_search(self, query: str, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """Rumble videos for a search, 50 a page, with title, channel, followers, length, views, likes, dislikes, comments, upload date, thumbnail and short and live flags. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. next_page is null on the last page."""
+        return self._get("/rumble/search", {"query": query, "sort": sort, "page": page})
+
     def rumble_video(self, url: str) -> Any:
         """One Rumble video: title, channel, length, resolution, thumbnail and embed link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/rumble/video", {"url": url})
@@ -3790,6 +4210,18 @@ class SyncMethods:
     def scrape_url(self, url: str, format: Optional[str] = None) -> Any:
         """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A link to a PDF, Word (.docx), JSON or other text file returns its text. Other files, such as images, videos and zip files, are refused with a 502 UPSTREAM_ERROR, which is not charged. A page that blocks us may be read through a fallback reader."""
         return self._get("/scrape/url", {"url": url, "format": format})
+
+    def shopify_collections(self, store: str, page: Optional[str] = None) -> Any:
+        """The collections of a Shopify store: title, handle, product count, last update and link, up to 250 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return self._get("/shopify/collections", {"store": store, "page": page})
+
+    def shopify_product(self, store: Optional[str] = None, handle: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """One product of a Shopify store by its handle or link: price range, availability, images, options, variants and the description HTML. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send store and handle, or url. An unknown handle is a 404, which is not charged. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return self._get("/shopify/product", {"store": store, "handle": handle, "url": url})
+
+    def shopify_products(self, store: str, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return self._get("/shopify/products", {"store": store, "page": page, "limit": limit})
 
     def shopify_store(self, store: str) -> Any:
         """A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged."""
@@ -3872,7 +4304,7 @@ class SyncMethods:
         return self._get("/telegram/post", {"url": url})
 
     def telegram_posts(self, channel: str, before: Optional[str] = None) -> Any:
-        """A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
+        """A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A video has a thumbnail; its url is null when Telegram shows no file for it. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return self._get("/telegram/posts", {"channel": channel, "before": before})
 
     def threads_post(self, url: str) -> Any:
@@ -3947,6 +4379,10 @@ class SyncMethods:
         """The first 10 TikTok accounts for a search, with followers, likes, bio and verified status. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Logged-out TikTok shows only the first 10 accounts, so there is no next page. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return self._get("/tiktok/search/users", {"query": query})
 
+    def tiktok_search_videos(self, query: str, country: Optional[str] = None, limit: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """TikTok videos for a keyword, as TikTok's discover page shows them: id, link, description, time, hashtags, ad and AI-generated flags, views, likes, comments, shares and saves, author with followers, cover, length and music. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each keyword has about 80 to 90 videos in all; next_cursor is null on the last page. Only keywords with a TikTok discover page have videos. For a query without one, the closest of TikTok's search suggestions is used and named in matched_keyword; when none matches, videos is empty. Each page is one call, charged separately."""
+        return self._get("/tiktok/search/videos", {"query": query, "country": country, "limit": limit, "cursor": cursor})
+
     def tiktok_transcript(self, url: str) -> Any:
         """Get the spoken words of any TikTok video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when TikTok has captions for the video. Videos with no speech or no captions return nothing. Auto-generated captions can contain mistakes. Photo posts and private videos have no transcript."""
         return self._get("/tiktok/transcript", {"url": url})
@@ -3954,6 +4390,18 @@ class SyncMethods:
     def tiktok_username_checker(self, username: str) -> Any:
         """See if a visible TikTok account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public TikTok data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, banned, or used by an account that TikTok does not show to logged-out visitors. When TikTok shows no account and does not say why, the answer is a 404 with the code UPSTREAM_NOT_FOUND, not charged. It does not mean that the name is free."""
         return self._get("/tiktok/username/check", {"username": username})
+
+    def truth_social_post(self, url: str) -> Any:
+        """One Truth Social post: text, time, author, replies, reposts, likes, media, link card and the post it reposts or quotes. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A deleted or unknown post is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/truthsocial/post", {"url": url})
+
+    def truth_social_posts(self, username: str, max_id: Optional[str] = None, include_replies: Optional[str] = None) -> Any:
+        """A Truth Social account's posts, 20 a page, newest first, with text, time, replies, reposts, likes, media, link card, and the post it reposts or quotes, plus the profile. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A repost's text starts with RT; the original post is under reblog_of or quote_of. An unknown account is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/truthsocial/posts", {"username": username, "max_id": max_id, "include_replies": include_replies})
+
+    def truth_social_profile(self, username: str) -> Any:
+        """A public Truth Social profile: name, bio, website, avatar, header, verified flag, followers, following, post count, join date and last post date. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown account is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return self._get("/truthsocial/profile", {"username": username})
 
     def twitch_channel(self, username: str) -> Any:
         """A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's integrity check fails from a datacenter IP, and the rest of the profile still comes back."""
@@ -3972,7 +4420,7 @@ class SyncMethods:
         return self._get("/twitch/videos", {"username": username, "limit": limit})
 
     def twitter_profile(self, username: Optional[str] = None, url: Optional[str] = None) -> Any:
-        """A public X account: name, bio, location, website, avatar, banner, follower, following, post, like and media counts, verified and private flags, join date and pinned post ids. No X account needed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. An unknown or suspended account is a 404."""
+        """A public X account: name, bio, location, website, avatar, banner, follower, following, post, like and media counts, verified and private flags, join date and pinned post ids. No X account needed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. An unknown, suspended or age-restricted account is a 404."""
         return self._get("/twitter/profile", {"username": username, "url": url})
 
     def twitter_tweet(self, url: Optional[str] = None, tweet_id: Optional[str] = None) -> Any:
@@ -4243,6 +4691,18 @@ class AsyncMethods:
         """Baidu web results for a query with title, link, snippet and source, plus related searches. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of up to 10 results; there is no next page. Baidu ads appear among the results."""
         return await self._get("/search/baidu", {"query": query, "num": num})
 
+    async def bilibili_popular(self, page: Optional[str] = None) -> Any:
+        """Bilibili's popular list, 20 videos a page, with title, uploader, category, length, publish date, thumbnail, views, likes, coins, favorites, shares, comments, danmaku and why it is popular. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. next_page is null on the last page."""
+        return await self._get("/bilibili/popular", {"page": page})
+
+    async def bilibili_search(self, query: str, page: Optional[str] = None) -> Any:
+        """Bilibili videos for a search, 20 a page, with title, uploader, length, publish date, tags, views, danmaku, favorites and comments, plus the total count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Titles come back without Bilibili's search highlighting. Bilibili caps the total count at 1,000."""
+        return await self._get("/bilibili/search", {"query": query, "page": page})
+
+    async def bilibili_video(self, video: str) -> Any:
+        """One Bilibili video: title, description, length, publish date, thumbnail, number of parts, uploader, and views, likes, coins, favorites, shares, comments and danmaku. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown id is a 404, which is not charged."""
+        return await self._get("/bilibili/video", {"video": video})
+
     async def bluesky_post(self, url: str) -> Any:
         """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/bluesky/post", {"url": url})
@@ -4272,7 +4732,7 @@ class AsyncMethods:
         return await self._get("/cosmos/profile", {"handle": handle})
 
     async def cosmos_search(self, query: str, cursor: Optional[str] = None) -> Any:
-        """Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
+        """Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Cosmos caps the total count at 500: total_capped is then true, and the real number is not known. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return await self._get("/cosmos/search", {"query": query, "cursor": cursor})
 
     async def cosmos_user_collections(self, handle: str, cursor: Optional[str] = None) -> Any:
@@ -4286,6 +4746,34 @@ class AsyncMethods:
     async def creator_emails(self, platform: str, handle: str) -> Any:
         """Public contact emails for a creator, found from a handle: the profile's own text and links, the link-in-bio pages it points to and the homepages of the websites linked there, each email with the place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after the profile loaded, you get the emails found so far with a warning and partial: true; a profile that does not load in time is a 502 UPSTREAM_ERROR, which is not charged. An empty emails list is a normal answer (many creators publish none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that were read or no longer exist, pages_failed those that could not be read. When no address was found and none of the creator's websites could be read, the call fails and is not charged. Twitter reads need a scraper account on our side, so the answer can be a 502 UPSTREAM_ERROR when none is available; that answer is never charged."""
         return await self._get("/social-profiles/emails", {"platform": platform, "handle": handle})
+
+    async def dailymotion_search(self, query: str, sort: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Dailymotion videos for a search with title, description, channel, views, likes, length, publish date, category, tags, language and thumbnail, plus the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Dailymotion caps the total count at 1,000: total_capped is then true, and the real number is not known. has_more says whether another page exists. Dailymotion serves at most the first 1,000 results (page times limit up to 1,000)."""
+        return await self._get("/dailymotion/search", {"query": query, "sort": sort, "page": page, "limit": limit})
+
+    async def dailymotion_user(self, username: str) -> Any:
+        """A Dailymotion channel: name, description, followers, video count, total views, country, creation date, avatar and its 10 latest videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown channel is a 404, which is not charged."""
+        return await self._get("/dailymotion/user", {"username": username})
+
+    async def dailymotion_video(self, id: str) -> Any:
+        """One Dailymotion video: title, description, channel, views, likes, length, publish date, category, tags, language and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown video is a 404, which is not charged."""
+        return await self._get("/dailymotion/video", {"id": id})
+
+    async def deezer_album(self, id: str) -> Any:
+        """One Deezer album: title, UPC, artist, label, release date, type, genres, length, fans, explicit flag, cover and its tracks. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown album is a 404, which is not charged. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return await self._get("/deezer/album", {"id": id})
+
+    async def deezer_artist(self, id: str) -> Any:
+        """One Deezer artist: name, fans, album count, picture and their 10 top tracks. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown artist is a 404, which is not charged. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return await self._get("/deezer/artist", {"id": id})
+
+    async def deezer_search(self, query: str, type: Optional[str] = None, limit: Optional[str] = None, index: Optional[str] = None) -> Any:
+        """Deezer tracks, artists, albums or playlists for a search, with the total count. Tracks come with length, rank, explicit flag, preview, artist and album; artists with fans and album count; albums with artist and track count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). next_index is the index for the next call, null on the last one. Deezer stops counting at about 300. total_capped is true from 250 on, because the real number may be higher. It is false when the answer holds every result Deezer returns for the search, and null when nothing in it tells. A search with no match answers an empty list. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return await self._get("/deezer/search", {"query": query, "type": type, "limit": limit, "index": index})
+
+    async def deezer_track(self, id: str) -> Any:
+        """One Deezer track: title, length, ISRC, BPM, release date, explicit flag, rank, preview, artist, album with cover, and contributors with their roles. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown track is a 404, which is not charged. preview_url is Deezer's 30-second preview, a signed link that expires after a while."""
+        return await self._get("/deezer/track", {"id": id})
 
     async def domain_age_checker(self, domain: str) -> Any:
         """See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. If a domain expired and was registered again, the date is the newer one. The registry's record does not show the earlier life of the name. Some registries do not publish creation dates, so a few domains return no result. A subdomain has no registration date of its own, so blog.example.com gives the age of example.com."""
@@ -4512,20 +5000,24 @@ class AsyncMethods:
         return await self._get("/instagram/posts", {"username": username, "cursor": cursor})
 
     async def instagram_profile_by_id(self, id: str) -> Any:
-        """A public Instagram account looked up by its numeric user id: username, name, bio and links, profile picture, followers, following, post count, verified and private flags, and highlight count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be read from an id. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        """A public Instagram account looked up by its numeric user id: username, name, bio and links, profile picture, followers, following, post count, verified and private flags, highlight count, and up to 6 newest posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be read from an id. recentPosts is an empty list when the account has no posts, and null when they could not be read or the account is private. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return await self._get("/instagram/profile/id", {"id": id})
 
     async def instagram_profile_embed(self, username: str) -> Any:
-        """A public account's embed widget data: name, followers, post count, verified flag, story flag and its 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown or hidden account is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        """A public account's embed widget data: name, followers, post count, verified flag, story flag and up to 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). recent_posts is null when Instagram sends no list or the posts belong to a private account. An unknown or hidden account is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return await self._get("/instagram/profile/embed", {"username": username})
 
     async def instagram_profile_viewer(self, username: str) -> Any:
-        """View the public stats, bio and links of an Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app."""
+        """See a public Instagram profile and its newest posts without an account. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). recentPosts holds up to 6 of the newest posts, each with type, caption, likes, comments, date (taken_at), link and thumbnail. It is an empty list when the account has no posts, and null when the posts could not be read or the account is private. Picture addresses come from Instagram's own servers and expire after a few days. Save the picture if you need to keep it. Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app."""
         return await self._get("/instagram/profile", {"username": username})
 
     async def instagram_reels(self, username: str, cursor: Optional[str] = None) -> Any:
         """A public account's reels, 12 a page, with plays, likes, comments and pinned flag. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately."""
         return await self._get("/instagram/reels", {"username": username, "cursor": cursor})
+
+    async def instagram_reels_trending(self, country: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """The trending reels Instagram shows logged-out visitors in a country, 12 a page: id, shortcode, link, caption, time, creator, video and thumbnail links, size, likes, comments and audio type. Costs 100 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). About 50 reels in all over 5 pages; next_cursor is null on the last page. The feed has no play counts. Fetched through residential proxies in the chosen country on our side, which is why this costs more than the other Instagram endpoints. Each page is one call, charged separately."""
+        return await self._get("/instagram/reels/trending", {"country": country, "cursor": cursor})
 
     async def instagram_username_checker(self, username: str) -> Any:
         """See if a visible Instagram account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, deactivated, or used by an account that Instagram hides from logged-out visitors, such as an age-restricted one."""
@@ -4534,6 +5026,22 @@ class AsyncMethods:
     async def investing_economic_calendar(self, from_: Optional[str] = None, to: Optional[str] = None, country: Optional[str] = None, importance: Optional[str] = None, limit: Optional[str] = None, cursor: Optional[str] = None, **by_api_name: str) -> Any:
         """Economic events from Investing.com's calendar: time, country and currency, event and category, importance, reference period, actual, forecast and previous values (with revisions), how the actual compared with the forecast, source and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. Events come in time order; next_cursor is null on the last page. Each page is one call, charged separately. A range with no matching events answers an empty list."""
         return await self._get("/investing/economic-calendar", with_keyword_params({"from": from_, "to": to, "country": country, "importance": importance, "limit": limit, "cursor": cursor}, by_api_name))
+
+    async def kick_channel(self, channel: str) -> Any:
+        """A Kick channel: name, bio, followers, verified and banned flags, avatar, social links, whether it is live (with title, viewers, start time, language and categories) and recent categories. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown channel is a 404, which is not charged."""
+        return await self._get("/kick/channel", {"channel": channel})
+
+    async def kick_clip(self, clip: str) -> Any:
+        """One Kick clip: title, channel, creator, category, views, length, date, mature flag, thumbnail and video link (HLS). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown clip is a 404, which is not charged."""
+        return await self._get("/kick/clip", {"clip": clip})
+
+    async def kick_clips(self, channel: str, sort: Optional[str] = None, time: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """A Kick channel's clips, 20 a page, by views or date over a day, week, month or all time, with title, creator, category, views, length, date, thumbnail and video link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. next_cursor is null on the last page. An unknown channel is a 404, which is not charged."""
+        return await self._get("/kick/clips", {"channel": channel, "sort": sort, "time": time, "cursor": cursor})
+
+    async def kick_videos(self, channel: str) -> Any:
+        """A Kick channel's past broadcasts with title, start time, length, views, peak viewers, language and categories. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Kick returns every saved broadcast in one answer; there is no paging. An unknown channel is a 404, which is not charged."""
+        return await self._get("/kick/videos", {"channel": channel})
 
     async def kleinanzeigen_search(self, query: str, page: Optional[str] = None, sort: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, location_id: Optional[str] = None) -> Any:
         """Classified ads on Kleinanzeigen (Germany, formerly eBay Kleinanzeigen) by keywords: title, price, location, date, description snippet, photo and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately."""
@@ -4623,6 +5131,14 @@ class AsyncMethods:
         """A Rumble channel: name, followers, verification and its videos, one page at a time, with length, date, views, likes, dislikes and comments. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. has_next says whether another page exists. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return await self._get("/rumble/channel", {"url": url, "page": page})
 
+    async def rumble_comments(self, url: str) -> Any:
+        """The comments and replies Rumble shows on a video, with author, time, text, likes, reply count and the comment each reply answers. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One call returns every comment Rumble sends for the video (not always all of them); there is no paging. Some channels show comments only to signed-in visitors, so their videos cannot be read: the call fails with a 502 UPSTREAM_ERROR and is not charged. An unknown video is a 404, which is not charged."""
+        return await self._get("/rumble/comments", {"url": url})
+
+    async def rumble_search(self, query: str, sort: Optional[str] = None, page: Optional[str] = None) -> Any:
+        """Rumble videos for a search, 50 a page, with title, channel, followers, length, views, likes, dislikes, comments, upload date, thumbnail and short and live flags. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. next_page is null on the last page."""
+        return await self._get("/rumble/search", {"query": query, "sort": sort, "page": page})
+
     async def rumble_video(self, url: str) -> Any:
         """One Rumble video: title, channel, length, resolution, thumbnail and embed link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/rumble/video", {"url": url})
@@ -4654,6 +5170,18 @@ class AsyncMethods:
     async def scrape_url(self, url: str, format: Optional[str] = None) -> Any:
         """The content of a public web page as text, markdown or HTML, with its title and description. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public http and https addresses are fetched: private and internal addresses are refused. You are responsible for the sites you fetch. A page or file over 2 MB is refused, not cut: the answer is a 502 UPSTREAM_ERROR, which is not charged. Trying again gives the same answer. A link to a PDF, Word (.docx), JSON or other text file returns its text. Other files, such as images, videos and zip files, are refused with a 502 UPSTREAM_ERROR, which is not charged. A page that blocks us may be read through a fallback reader."""
         return await self._get("/scrape/url", {"url": url, "format": format})
+
+    async def shopify_collections(self, store: str, page: Optional[str] = None) -> Any:
+        """The collections of a Shopify store: title, handle, product count, last update and link, up to 250 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return await self._get("/shopify/collections", {"store": store, "page": page})
+
+    async def shopify_product(self, store: Optional[str] = None, handle: Optional[str] = None, url: Optional[str] = None) -> Any:
+        """One product of a Shopify store by its handle or link: price range, availability, images, options, variants and the description HTML. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send store and handle, or url. An unknown handle is a 404, which is not charged. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return await self._get("/shopify/product", {"store": store, "handle": handle, "url": url})
+
+    async def shopify_products(self, store: str, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return await self._get("/shopify/products", {"store": store, "page": page, "limit": limit})
 
     async def shopify_store(self, store: str) -> Any:
         """A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged."""
@@ -4736,7 +5264,7 @@ class AsyncMethods:
         return await self._get("/telegram/post", {"url": url})
 
     async def telegram_posts(self, channel: str, before: Optional[str] = None) -> Any:
-        """A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
+        """A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views are the rounded figure Telegram shows (like "2.49M"), and views_text holds that text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A video has a thumbnail; its url is null when Telegram shows no file for it. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
         return await self._get("/telegram/posts", {"channel": channel, "before": before})
 
     async def threads_post(self, url: str) -> Any:
@@ -4811,6 +5339,10 @@ class AsyncMethods:
         """The first 10 TikTok accounts for a search, with followers, likes, bio and verified status. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Logged-out TikTok shows only the first 10 accounts, so there is no next page. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return await self._get("/tiktok/search/users", {"query": query})
 
+    async def tiktok_search_videos(self, query: str, country: Optional[str] = None, limit: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """TikTok videos for a keyword, as TikTok's discover page shows them: id, link, description, time, hashtags, ad and AI-generated flags, views, likes, comments, shares and saves, author with followers, cover, length and music. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each keyword has about 80 to 90 videos in all; next_cursor is null on the last page. Only keywords with a TikTok discover page have videos. For a query without one, the closest of TikTok's search suggestions is used and named in matched_keyword; when none matches, videos is empty. Each page is one call, charged separately."""
+        return await self._get("/tiktok/search/videos", {"query": query, "country": country, "limit": limit, "cursor": cursor})
+
     async def tiktok_transcript(self, url: str) -> Any:
         """Get the spoken words of any TikTok video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when TikTok has captions for the video. Videos with no speech or no captions return nothing. Auto-generated captions can contain mistakes. Photo posts and private videos have no transcript."""
         return await self._get("/tiktok/transcript", {"url": url})
@@ -4818,6 +5350,18 @@ class AsyncMethods:
     async def tiktok_username_checker(self, username: str) -> Any:
         """See if a visible TikTok account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public TikTok data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, banned, or used by an account that TikTok does not show to logged-out visitors. When TikTok shows no account and does not say why, the answer is a 404 with the code UPSTREAM_NOT_FOUND, not charged. It does not mean that the name is free."""
         return await self._get("/tiktok/username/check", {"username": username})
+
+    async def truth_social_post(self, url: str) -> Any:
+        """One Truth Social post: text, time, author, replies, reposts, likes, media, link card and the post it reposts or quotes. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A deleted or unknown post is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/truthsocial/post", {"url": url})
+
+    async def truth_social_posts(self, username: str, max_id: Optional[str] = None, include_replies: Optional[str] = None) -> Any:
+        """A Truth Social account's posts, 20 a page, newest first, with text, time, replies, reposts, likes, media, link card, and the post it reposts or quotes, plus the profile. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A repost's text starts with RT; the original post is under reblog_of or quote_of. An unknown account is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/truthsocial/posts", {"username": username, "max_id": max_id, "include_replies": include_replies})
+
+    async def truth_social_profile(self, username: str) -> Any:
+        """A public Truth Social profile: name, bio, website, avatar, header, verified flag, followers, following, post count, join date and last post date. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown account is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
+        return await self._get("/truthsocial/profile", {"username": username})
 
     async def twitch_channel(self, username: str) -> Any:
         """A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's integrity check fails from a datacenter IP, and the rest of the profile still comes back."""
@@ -4836,7 +5380,7 @@ class AsyncMethods:
         return await self._get("/twitch/videos", {"username": username, "limit": limit})
 
     async def twitter_profile(self, username: Optional[str] = None, url: Optional[str] = None) -> Any:
-        """A public X account: name, bio, location, website, avatar, banner, follower, following, post, like and media counts, verified and private flags, join date and pinned post ids. No X account needed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. An unknown or suspended account is a 404."""
+        """A public X account: name, bio, location, website, avatar, banner, follower, following, post, like and media counts, verified and private flags, join date and pinned post ids. No X account needed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. An unknown, suspended or age-restricted account is a 404."""
         return await self._get("/twitter/profile", {"username": username, "url": url})
 
     async def twitter_tweet(self, url: Optional[str] = None, tweet_id: Optional[str] = None) -> Any:

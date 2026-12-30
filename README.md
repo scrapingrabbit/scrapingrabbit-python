@@ -3,7 +3,7 @@
 Python client for the [ScrapingRabbit](https://scrapingrabbit.com) web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data as JSON.
 
 - One method per API endpoint, generated from the API's [OpenAPI file](https://scrapingrabbit.com/openapi.json). A scheduled release adds new endpoints as they ship; `scrapingrabbit.ENDPOINTS` lists the ones in your version.
-- Sync and async clients. Rate limits (`429`) and server errors are retried; refusals are not. When the API says how long to wait (`Retry-After`), the client waits exactly that long, or raises at once if it is more than 60 seconds.
+- Sync and async clients. Rate limits (`429`) and server errors are retried; refusals are not. When the API says how long to wait (`Retry-After`), the client waits exactly that long, or raises at once if it is more than 60 seconds. Pass `max_retries=0` to never wait.
 - You pay only for successful calls. Failed calls are free, and so is a 404 (not found). A successful call with an empty result, such as a profile without posts, is charged like any other. So retrying a failed call is safe.
 - New accounts get 1,000 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
 

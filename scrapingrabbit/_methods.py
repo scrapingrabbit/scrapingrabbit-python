@@ -693,7 +693,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'All ads, or only political and issue ads. Defaults to all.'},
              {'name': 'media_type',
               'required': False,
-              'description': 'Only ads with this kind of media. Defaults to all.'}]},
+              'description': 'Only ads with this kind of media. Meta can file a picture ad as meme; image_and_meme '
+                             'finds both. Defaults to all.'}]},
  {'name': 'facebook_marketplace_item',
   'path': '/facebook/marketplace/item',
   'summary': 'Facebook Marketplace Listing API',
@@ -710,10 +711,11 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/facebook/marketplace/search',
   'summary': 'Facebook Marketplace Search API',
   'description': 'Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time '
-                 'and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 '
+                 'and sold or pending status, 11 to 24 a call. Costs 10 credits per successful call. Time limit: 70 '
                  'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows '
-                 'logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched '
-                 'through residential proxies on our side.',
+                 'logged-out visitors (11 to 24 listings); there is no next page. seller is null when Facebook leaves '
+                 'it out, which can be the case for a whole page. An unknown city is a 404. Fetched through '
+                 'residential proxies on our side.',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 100 characters.'},
              {'name': 'location',
@@ -1338,7 +1340,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  "none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use "
                  'resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one '
                  'per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links '
-                 'is removed from resolved_url. domain comes from the real address when that is known, else from the '
+                 "is removed from resolved_url. If you need the real address of every result more than Google's own "
+                 'order, use /search/yahoo. domain comes from the real address when that is known, else from the '
                  'results page. It is null when Google shows only a name that several addresses share, like Quora or '
                  'LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 '
                  'seconds. Each page is one call, charged separately.',
@@ -1366,7 +1369,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  "none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use "
                  'resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one '
                  'per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links '
-                 'is removed from resolved_url. domain comes from the real address when that is known, else from the '
+                 "is removed from resolved_url. If you need the real address of every result more than Google's own "
+                 'order, use /search/yahoo. domain comes from the real address when that is known, else from the '
                  'results page. It is null when Google shows only a name that several addresses share, like Quora or '
                  'LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid '
                  'unblocker, so a call can take about 20 seconds.',
@@ -1811,11 +1815,16 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'LinkedIn Ad Library Search API',
   'description': "Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, "
                  'text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
-                 'UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, '
-                 'charged separately.',
+                 "UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. LinkedIn's search cuts "
+                 "body at about 120 characters. The ad's page at url has the whole text. A company's list also holds "
+                 'posts by other people and pages that the company pays to promote. advertiser is the name the ad runs '
+                 'under. Each page is one call, charged separately.',
   'credits': 10,
   'params': [{'name': 'keyword', 'required': False, 'description': 'Words in the ad, up to 500 characters.'},
-             {'name': 'company', 'required': False, 'description': "The advertiser's name, up to 500 characters."},
+             {'name': 'company',
+              'required': False,
+              'description': "The advertiser's name as its LinkedIn page shows it, not the page's link. Up to 500 "
+                             'characters.'},
              {'name': 'country',
               'required': False,
               'description': 'Up to 20 comma-separated two-letter country codes where the ads ran, or ALL.'},
@@ -3625,7 +3634,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'description': 'Caption language code, such as de or pt-BR. /youtube/transcript/languages lists the '
                              'codes a video has. A language the video does not have is a 404 that names the ones it '
                              'has. Without this parameter you get the captions with the code en or, when there are '
-                             'none, other captions the video has.'},
+                             'none, other captions the video has; language in the answer says which.'},
              {'name': 'format',
               'required': False,
               'description': 'segments (timed lines) or text (the text only). Defaults to segments.'},
@@ -3868,7 +3877,7 @@ class SyncMethods:
         return self._get("/facebook/marketplace/item", {"id": id})
 
     def facebook_marketplace_search(self, query: str, location: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, days_since_listed: Optional[str] = None, sort: Optional[str] = None) -> Any:
-        """Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched through residential proxies on our side."""
+        """Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, 11 to 24 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (11 to 24 listings); there is no next page. seller is null when Facebook leaves it out, which can be the case for a whole page. An unknown city is a 404. Fetched through residential proxies on our side."""
         return self._get("/facebook/marketplace/search", {"query": query, "location": location, "min_price": min_price, "max_price": max_price, "days_since_listed": days_since_listed, "sort": sort})
 
     def facebook_profile(self, username: str) -> Any:
@@ -3996,11 +4005,11 @@ class SyncMethods:
         return self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
     def google_search(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
+        """Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. If you need the real address of every result more than Google's own order, use /search/yahoo. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
         return self._get("/google/search", {"query": query, "page": page, "country": country, "language": language})
 
     def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
+        """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. If you need the real address of every result more than Google's own order, use /search/yahoo. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
         return self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
 
     def google_shorts(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -4120,7 +4129,7 @@ class SyncMethods:
         return self._get("/linkinbio", {"url": url})
 
     def linkedin_ad_library_search(self, keyword: Optional[str] = None, company: Optional[str] = None, country: Optional[str] = None, date_option: Optional[str] = None, start_date: Optional[str] = None, end_date: Optional[str] = None, cursor: Optional[str] = None) -> Any:
-        """Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, charged separately."""
+        """Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. LinkedIn's search cuts body at about 120 characters. The ad's page at url has the whole text. A company's list also holds posts by other people and pages that the company pays to promote. advertiser is the name the ad runs under. Each page is one call, charged separately."""
         return self._get("/linkedin/ad-library/search", {"keyword": keyword, "company": company, "country": country, "date_option": date_option, "start_date": start_date, "end_date": end_date, "cursor": cursor})
 
     def linkedin_company(self, company: str) -> Any:
@@ -4828,7 +4837,7 @@ class AsyncMethods:
         return await self._get("/facebook/marketplace/item", {"id": id})
 
     async def facebook_marketplace_search(self, query: str, location: Optional[str] = None, min_price: Optional[str] = None, max_price: Optional[str] = None, days_since_listed: Optional[str] = None, sort: Optional[str] = None) -> Any:
-        """Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched through residential proxies on our side."""
+        """Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, 11 to 24 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (11 to 24 listings); there is no next page. seller is null when Facebook leaves it out, which can be the case for a whole page. An unknown city is a 404. Fetched through residential proxies on our side."""
         return await self._get("/facebook/marketplace/search", {"query": query, "location": location, "min_price": min_price, "max_price": max_price, "days_since_listed": days_since_listed, "sort": sort})
 
     async def facebook_profile(self, username: str) -> Any:
@@ -4956,11 +4965,11 @@ class AsyncMethods:
         return await self._get("/google/scholar/author", {"author_id": author_id, "results": results, "page": page, "sort": sort, "language": language})
 
     async def google_search(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
+        """Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. If you need the real address of every result more than Google's own order, use /search/yahoo. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
         return await self._get("/google/search", {"query": query, "page": page, "country": country, "language": language})
 
     async def google_search_light(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
+        """Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. If you need the real address of every result more than Google's own order, use /search/yahoo. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds."""
         return await self._get("/google/search/light", {"query": query, "page": page, "country": country, "language": language})
 
     async def google_shorts(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -5080,7 +5089,7 @@ class AsyncMethods:
         return await self._get("/linkinbio", {"url": url})
 
     async def linkedin_ad_library_search(self, keyword: Optional[str] = None, company: Optional[str] = None, country: Optional[str] = None, date_option: Optional[str] = None, start_date: Optional[str] = None, end_date: Optional[str] = None, cursor: Optional[str] = None) -> Any:
-        """Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, charged separately."""
+        """Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. LinkedIn's search cuts body at about 120 characters. The ad's page at url has the whole text. A company's list also holds posts by other people and pages that the company pays to promote. advertiser is the name the ad runs under. Each page is one call, charged separately."""
         return await self._get("/linkedin/ad-library/search", {"keyword": keyword, "company": company, "country": country, "date_option": date_option, "start_date": start_date, "end_date": end_date, "cursor": cursor})
 
     async def linkedin_company(self, company: str) -> Any:

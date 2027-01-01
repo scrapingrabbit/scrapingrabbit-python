@@ -1025,7 +1025,11 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 '
                  'credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
                  'When Google shows no AI Overview for the query, ai_overview is null. That is still a successful '
-                 'call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds.',
+                 'call, and it is charged. complete is true when the whole overview was read, with every source it '
+                 'cites. When it is false, part of the text or a source can be missing. A text block is a paragraph, '
+                 'heading, list, table or code. Lists have items, tables have rows. Code keeps its line breaks, with '
+                 'its language when Google names it. link mostly goes through Google. domain is the website of the '
+                 'source. Read through a paid unblocker, so a call can take about 20 seconds.',
   'credits': 25,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
              {'name': 'country',
@@ -2521,14 +2525,15 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'path': '/shopify/products',
   'summary': 'Shopify Store Products API',
   'description': 'Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, '
-                 'availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 '
-                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
-                 'Each page is one call, charged separately. A price is null when the store sends none. An unknown '
-                 "collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site "
-                 'without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 '
-                 'or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None '
-                 "of them is charged. Fetched through US residential exits on our side; the store's own domain is the "
-                 'only site read.',
+                 'availability, dates, images, options and variants with SKU, price and compare-at price. A store that '
+                 'sells in several currencies answers with the prices a visitor from the US sees. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is '
+                 'one call, charged separately. A price is null when the store sends none. An unknown collection is a '
+                 "404, which is not charged. /shopify/collections lists a store's collections. A site without a public "
+                 'product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 '
+                 'UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is '
+                 "charged. Fetched through US residential exits on our side; the store's own domain is the only site "
+                 'read.',
   'credits': 10,
   'params': [{'name': 'store',
               'required': True,
@@ -4263,7 +4268,7 @@ class SyncMethods:
         return self._get("/google/ads-transparency/advertisers", {"query": query})
 
     def google_ai_overview(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds."""
+        """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. complete is true when the whole overview was read, with every source it cites. When it is false, part of the text or a source can be missing. A text block is a paragraph, heading, list, table or code. Lists have items, tables have rows. Code keeps its line breaks, with its language when Google names it. link mostly goes through Google. domain is the website of the source. Read through a paid unblocker, so a call can take about 20 seconds."""
         return self._get("/google/ai-overview", {"query": query, "country": country, "language": language})
 
     def google_autocomplete(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -4591,7 +4596,7 @@ class SyncMethods:
         return self._get("/shopify/product", {"store": store, "handle": handle, "url": url})
 
     def shopify_products(self, store: str, collection: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
-        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. An unknown collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. A store that sells in several currencies answers with the prices a visitor from the US sees. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. An unknown collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
         return self._get("/shopify/products", {"store": store, "collection": collection, "page": page, "limit": limit})
 
     def shopify_store(self, store: str) -> Any:
@@ -5283,7 +5288,7 @@ class AsyncMethods:
         return await self._get("/google/ads-transparency/advertisers", {"query": query})
 
     async def google_ai_overview(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
-        """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds."""
+        """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. complete is true when the whole overview was read, with every source it cites. When it is false, part of the text or a source can be missing. A text block is a paragraph, heading, list, table or code. Lists have items, tables have rows. Code keeps its line breaks, with its language when Google names it. link mostly goes through Google. domain is the website of the source. Read through a paid unblocker, so a call can take about 20 seconds."""
         return await self._get("/google/ai-overview", {"query": query, "country": country, "language": language})
 
     async def google_autocomplete(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
@@ -5611,7 +5616,7 @@ class AsyncMethods:
         return await self._get("/shopify/product", {"store": store, "handle": handle, "url": url})
 
     async def shopify_products(self, store: str, collection: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
-        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. An unknown collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. A store that sells in several currencies answers with the prices a visitor from the US sees. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. An unknown collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
         return await self._get("/shopify/products", {"store": store, "collection": collection, "page": page, "limit": limit})
 
     async def shopify_store(self, store: str) -> Any:

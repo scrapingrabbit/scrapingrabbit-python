@@ -341,6 +341,34 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'video',
               'required': True,
               'description': 'A BV id like BV17x411w7KC, an av id like av170001, or a bilibili.com/video/ link.'}]},
+ {'name': 'bluesky_feed_posts',
+  'path': '/bluesky/feed/posts',
+  'summary': 'Bluesky Custom Feed API',
+  'description': 'What a Bluesky feed like Discover, or the feed of a trending topic, shows now: up to 50 posts a page '
+                 'with author, text, date, likes, reposts, replies, quotes, images, video and link card. Costs 10 '
+                 'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
+                 'Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: '
+                 'go on until cursor is null. A feed that adapts to its reader shows what a visitor without an account '
+                 'sees. An unknown feed is a 404. For the posts of one account use /bluesky/posts.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Bluesky feed link like https://bsky.app/profile/<handle>/feed/<id>.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The cursor from the previous page, sent back unchanged.'}]},
+ {'name': 'bluesky_popular_feeds',
+  'path': '/bluesky/feeds/popular',
+  'summary': 'Bluesky Popular Feeds API',
+  'description': 'The feeds Bluesky suggests, up to 50 a page, with name, description, avatar, likes, maker and link. '
+                 'Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a '
+                 "next one: go on until cursor is null. It returns the feeds, not their posts: send a feed's url to "
+                 '/bluesky/feed/posts for those.',
+  'credits': 10,
+  'params': [{'name': 'cursor',
+              'required': False,
+              'description': 'The cursor from the previous page, sent back unchanged.'}]},
  {'name': 'bluesky_post',
   'path': '/bluesky/post',
   'summary': 'Bluesky Post API',
@@ -350,6 +378,52 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'url',
               'required': True,
               'description': 'A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.'}]},
+ {'name': 'bluesky_post_likes',
+  'path': '/bluesky/post/likes',
+  'summary': 'Bluesky Likes API',
+  'description': 'The accounts that liked a Bluesky post, up to 50 a page, with the time of the like, handle, display '
+                 'name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged '
+                 'separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. '
+                 'Follower counts are not included; /bluesky/profile has them. A deleted or unknown post is a 404.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The cursor from the previous page, sent back unchanged.'}]},
+ {'name': 'bluesky_post_quotes',
+  'path': '/bluesky/post/quotes',
+  'summary': 'Bluesky Quote Posts API',
+  'description': 'The posts that quote a Bluesky post, up to 50 a page, with author, text, date, languages, likes, '
+                 'reposts, replies, quotes, images, video and link card. Costs 10 credits per successful call. Time '
+                 'limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged '
+                 'separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. A '
+                 'deleted or unknown post is a 404.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The cursor from the previous page, sent back unchanged.'}]},
+ {'name': 'bluesky_post_reposts',
+  'path': '/bluesky/post/reposts',
+  'summary': 'Bluesky Reposts API',
+  'description': 'The accounts that reposted a Bluesky post, up to 50 a page, with handle, display name, bio, avatar, '
+                 'verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds '
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page '
+                 'can hold fewer than 50 and still have a next one: go on until cursor is null. The time of the repost '
+                 'is not included. Follower counts are not included; /bluesky/profile has them. A deleted or unknown '
+                 'post is a 404.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The cursor from the previous page, sent back unchanged.'}]},
  {'name': 'bluesky_posts',
   'path': '/bluesky/posts',
   'summary': 'Bluesky Posts API',
@@ -374,6 +448,45 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'A Bluesky handle like bsky.app (a leading @ is fine), a profile link like '
                              'https://bsky.app/profile/bsky.app or a did:plc identifier.'}]},
+ {'name': 'bluesky_search',
+  'path': '/bluesky/search',
+  'summary': 'Bluesky Search API',
+  'description': 'Bluesky posts for a search, top or newest first, up to 50 a page, with author, text, date, '
+                 'languages, likes, reposts, replies, quotes, images, video and link card, plus the total count. Costs '
+                 '10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not '
+                 'charged). Each page is one call, charged separately. Top posts are one page; sort=latest goes on '
+                 'page after page. A page can hold fewer than 50 and still have a next one: go on until cursor is '
+                 'null. total_results stops at 10,000 (total_capped is then true). On later pages it counts only the '
+                 'older posts, so it gets smaller. A search with no match answers an empty list.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'sort', 'required': False, 'description': 'Top posts or the newest first. Defaults to top.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The cursor from the previous page, sent back unchanged. Only with sort=latest.'}]},
+ {'name': 'bluesky_search_users',
+  'path': '/bluesky/search/users',
+  'summary': 'Bluesky User Search API',
+  'description': 'Bluesky accounts for a search, up to 50 a page, with handle, display name, bio, avatar, '
+                 'verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds '
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page '
+                 'can hold fewer than 50 and still have a next one: go on until cursor is null. Follower counts are '
+                 'not included; /bluesky/profile has them.',
+  'credits': 10,
+  'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'},
+             {'name': 'cursor',
+              'required': False,
+              'description': 'The cursor from the previous page, sent back unchanged.'}]},
+ {'name': 'bluesky_trending',
+  'path': '/bluesky/trending',
+  'summary': 'Bluesky Trending Topics API',
+  'description': 'Up to 25 topics that trend on Bluesky now, with title, description, category, number of posts, start '
+                 "time and a link to the topic's feed. Costs 10 credits per successful call. Time limit: 30 seconds "
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). It returns the topics, not their posts: send a '
+                 "topic's url to /bluesky/feed/posts for those. status is Bluesky's own word for how a topic moves, "
+                 'like saturating.',
+  'credits': 10,
+  'params': []},
  {'name': 'cosmos_collection',
   'path': '/cosmos/collection',
   'summary': 'Cosmos Collection API',
@@ -735,12 +848,13 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and '
                  'profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT '
                  'after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a '
-                 '404.',
+                 '404, and so is a share link that leads to something else, like a post, a group or a reel.',
   'credits': 10,
   'params': [{'name': 'username',
               'required': True,
-              'description': 'A Facebook page name like NASA (a leading @ is fine), or a facebook.com page or profile '
-                             'link (profile.php?id= links work too).'}]},
+              'description': 'A Facebook page name like NASA (a leading @ is fine), a facebook.com page or profile '
+                             'link (profile.php?id= links work too), or the link that Share copies on a page or '
+                             'profile (facebook.com/share/<code>/).'}]},
  {'name': 'facebook_transcript',
   'path': '/facebook/transcript',
   'summary': 'Facebook Video Transcript API',
@@ -836,21 +950,42 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Google Ads Transparency Ad API',
   'description': 'One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and '
                  'every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful '
-                 'call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).',
+                 'call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). With text=true each '
+                 'variation of a text ad also has text (an object with headline, description, display_url and source) '
+                 'and text_status: read, unreadable (nothing we could read safely, for example another script than '
+                 'Latin) or not_checked (not in time, or its picture did not load). text is null unless text_status is '
+                 'read; display_url can be null for a read one too. A call with text=true is charged like any other, '
+                 'also when some or all are unreadable. If words were read but more than half of the first 40 '
+                 'variations are not_checked, the answer is free. If none could be read and some are not_checked, the '
+                 'call fails and is not charged. Send calls with text=true one after the other: a second one at the '
+                 'same time can be refused (429, not charged) until the first is done. The words of the first 40 '
+                 'variations are read. Any after them stay not_checked, also when you ask again.',
   'credits': 10,
   'params': [{'name': 'advertiser_id',
               'required': True,
               'description': 'The advertiser id, like AR16735076323512287233.'},
              {'name': 'creative_id',
               'required': True,
-              'description': "The ad's creative id, like CR08484288644310368257 (from the ads endpoint)."}]},
+              'description': "The ad's creative id, like CR08484288644310368257 (from the ads endpoint)."},
+             {'name': 'text',
+              'required': False,
+              'description': 'true to add the words of each variation of a text ad: headline, description and '
+                             "display_url. Slower: the words are read from the ad's picture."}]},
  {'name': 'google_ads_ads',
   'path': '/google/ads-transparency/ads',
   'summary': 'Google Ads Transparency Ads API',
   'description': 'Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, '
-                 'creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 '
-                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is '
-                 'one call, charged separately.',
+                 'format, first and last shown, and with text=true the words of text ads. Costs 10 credits per '
+                 'successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send '
+                 'advertiser_id or domain. With text=true each text ad also has text (an object with headline, '
+                 'description, display_url and source) and text_status: read, unreadable (nothing we could read '
+                 'safely, for example another script than Latin) or not_checked (not in time, or its picture did not '
+                 'load). text is null unless text_status is read; display_url can be null for a read one too. A call '
+                 'with text=true is charged like any other, also when some or all are unreadable. If words were read '
+                 'but more than half of the text ads are not_checked, the answer is free. If none could be read and '
+                 'some are not_checked, the call fails and is not charged. Send calls with text=true one after the '
+                 'other: a second one at the same time can be refused (429, not charged) until the first is done. Each '
+                 'page is one call, charged separately.',
   'credits': 10,
   'params': [{'name': 'advertiser_id',
               'required': False,
@@ -860,6 +995,19 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': False,
               'description': 'Two-letter country code to show ads shown there, for example us.'},
              {'name': 'format', 'required': False, 'description': 'text, image or video.'},
+             {'name': 'platform',
+              'required': False,
+              'description': 'Only ads shown on one Google service: play, maps, search, shopping or youtube.'},
+             {'name': 'start_date',
+              'required': False,
+              'description': 'Only ads shown from this day on, YYYY-MM-DD. Send it with end_date.'},
+             {'name': 'end_date',
+              'required': False,
+              'description': 'Only ads shown up to this day, YYYY-MM-DD. Send it with start_date.'},
+             {'name': 'text',
+              'required': False,
+              'description': 'true to add the words of each text ad: headline, description and display_url. Slower: '
+                             "the words are read from the ad's picture."},
              {'name': 'page_token',
               'required': False,
               'description': "The next_page_token from the previous page's response."}]},
@@ -897,7 +1045,13 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'query',
               'required': True,
               'description': 'Start of a search. Type a word or phrase. Add a trailing space to see what usually comes '
-                             'next.'}]},
+                             'next.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'google_books',
   'path': '/google/books',
   'summary': 'Google Books Search API',
@@ -1058,8 +1212,9 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'summary': 'Google Maps Search API',
   'description': 'Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per '
                  'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the '
-                 'place in the search, such as coffee in austin tx, so that every page is about the same area. Phone '
-                 'numbers and websites appear only where the business published them.',
+                 'place in the search, such as coffee in austin tx, or send a point on the map with ll, so that every '
+                 'page is about the same area. Phone numbers and websites appear only where the business published '
+                 'them.',
   'credits': 10,
   'params': [{'name': 'query',
               'required': True,
@@ -1068,7 +1223,19 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': False,
               'description': 'Page of results, 1 to 10, around 20 businesses each. Defaults to 1. Read on while '
                              'has_more is true: a page past the last one is empty and still charged. Each page is one '
-                             'call, charged separately.'}]},
+                             'call, charged separately.'},
+             {'name': 'll',
+              'required': False,
+              'description': 'Center of the map to search around, as in the address of a Google Maps page: '
+                             '@latitude,longitude,zoom, for example @40.7455,-74.0083,14z. The zoom is 3 to 21 and '
+                             'defaults to 14.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example us. Defaults to us.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language of the answer, such as the business categories: a code like fr or pt-BR. '
+                             'Defaults to en.'}]},
  {'name': 'google_maps_leads',
   'path': '/google/maps/leads',
   'summary': 'Google Maps Leads API',
@@ -1177,7 +1344,15 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'query',
               'required': True,
               'description': 'Topic or company. A topic, company or person, up to 150 characters. Add when:7d for the '
-                             'last 7 days, or "quotes" for an exact phrase.'}]},
+                             'last 7 days, or "quotes" for an exact phrase.'},
+             {'name': 'country',
+              'required': False,
+              'description': 'Two-letter country code, for example de. Defaults to us. Any other country also needs '
+                             'its language.'},
+             {'name': 'language',
+              'required': False,
+              'description': "Language of the country's own Google News, for example de for Germany. For a language it "
+                             'does not have, Google may show US news.'}]},
  {'name': 'google_patent_details',
   'path': '/google/patents/details',
   'summary': 'Google Patent Details API',
@@ -1417,12 +1592,53 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'google_trends_explorer',
   'path': '/google/trends',
   'summary': 'Google Trends API',
-  'description': 'See how interest in a search term moved over the past year. Costs 10 credits per successful call. '
-                 'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to '
-                 "100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have "
-                 'too little data to chart.',
+  'description': 'Google Trends interest for one to five search terms, over time or by region, and the searches '
+                 'related to a term. Filter by country, period and category. Costs 10 credits per successful call. '
+                 'Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative, not '
+                 'search counts. Over time (TIMESERIES), 100 is the highest point among all terms you send. For one '
+                 'term by region (GEO_MAP_0), 100 is the region with the largest share of searches. When you compare '
+                 "terms by region (GEO_MAP), each value is the term's share within that region, in percent. In "
+                 'RELATED_QUERIES, top goes from 0 to 100 and rising is the growth in percent. Above 5,000 percent, '
+                 'extracted_value says Breakout and value still has the number. Values from two calls have two scales. '
+                 'To compare terms, send them in one call. Very rare terms may have too little data: the list is then '
+                 'empty.',
   'credits': 10,
-  'params': [{'name': 'query', 'required': True, 'description': 'Search term. Type one search term.'}]},
+  'params': [{'name': 'query',
+              'required': True,
+              'description': 'Search term. One term of 2 or more characters, or up to 5 terms with commas between them '
+                             "to compare them. A term has at most 100 characters: letters, numbers, spaces and . ' & + "
+                             '- _ ? # @'},
+             {'name': 'data_type',
+              'required': False,
+              'description': 'TIMESERIES is interest over time, GEO_MAP_0 is one term by region, GEO_MAP compares 2 to '
+                             '5 terms by region, RELATED_QUERIES lists the most common and the fastest growing '
+                             'searches around one term.'},
+             {'name': 'date',
+              'required': False,
+              'description': 'Period: now 1-H, now 4-H, now 1-d, now 7-d, today 1-m, today 3-m, today 12-m, today 5-y, '
+                             'all, or two days like 2026-01-01 2026-06-30. Defaults to today 12-m.'},
+             {'name': 'geo',
+              'required': False,
+              'description': 'Where people searched: a country like US or a state like US-CA. Leave it out for the '
+                             'whole world.'},
+             {'name': 'region',
+              'required': False,
+              'description': 'How fine the regions are, for GEO_MAP and GEO_MAP_0. DMA is US TV markets and needs '
+                             'geo=US or a US state.'},
+             {'name': 'gprop',
+              'required': False,
+              'description': 'Searches on another Google service: images, news, froogle (Shopping) or youtube. Leave '
+                             'it out for web search.'},
+             {'name': 'cat',
+              'required': False,
+              'description': 'Google Trends category number, for example 71 for food and drink. Defaults to 0, all '
+                             'categories.'},
+             {'name': 'tz',
+              'required': False,
+              'description': 'Time zone as minutes, the way Google Trends writes it: 300 is UTC-5. Defaults to 0.'},
+             {'name': 'language',
+              'required': False,
+              'description': 'Language code like en or en-US. Defaults to en.'}]},
  {'name': 'home_depot_product',
   'path': '/homedepot/product',
   'summary': 'Home Depot Product API',
@@ -2307,16 +2523,21 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'description': 'Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, '
                  'availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 '
                  'credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). '
-                 'Each page is one call, charged separately. A price is null when the store sends none. A site without '
-                 'a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 '
-                 'UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is '
-                 "charged. Fetched through US residential exits on our side; the store's own domain is the only site "
-                 'read.',
+                 'Each page is one call, charged separately. A price is null when the store sends none. An unknown '
+                 "collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site "
+                 'without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 '
+                 'or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None '
+                 "of them is charged. Fetched through US residential exits on our side; the store's own domain is the "
+                 'only site read.',
   'credits': 10,
   'params': [{'name': 'store',
               'required': True,
               'description': "A Shopify store's domain like allbirds.com (a link to it works too). IP addresses and "
                              'ports are refused.'},
+             {'name': 'collection',
+              'required': False,
+              'description': 'Only the products of this collection: its handle (the part after /collections/ in its '
+                             'link), or that link on the same store.'},
              {'name': 'page', 'required': False, 'description': 'Results page, 1 to 100. Defaults to 1.'},
              {'name': 'limit', 'required': False, 'description': 'Products per page, 1 to 250. Defaults to 50.'}]},
  {'name': 'shopify_store',
@@ -2661,6 +2882,46 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
                  'only: Threads gives logged-out visitors no recent tab and no next page.',
   'credits': 10,
   'params': [{'name': 'query', 'required': True, 'description': 'Search words, up to 200 characters.'}]},
+ {'name': 'threads_tag',
+  'path': '/threads/tag',
+  'summary': 'Threads Hashtag API',
+  'description': 'A tag on Threads: how many threads it has in all and recently, and about 20 of them with author, '
+                 'text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads '
+                 'rounds both numbers (48M comes back as 48000000), and they are null when it shows none. Threads '
+                 'shows visitors without an account one page of a tag, so there is no next page. An unknown tag is a '
+                 '404. For posts that hold a word or phrase use /threads/search.',
+  'credits': 10,
+  'params': [{'name': 'tag',
+              'required': True,
+              'description': 'One word like photography (a leading # is fine), or a threads.com/tag/<name> link.'}]},
+ {'name': 'threads_user_media',
+  'path': '/threads/user/media',
+  'summary': 'Threads Media API',
+  'description': 'The latest posts of a public Threads account that hold photos or videos (about 15 to 25), with image '
+                 'and video links, text, time, likes, replies, reposts and quotes, plus the profile. Costs 10 credits '
+                 'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Image '
+                 "and video links are Threads' own and expire after a while. Threads shows visitors without an account "
+                 'only the latest ones, so there is no next page. A private account returns the profile with no posts. '
+                 'An unknown account is a 404.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Threads username like zuck (a leading @ is fine), or a threads.com profile link.'}]},
+ {'name': 'threads_user_replies',
+  'path': '/threads/user/replies',
+  'summary': 'Threads User Replies API',
+  'description': 'The latest replies a public Threads account wrote (about 15), each with the post it answers, text, '
+                 'time, likes, replies, reposts, quotes, images, videos and links, plus the profile. Costs 10 credits '
+                 'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The '
+                 'replies are in posts; replying_to holds the post each one answers, or null when Threads does not '
+                 'show it. For the replies to one post use /threads/post. Threads shows visitors without an account '
+                 'only the latest ones, so there is no next page. A private account returns the profile with no posts. '
+                 'An unknown account is a 404.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Threads username like zuck (a leading @ is fine), or a threads.com profile link.'}]},
  {'name': 'tiktok_ads_advertisers',
   'path': '/tiktok/ads/advertisers',
   'summary': 'TikTok Ad Library Advertisers API',
@@ -2933,6 +3194,30 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'A Truth Social username like realDonaldTrump (a leading @ is fine), or a truthsocial.com '
                              'profile link.'}]},
+ {'name': 'twitch_categories',
+  'path': '/twitch/categories',
+  'summary': 'Twitch Top Categories API',
+  'description': 'The Twitch categories (games and topics) with the most viewers now, with name, viewers, live '
+                 'channels, followers, tags, box art and link. Costs 10 credits per successful call. Time limit: 30 '
+                 'seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call '
+                 'returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. It '
+                 'returns the categories, not their streams: /twitch/category has those.',
+  'credits': 10,
+  'params': [{'name': 'limit', 'required': False, 'description': 'Categories to return, 1 to 100. Defaults to 30.'}]},
+ {'name': 'twitch_category',
+  'path': '/twitch/category',
+  'summary': 'Twitch Category Streams API',
+  'description': 'A Twitch category (a game or a topic like Just Chatting) with its viewers, live channels, followers, '
+                 'tags and box art, and its live streams, most viewers first, with title, viewers, start time, '
+                 'language, tags, preview and channel. Costs 10 credits per successful call. Time limit: 30 seconds '
+                 '(504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up '
+                 'to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. An unknown category '
+                 'is a 404.',
+  'credits': 10,
+  'params': [{'name': 'category',
+              'required': True,
+              'description': "The category's name like Just Chatting, or a twitch.tv/directory/category/<slug> link."},
+             {'name': 'limit', 'required': False, 'description': 'Streams to return, 1 to 100. Defaults to 30.'}]},
  {'name': 'twitch_channel',
   'path': '/twitch/channel',
   'summary': 'Twitch Channel API',
@@ -2955,6 +3240,23 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'A Twitch clip link: https://clips.twitch.tv/<slug>, '
                              'https://www.twitch.tv/<channel>/clip/<slug> or https://m.twitch.tv/clip/<slug>.'}]},
+ {'name': 'twitch_clips',
+  'path': '/twitch/clips',
+  'summary': 'Twitch Top Clips API',
+  'description': "A Twitch channel's most viewed clips of the last day, week, month or all time, with title, views, "
+                 'length, date, language, game, thumbnail, who clipped it and the video it came from. Costs 10 credits '
+                 'per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch '
+                 'gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says '
+                 'whether Twitch has more. url and embed_url play the clip on Twitch; there is no link to the video '
+                 'file. A channel without clips in the period answers an empty list. An unknown channel is a 404.',
+  'credits': 10,
+  'params': [{'name': 'username',
+              'required': True,
+              'description': 'A Twitch login, 1 to 25 letters, digits or underscores (a leading @ is fine).'},
+             {'name': 'period',
+              'required': False,
+              'description': 'Clips from the last day, week, month, or all time. Defaults to week.'},
+             {'name': 'limit', 'required': False, 'description': 'Clips to return, 1 to 100. Defaults to 30.'}]},
  {'name': 'twitch_schedule',
   'path': '/twitch/schedule',
   'summary': 'Twitch Schedule API',
@@ -2966,6 +3268,18 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'params': [{'name': 'username',
               'required': True,
               'description': 'A Twitch login, 1 to 25 letters, digits or underscores (a leading @ is fine).'}]},
+ {'name': 'twitch_video',
+  'path': '/twitch/video',
+  'summary': 'Twitch VOD API',
+  'description': 'One Twitch past broadcast, highlight or upload: title, description, date, length, views, language, '
+                 'type, game, thumbnail and channel. Costs 10 credits per successful call. Time limit: 30 seconds (504 '
+                 'UPSTREAM_TIMEOUT after that, not charged). No transcript and no link to the video file. An unknown '
+                 'or deleted video is a 404. Twitch deletes past broadcasts after some time. /twitch/videos lists the '
+                 'ones a channel has now.',
+  'credits': 10,
+  'params': [{'name': 'url',
+              'required': True,
+              'description': 'A Twitch video link like https://www.twitch.tv/videos/<id>, or the video id.'}]},
  {'name': 'twitch_videos',
   'path': '/twitch/videos',
   'summary': 'Twitch Videos API',
@@ -3072,8 +3386,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'seller',
               'required': True,
-              'description': 'A Vinted member id like 149089468, or a profile link like '
-                             'https://www.vinted.fr/member/149089468-name.'},
+              'description': 'A Vinted member id like 169150633, or a profile link like '
+                             'https://www.vinted.fr/member/169150633-name.'},
              {'name': 'country',
               'required': False,
               'description': "The country site to read from. Defaults to the profile link's site, or us for an id."}]},
@@ -3089,8 +3403,8 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'seller',
               'required': True,
-              'description': 'A Vinted member id like 149089468, or a profile link like '
-                             'https://www.vinted.fr/member/149089468-name.'},
+              'description': 'A Vinted member id like 169150633, or a profile link like '
+                             'https://www.vinted.fr/member/169150633-name.'},
              {'name': 'country',
               'required': False,
               'description': "The country site to read from. Defaults to the profile link's site, or us for an id."},
@@ -3395,7 +3709,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'channel_id',
               'required': False,
-              'description': "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link."},
+              'description': "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link."},
              {'name': 'continuation',
               'required': False,
               'description': "The continuation_token from the previous page's response."}]},
@@ -3409,7 +3723,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'channel_id',
               'required': False,
-              'description': "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link."},
+              'description': "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link."},
              {'name': 'continuation',
               'required': False,
               'description': "The continuation_token from the previous page's response."}]},
@@ -3424,7 +3738,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'channel_id',
               'required': False,
-              'description': "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link."},
+              'description': "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link."},
              {'name': 'query',
               'required': False,
               'description': "Words to find in the channel's videos, 2 to 200 characters. Needed with channel_id."},
@@ -3442,7 +3756,7 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
   'credits': 10,
   'params': [{'name': 'channel_id',
               'required': False,
-              'description': "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link."},
+              'description': "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link."},
              {'name': 'continuation',
               'required': False,
               'description': "The continuation_token from the previous page's response."},
@@ -3463,9 +3777,9 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
  {'name': 'youtube_comment_extractor',
   'path': '/youtube/comments',
   'summary': 'YouTube Comments API',
-  'description': 'Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful '
-                 'call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments '
-                 'turned off gives an error that says so. The API does not charge for it.',
+  'description': 'Read the top comments of any YouTube video with likes and reply counts. Costs 10 credits per '
+                 'successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with '
+                 'comments turned off gives an error that says so. The API does not charge for it.',
   'credits': 10,
   'params': [{'name': 'url',
               'required': True,
@@ -3768,9 +4082,29 @@ class SyncMethods:
         """One Bilibili video: title, description, length, publish date, thumbnail, number of parts, uploader, and views, likes, coins, favorites, shares, comments and danmaku. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown id is a 404, which is not charged."""
         return self._get("/bilibili/video", {"video": video})
 
+    def bluesky_feed_posts(self, url: str, cursor: Optional[str] = None) -> Any:
+        """What a Bluesky feed like Discover, or the feed of a trending topic, shows now: up to 50 posts a page with author, text, date, likes, reposts, replies, quotes, images, video and link card. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. A feed that adapts to its reader shows what a visitor without an account sees. An unknown feed is a 404. For the posts of one account use /bluesky/posts."""
+        return self._get("/bluesky/feed/posts", {"url": url, "cursor": cursor})
+
+    def bluesky_popular_feeds(self, cursor: Optional[str] = None) -> Any:
+        """The feeds Bluesky suggests, up to 50 a page, with name, description, avatar, likes, maker and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. It returns the feeds, not their posts: send a feed's url to /bluesky/feed/posts for those."""
+        return self._get("/bluesky/feeds/popular", {"cursor": cursor})
+
     def bluesky_post(self, url: str) -> Any:
         """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/bluesky/post", {"url": url})
+
+    def bluesky_post_likes(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The accounts that liked a Bluesky post, up to 50 a page, with the time of the like, handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. Follower counts are not included; /bluesky/profile has them. A deleted or unknown post is a 404."""
+        return self._get("/bluesky/post/likes", {"url": url, "cursor": cursor})
+
+    def bluesky_post_quotes(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The posts that quote a Bluesky post, up to 50 a page, with author, text, date, languages, likes, reposts, replies, quotes, images, video and link card. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. A deleted or unknown post is a 404."""
+        return self._get("/bluesky/post/quotes", {"url": url, "cursor": cursor})
+
+    def bluesky_post_reposts(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The accounts that reposted a Bluesky post, up to 50 a page, with handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. The time of the repost is not included. Follower counts are not included; /bluesky/profile has them. A deleted or unknown post is a 404."""
+        return self._get("/bluesky/post/reposts", {"url": url, "cursor": cursor})
 
     def bluesky_posts(self, handle: str, cursor: Optional[str] = None) -> Any:
         """The newest posts and reposts of a Bluesky account, 50 per page, with text, counts, media and a cursor for older ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
@@ -3779,6 +4113,18 @@ class SyncMethods:
     def bluesky_profile(self, handle: str) -> Any:
         """A Bluesky profile: display name, bio, avatar, banner, follower, following and post counts, verification and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/bluesky/profile", {"handle": handle})
+
+    def bluesky_search(self, query: str, sort: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """Bluesky posts for a search, top or newest first, up to 50 a page, with author, text, date, languages, likes, reposts, replies, quotes, images, video and link card, plus the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Top posts are one page; sort=latest goes on page after page. A page can hold fewer than 50 and still have a next one: go on until cursor is null. total_results stops at 10,000 (total_capped is then true). On later pages it counts only the older posts, so it gets smaller. A search with no match answers an empty list."""
+        return self._get("/bluesky/search", {"query": query, "sort": sort, "cursor": cursor})
+
+    def bluesky_search_users(self, query: str, cursor: Optional[str] = None) -> Any:
+        """Bluesky accounts for a search, up to 50 a page, with handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. Follower counts are not included; /bluesky/profile has them."""
+        return self._get("/bluesky/search/users", {"query": query, "cursor": cursor})
+
+    def bluesky_trending(self) -> Any:
+        """Up to 25 topics that trend on Bluesky now, with title, description, category, number of posts, start time and a link to the topic's feed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). It returns the topics, not their posts: send a topic's url to /bluesky/feed/posts for those. status is Bluesky's own word for how a topic moves, like saturating."""
+        return self._get("/bluesky/trending", {})
 
     def cosmos_collection(self, url: str) -> Any:
         """One Cosmos collection: name, link, description, post count, cover image and owner. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -3881,7 +4227,7 @@ class SyncMethods:
         return self._get("/facebook/marketplace/search", {"query": query, "location": location, "min_price": min_price, "max_price": max_price, "days_since_listed": days_since_listed, "sort": sort})
 
     def facebook_profile(self, username: str) -> Any:
-        """A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404."""
+        """A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404, and so is a share link that leads to something else, like a post, a group or a reel."""
         return self._get("/facebook/profile", {"username": username})
 
     def facebook_transcript(self, url: Optional[str] = None, video_id: Optional[str] = None, language: Optional[str] = None, format: Optional[str] = None, offset: Optional[str] = None, max_chars: Optional[str] = None) -> Any:
@@ -3904,13 +4250,13 @@ class SyncMethods:
         """The developers trending on GitHub today, this week or this month, optionally for one language, with the popular repository that put them there. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/github/trending/developers", {"language": language, "since": since})
 
-    def google_ads_ad(self, advertiser_id: str, creative_id: str) -> Any:
-        """One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
-        return self._get("/google/ads-transparency/ad", {"advertiser_id": advertiser_id, "creative_id": creative_id})
+    def google_ads_ad(self, advertiser_id: str, creative_id: str, text: Optional[str] = None) -> Any:
+        """One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). With text=true each variation of a text ad also has text (an object with headline, description, display_url and source) and text_status: read, unreadable (nothing we could read safely, for example another script than Latin) or not_checked (not in time, or its picture did not load). text is null unless text_status is read; display_url can be null for a read one too. A call with text=true is charged like any other, also when some or all are unreadable. If words were read but more than half of the first 40 variations are not_checked, the answer is free. If none could be read and some are not_checked, the call fails and is not charged. Send calls with text=true one after the other: a second one at the same time can be refused (429, not charged) until the first is done. The words of the first 40 variations are read. Any after them stay not_checked, also when you ask again."""
+        return self._get("/google/ads-transparency/ad", {"advertiser_id": advertiser_id, "creative_id": creative_id, "text": text})
 
-    def google_ads_ads(self, advertiser_id: Optional[str] = None, domain: Optional[str] = None, region: Optional[str] = None, format: Optional[str] = None, page_token: Optional[str] = None) -> Any:
-        """Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately."""
-        return self._get("/google/ads-transparency/ads", {"advertiser_id": advertiser_id, "domain": domain, "region": region, "format": format, "page_token": page_token})
+    def google_ads_ads(self, advertiser_id: Optional[str] = None, domain: Optional[str] = None, region: Optional[str] = None, format: Optional[str] = None, platform: Optional[str] = None, start_date: Optional[str] = None, end_date: Optional[str] = None, text: Optional[str] = None, page_token: Optional[str] = None) -> Any:
+        """Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, format, first and last shown, and with text=true the words of text ads. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. With text=true each text ad also has text (an object with headline, description, display_url and source) and text_status: read, unreadable (nothing we could read safely, for example another script than Latin) or not_checked (not in time, or its picture did not load). text is null unless text_status is read; display_url can be null for a read one too. A call with text=true is charged like any other, also when some or all are unreadable. If words were read but more than half of the text ads are not_checked, the answer is free. If none could be read and some are not_checked, the call fails and is not charged. Send calls with text=true one after the other: a second one at the same time can be refused (429, not charged) until the first is done. Each page is one call, charged separately."""
+        return self._get("/google/ads-transparency/ads", {"advertiser_id": advertiser_id, "domain": domain, "region": region, "format": format, "platform": platform, "start_date": start_date, "end_date": end_date, "text": text, "page_token": page_token})
 
     def google_ads_advertisers(self, query: str) -> Any:
         """Advertisers in the Google Ads Transparency Center whose name matches a search: advertiser id, name, country and ad count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -3920,9 +4266,9 @@ class SyncMethods:
         """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds."""
         return self._get("/google/ai-overview", {"query": query, "country": country, "language": language})
 
-    def google_autocomplete(self, query: str) -> Any:
+    def google_autocomplete(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """See the searches Google suggests as people type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions are not search volumes. They show what is popular, not how many searches happen. Results can differ by country, language and time."""
-        return self._get("/google/autocomplete", {"query": query})
+        return self._get("/google/autocomplete", {"query": query, "country": country, "language": language})
 
     def google_books(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Google Books results, 10 a page, with title, authors, year, preview status, description, cover and Google Books link. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
@@ -3952,9 +4298,9 @@ class SyncMethods:
         """Google Images results for a query with the full-size image link and size, thumbnail, title and source page. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds."""
         return self._get("/google/images", {"query": query, "country": country, "language": language})
 
-    def google_maps_business_search(self, query: str, page: Optional[str] = None) -> Any:
-        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
-        return self._get("/google/maps", {"query": query, "page": page})
+    def google_maps_business_search(self, query: str, page: Optional[str] = None, ll: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, or send a point on the map with ll, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
+        return self._get("/google/maps", {"query": query, "page": page, "ll": ll, "country": country, "language": language})
 
     def google_maps_leads(self, query: str, num: Optional[str] = None, contact_pages: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped. A website on a social platform is reported as social_only, and one on a booking, form or link service as service_page. No emails are read from either, because they would belong to the platform. redirected_to names the new domain when a website forwards to another one."""
@@ -3972,9 +4318,9 @@ class SyncMethods:
         """Reviews of a Google Maps place: rating, text, date, the reviewer and the owner's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately."""
         return self._get("/google/maps/reviews", {"data_id": data_id, "url": url, "sort": sort, "next_page_token": next_page_token, "country": country, "language": language})
 
-    def google_news_search(self, query: str) -> Any:
+    def google_news_search(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page."""
-        return self._get("/google/news", {"query": query})
+        return self._get("/google/news", {"query": query, "country": country, "language": language})
 
     def google_patent_details(self, patent_id: str, language: Optional[str] = None) -> Any:
         """One patent in full: title, abstract, claims, description, inventors, assignees, dates, PDF link, citations and the patents that cite it. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -4020,9 +4366,9 @@ class SyncMethods:
         """The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/google/trends/autocomplete", {"query": query, "language": language})
 
-    def google_trends_explorer(self, query: str) -> Any:
-        """See how interest in a search term moved over the past year. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart."""
-        return self._get("/google/trends", {"query": query})
+    def google_trends_explorer(self, query: str, data_type: Optional[str] = None, date: Optional[str] = None, geo: Optional[str] = None, region: Optional[str] = None, gprop: Optional[str] = None, cat: Optional[str] = None, tz: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google Trends interest for one to five search terms, over time or by region, and the searches related to a term. Filter by country, period and category. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative, not search counts. Over time (TIMESERIES), 100 is the highest point among all terms you send. For one term by region (GEO_MAP_0), 100 is the region with the largest share of searches. When you compare terms by region (GEO_MAP), each value is the term's share within that region, in percent. In RELATED_QUERIES, top goes from 0 to 100 and rising is the growth in percent. Above 5,000 percent, extracted_value says Breakout and value still has the number. Values from two calls have two scales. To compare terms, send them in one call. Very rare terms may have too little data: the list is then empty."""
+        return self._get("/google/trends", {"query": query, "data_type": data_type, "date": date, "geo": geo, "region": region, "gprop": gprop, "cat": cat, "tz": tz, "language": language})
 
     def home_depot_product(self, id: Optional[str] = None, url: Optional[str] = None) -> Any:
         """One Home Depot product: title, brand, model, price, rating, reviews, UPC, store SKU, description, highlights, bullet points, categories, buyable and discontinued flags, and all images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send id or url. An unknown item is a 404."""
@@ -4244,9 +4590,9 @@ class SyncMethods:
         """One product of a Shopify store by its handle or link: price range, availability, images, options, variants and the description HTML. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send store and handle, or url. An unknown handle is a 404, which is not charged. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
         return self._get("/shopify/product", {"store": store, "handle": handle, "url": url})
 
-    def shopify_products(self, store: str, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
-        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
-        return self._get("/shopify/products", {"store": store, "page": page, "limit": limit})
+    def shopify_products(self, store: str, collection: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. An unknown collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return self._get("/shopify/products", {"store": store, "collection": collection, "page": page, "limit": limit})
 
     def shopify_store(self, store: str) -> Any:
         """A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged."""
@@ -4348,6 +4694,18 @@ class SyncMethods:
         """Top Threads posts for a keyword, with author, text, time, counts and media. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top results only: Threads gives logged-out visitors no recent tab and no next page."""
         return self._get("/threads/search", {"query": query})
 
+    def threads_tag(self, tag: str) -> Any:
+        """A tag on Threads: how many threads it has in all and recently, and about 20 of them with author, text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads rounds both numbers (48M comes back as 48000000), and they are null when it shows none. Threads shows visitors without an account one page of a tag, so there is no next page. An unknown tag is a 404. For posts that hold a word or phrase use /threads/search."""
+        return self._get("/threads/tag", {"tag": tag})
+
+    def threads_user_media(self, username: str) -> Any:
+        """The latest posts of a public Threads account that hold photos or videos (about 15 to 25), with image and video links, text, time, likes, replies, reposts and quotes, plus the profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Image and video links are Threads' own and expire after a while. Threads shows visitors without an account only the latest ones, so there is no next page. A private account returns the profile with no posts. An unknown account is a 404."""
+        return self._get("/threads/user/media", {"username": username})
+
+    def threads_user_replies(self, username: str) -> Any:
+        """The latest replies a public Threads account wrote (about 15), each with the post it answers, text, time, likes, replies, reposts, quotes, images, videos and links, plus the profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The replies are in posts; replying_to holds the post each one answers, or null when Threads does not show it. For the replies to one post use /threads/post. Threads shows visitors without an account only the latest ones, so there is no next page. A private account returns the profile with no posts. An unknown account is a 404."""
+        return self._get("/threads/user/replies", {"username": username})
+
     def tiktok_ads_advertisers(self, query: str, region: Optional[str] = None) -> Any:
         """Advertisers in TikTok's Ad Library whose name matches a search, with their advertiser ids. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). TikTok's Ad Library covers ads shown in the EU, EEA, UK, Switzerland, Turkey and Brazil only."""
         return self._get("/tiktok/ads/advertisers", {"query": query, "region": region})
@@ -4428,6 +4786,14 @@ class SyncMethods:
         """A public Truth Social profile: name, bio, website, avatar, header, verified flag, followers, following, post count, join date and last post date. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown account is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return self._get("/truthsocial/profile", {"username": username})
 
+    def twitch_categories(self, limit: Optional[str] = None) -> Any:
+        """The Twitch categories (games and topics) with the most viewers now, with name, viewers, live channels, followers, tags, box art and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. It returns the categories, not their streams: /twitch/category has those."""
+        return self._get("/twitch/categories", {"limit": limit})
+
+    def twitch_category(self, category: str, limit: Optional[str] = None) -> Any:
+        """A Twitch category (a game or a topic like Just Chatting) with its viewers, live channels, followers, tags and box art, and its live streams, most viewers first, with title, viewers, start time, language, tags, preview and channel. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. An unknown category is a 404."""
+        return self._get("/twitch/category", {"category": category, "limit": limit})
+
     def twitch_channel(self, username: str) -> Any:
         """A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's integrity check fails from a datacenter IP, and the rest of the profile still comes back."""
         return self._get("/twitch/channel", {"username": username})
@@ -4436,9 +4802,17 @@ class SyncMethods:
         """One Twitch clip: title, views, length, date, language, thumbnail, broadcaster, who clipped it, game and the video it came from. No transcript. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return self._get("/twitch/clip", {"url": url})
 
+    def twitch_clips(self, username: str, period: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """A Twitch channel's most viewed clips of the last day, week, month or all time, with title, views, length, date, language, game, thumbnail, who clipped it and the video it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. url and embed_url play the clip on Twitch; there is no link to the video file. A channel without clips in the period answers an empty list. An unknown channel is a 404."""
+        return self._get("/twitch/clips", {"username": username, "period": period, "limit": limit})
+
     def twitch_schedule(self, username: str) -> Any:
         """A channel's scheduled streams: title, start and end, categories and whether each is cancelled. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). has_schedule is false when the channel has no schedule. That answer is still charged 10 credits."""
         return self._get("/twitch/schedule", {"username": username})
+
+    def twitch_video(self, url: str) -> Any:
+        """One Twitch past broadcast, highlight or upload: title, description, date, length, views, language, type, game, thumbnail and channel. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). No transcript and no link to the video file. An unknown or deleted video is a 404. Twitch deletes past broadcasts after some time. /twitch/videos lists the ones a channel has now."""
+        return self._get("/twitch/video", {"url": url})
 
     def twitch_videos(self, username: str, limit: Optional[str] = None) -> Any:
         """A channel's newest past broadcasts, highlights and uploads with title, date, length, views, game and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100 of the newest videos. has_more says whether older ones exist. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
@@ -4581,7 +4955,7 @@ class SyncMethods:
         return self._get("/youtube/channel", {"channel_id": channel_id})
 
     def youtube_comment_extractor(self, url: str, next_page_token: Optional[str] = None) -> Any:
-        """Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it."""
+        """Read the top comments of any YouTube video with likes and reply counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it."""
         return self._get("/youtube/comments", {"url": url, "next_page_token": next_page_token})
 
     def youtube_comment_replies(self, token: str) -> Any:
@@ -4728,9 +5102,29 @@ class AsyncMethods:
         """One Bilibili video: title, description, length, publish date, thumbnail, number of parts, uploader, and views, likes, coins, favorites, shares, comments and danmaku. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown id is a 404, which is not charged."""
         return await self._get("/bilibili/video", {"video": video})
 
+    async def bluesky_feed_posts(self, url: str, cursor: Optional[str] = None) -> Any:
+        """What a Bluesky feed like Discover, or the feed of a trending topic, shows now: up to 50 posts a page with author, text, date, likes, reposts, replies, quotes, images, video and link card. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. A feed that adapts to its reader shows what a visitor without an account sees. An unknown feed is a 404. For the posts of one account use /bluesky/posts."""
+        return await self._get("/bluesky/feed/posts", {"url": url, "cursor": cursor})
+
+    async def bluesky_popular_feeds(self, cursor: Optional[str] = None) -> Any:
+        """The feeds Bluesky suggests, up to 50 a page, with name, description, avatar, likes, maker and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. It returns the feeds, not their posts: send a feed's url to /bluesky/feed/posts for those."""
+        return await self._get("/bluesky/feeds/popular", {"cursor": cursor})
+
     async def bluesky_post(self, url: str) -> Any:
         """One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/bluesky/post", {"url": url})
+
+    async def bluesky_post_likes(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The accounts that liked a Bluesky post, up to 50 a page, with the time of the like, handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. Follower counts are not included; /bluesky/profile has them. A deleted or unknown post is a 404."""
+        return await self._get("/bluesky/post/likes", {"url": url, "cursor": cursor})
+
+    async def bluesky_post_quotes(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The posts that quote a Bluesky post, up to 50 a page, with author, text, date, languages, likes, reposts, replies, quotes, images, video and link card. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. A deleted or unknown post is a 404."""
+        return await self._get("/bluesky/post/quotes", {"url": url, "cursor": cursor})
+
+    async def bluesky_post_reposts(self, url: str, cursor: Optional[str] = None) -> Any:
+        """The accounts that reposted a Bluesky post, up to 50 a page, with handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. The time of the repost is not included. Follower counts are not included; /bluesky/profile has them. A deleted or unknown post is a 404."""
+        return await self._get("/bluesky/post/reposts", {"url": url, "cursor": cursor})
 
     async def bluesky_posts(self, handle: str, cursor: Optional[str] = None) -> Any:
         """The newest posts and reposts of a Bluesky account, 50 per page, with text, counts, media and a cursor for older ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
@@ -4739,6 +5133,18 @@ class AsyncMethods:
     async def bluesky_profile(self, handle: str) -> Any:
         """A Bluesky profile: display name, bio, avatar, banner, follower, following and post counts, verification and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/bluesky/profile", {"handle": handle})
+
+    async def bluesky_search(self, query: str, sort: Optional[str] = None, cursor: Optional[str] = None) -> Any:
+        """Bluesky posts for a search, top or newest first, up to 50 a page, with author, text, date, languages, likes, reposts, replies, quotes, images, video and link card, plus the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Top posts are one page; sort=latest goes on page after page. A page can hold fewer than 50 and still have a next one: go on until cursor is null. total_results stops at 10,000 (total_capped is then true). On later pages it counts only the older posts, so it gets smaller. A search with no match answers an empty list."""
+        return await self._get("/bluesky/search", {"query": query, "sort": sort, "cursor": cursor})
+
+    async def bluesky_search_users(self, query: str, cursor: Optional[str] = None) -> Any:
+        """Bluesky accounts for a search, up to 50 a page, with handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. Follower counts are not included; /bluesky/profile has them."""
+        return await self._get("/bluesky/search/users", {"query": query, "cursor": cursor})
+
+    async def bluesky_trending(self) -> Any:
+        """Up to 25 topics that trend on Bluesky now, with title, description, category, number of posts, start time and a link to the topic's feed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). It returns the topics, not their posts: send a topic's url to /bluesky/feed/posts for those. status is Bluesky's own word for how a topic moves, like saturating."""
+        return await self._get("/bluesky/trending", {})
 
     async def cosmos_collection(self, url: str) -> Any:
         """One Cosmos collection: name, link, description, post count, cover image and owner. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -4841,7 +5247,7 @@ class AsyncMethods:
         return await self._get("/facebook/marketplace/search", {"query": query, "location": location, "min_price": min_price, "max_price": max_price, "days_since_listed": days_since_listed, "sort": sort})
 
     async def facebook_profile(self, username: str) -> Any:
-        """A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404."""
+        """A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404, and so is a share link that leads to something else, like a post, a group or a reel."""
         return await self._get("/facebook/profile", {"username": username})
 
     async def facebook_transcript(self, url: Optional[str] = None, video_id: Optional[str] = None, language: Optional[str] = None, format: Optional[str] = None, offset: Optional[str] = None, max_chars: Optional[str] = None) -> Any:
@@ -4864,13 +5270,13 @@ class AsyncMethods:
         """The developers trending on GitHub today, this week or this month, optionally for one language, with the popular repository that put them there. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/github/trending/developers", {"language": language, "since": since})
 
-    async def google_ads_ad(self, advertiser_id: str, creative_id: str) -> Any:
-        """One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
-        return await self._get("/google/ads-transparency/ad", {"advertiser_id": advertiser_id, "creative_id": creative_id})
+    async def google_ads_ad(self, advertiser_id: str, creative_id: str, text: Optional[str] = None) -> Any:
+        """One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). With text=true each variation of a text ad also has text (an object with headline, description, display_url and source) and text_status: read, unreadable (nothing we could read safely, for example another script than Latin) or not_checked (not in time, or its picture did not load). text is null unless text_status is read; display_url can be null for a read one too. A call with text=true is charged like any other, also when some or all are unreadable. If words were read but more than half of the first 40 variations are not_checked, the answer is free. If none could be read and some are not_checked, the call fails and is not charged. Send calls with text=true one after the other: a second one at the same time can be refused (429, not charged) until the first is done. The words of the first 40 variations are read. Any after them stay not_checked, also when you ask again."""
+        return await self._get("/google/ads-transparency/ad", {"advertiser_id": advertiser_id, "creative_id": creative_id, "text": text})
 
-    async def google_ads_ads(self, advertiser_id: Optional[str] = None, domain: Optional[str] = None, region: Optional[str] = None, format: Optional[str] = None, page_token: Optional[str] = None) -> Any:
-        """Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately."""
-        return await self._get("/google/ads-transparency/ads", {"advertiser_id": advertiser_id, "domain": domain, "region": region, "format": format, "page_token": page_token})
+    async def google_ads_ads(self, advertiser_id: Optional[str] = None, domain: Optional[str] = None, region: Optional[str] = None, format: Optional[str] = None, platform: Optional[str] = None, start_date: Optional[str] = None, end_date: Optional[str] = None, text: Optional[str] = None, page_token: Optional[str] = None) -> Any:
+        """Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, format, first and last shown, and with text=true the words of text ads. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. With text=true each text ad also has text (an object with headline, description, display_url and source) and text_status: read, unreadable (nothing we could read safely, for example another script than Latin) or not_checked (not in time, or its picture did not load). text is null unless text_status is read; display_url can be null for a read one too. A call with text=true is charged like any other, also when some or all are unreadable. If words were read but more than half of the text ads are not_checked, the answer is free. If none could be read and some are not_checked, the call fails and is not charged. Send calls with text=true one after the other: a second one at the same time can be refused (429, not charged) until the first is done. Each page is one call, charged separately."""
+        return await self._get("/google/ads-transparency/ads", {"advertiser_id": advertiser_id, "domain": domain, "region": region, "format": format, "platform": platform, "start_date": start_date, "end_date": end_date, "text": text, "page_token": page_token})
 
     async def google_ads_advertisers(self, query: str) -> Any:
         """Advertisers in the Google Ads Transparency Center whose name matches a search: advertiser id, name, country and ad count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -4880,9 +5286,9 @@ class AsyncMethods:
         """The AI Overview Google shows for a query, as text blocks and lists with its source links. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). When Google shows no AI Overview for the query, ai_overview is null. That is still a successful call, and it is charged. Read through a paid unblocker, so a call can take about 20 seconds."""
         return await self._get("/google/ai-overview", {"query": query, "country": country, "language": language})
 
-    async def google_autocomplete(self, query: str) -> Any:
+    async def google_autocomplete(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """See the searches Google suggests as people type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions are not search volumes. They show what is popular, not how many searches happen. Results can differ by country, language and time."""
-        return await self._get("/google/autocomplete", {"query": query})
+        return await self._get("/google/autocomplete", {"query": query, "country": country, "language": language})
 
     async def google_books(self, query: str, page: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Google Books results, 10 a page, with title, authors, year, preview status, description, cover and Google Books link. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately."""
@@ -4912,9 +5318,9 @@ class AsyncMethods:
         """Google Images results for a query with the full-size image link and size, thumbnail, title and source page. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Read through a paid unblocker, so a call can take about 20 seconds."""
         return await self._get("/google/images", {"query": query, "country": country, "language": language})
 
-    async def google_maps_business_search(self, query: str, page: Optional[str] = None) -> Any:
-        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
-        return await self._get("/google/maps", {"query": query, "page": page})
+    async def google_maps_business_search(self, query: str, page: Optional[str] = None, ll: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, or send a point on the map with ll, so that every page is about the same area. Phone numbers and websites appear only where the business published them."""
+        return await self._get("/google/maps", {"query": query, "page": page, "ll": ll, "country": country, "language": language})
 
     async def google_maps_leads(self, query: str, num: Optional[str] = None, contact_pages: Optional[str] = None, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Businesses from a Google Maps search with phone, website, rating and opening hours, plus the emails and social profiles found on each business's website. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A website that fails, blocks us or is missing is reported per business in contacts_status. No new website is started after 26 seconds, so with a large num some businesses can come back as skipped. A website on a social platform is reported as social_only, and one on a booking, form or link service as service_page. No emails are read from either, because they would belong to the platform. redirected_to names the new domain when a website forwards to another one."""
@@ -4932,9 +5338,9 @@ class AsyncMethods:
         """Reviews of a Google Maps place: rating, text, date, the reviewer and the owner's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately."""
         return await self._get("/google/maps/reviews", {"data_id": data_id, "url": url, "sort": sort, "next_page_token": next_page_token, "country": country, "language": language})
 
-    async def google_news_search(self, query: str) -> Any:
+    async def google_news_search(self, query: str, country: Optional[str] = None, language: Optional[str] = None) -> Any:
         """Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page."""
-        return await self._get("/google/news", {"query": query})
+        return await self._get("/google/news", {"query": query, "country": country, "language": language})
 
     async def google_patent_details(self, patent_id: str, language: Optional[str] = None) -> Any:
         """One patent in full: title, abstract, claims, description, inventors, assignees, dates, PDF link, citations and the patents that cite it. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
@@ -4980,9 +5386,9 @@ class AsyncMethods:
         """The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/google/trends/autocomplete", {"query": query, "language": language})
 
-    async def google_trends_explorer(self, query: str) -> Any:
-        """See how interest in a search term moved over the past year. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart."""
-        return await self._get("/google/trends", {"query": query})
+    async def google_trends_explorer(self, query: str, data_type: Optional[str] = None, date: Optional[str] = None, geo: Optional[str] = None, region: Optional[str] = None, gprop: Optional[str] = None, cat: Optional[str] = None, tz: Optional[str] = None, language: Optional[str] = None) -> Any:
+        """Google Trends interest for one to five search terms, over time or by region, and the searches related to a term. Filter by country, period and category. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative, not search counts. Over time (TIMESERIES), 100 is the highest point among all terms you send. For one term by region (GEO_MAP_0), 100 is the region with the largest share of searches. When you compare terms by region (GEO_MAP), each value is the term's share within that region, in percent. In RELATED_QUERIES, top goes from 0 to 100 and rising is the growth in percent. Above 5,000 percent, extracted_value says Breakout and value still has the number. Values from two calls have two scales. To compare terms, send them in one call. Very rare terms may have too little data: the list is then empty."""
+        return await self._get("/google/trends", {"query": query, "data_type": data_type, "date": date, "geo": geo, "region": region, "gprop": gprop, "cat": cat, "tz": tz, "language": language})
 
     async def home_depot_product(self, id: Optional[str] = None, url: Optional[str] = None) -> Any:
         """One Home Depot product: title, brand, model, price, rating, reviews, UPC, store SKU, description, highlights, bullet points, categories, buyable and discontinued flags, and all images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send id or url. An unknown item is a 404."""
@@ -5204,9 +5610,9 @@ class AsyncMethods:
         """One product of a Shopify store by its handle or link: price range, availability, images, options, variants and the description HTML. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send store and handle, or url. An unknown handle is a 404, which is not charged. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
         return await self._get("/shopify/product", {"store": store, "handle": handle, "url": url})
 
-    async def shopify_products(self, store: str, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
-        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
-        return await self._get("/shopify/products", {"store": store, "page": page, "limit": limit})
+    async def shopify_products(self, store: str, collection: Optional[str] = None, page: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. An unknown collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read."""
+        return await self._get("/shopify/products", {"store": store, "collection": collection, "page": page, "limit": limit})
 
     async def shopify_store(self, store: str) -> Any:
         """A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged."""
@@ -5308,6 +5714,18 @@ class AsyncMethods:
         """Top Threads posts for a keyword, with author, text, time, counts and media. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top results only: Threads gives logged-out visitors no recent tab and no next page."""
         return await self._get("/threads/search", {"query": query})
 
+    async def threads_tag(self, tag: str) -> Any:
+        """A tag on Threads: how many threads it has in all and recently, and about 20 of them with author, text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads rounds both numbers (48M comes back as 48000000), and they are null when it shows none. Threads shows visitors without an account one page of a tag, so there is no next page. An unknown tag is a 404. For posts that hold a word or phrase use /threads/search."""
+        return await self._get("/threads/tag", {"tag": tag})
+
+    async def threads_user_media(self, username: str) -> Any:
+        """The latest posts of a public Threads account that hold photos or videos (about 15 to 25), with image and video links, text, time, likes, replies, reposts and quotes, plus the profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Image and video links are Threads' own and expire after a while. Threads shows visitors without an account only the latest ones, so there is no next page. A private account returns the profile with no posts. An unknown account is a 404."""
+        return await self._get("/threads/user/media", {"username": username})
+
+    async def threads_user_replies(self, username: str) -> Any:
+        """The latest replies a public Threads account wrote (about 15), each with the post it answers, text, time, likes, replies, reposts, quotes, images, videos and links, plus the profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The replies are in posts; replying_to holds the post each one answers, or null when Threads does not show it. For the replies to one post use /threads/post. Threads shows visitors without an account only the latest ones, so there is no next page. A private account returns the profile with no posts. An unknown account is a 404."""
+        return await self._get("/threads/user/replies", {"username": username})
+
     async def tiktok_ads_advertisers(self, query: str, region: Optional[str] = None) -> Any:
         """Advertisers in TikTok's Ad Library whose name matches a search, with their advertiser ids. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). TikTok's Ad Library covers ads shown in the EU, EEA, UK, Switzerland, Turkey and Brazil only."""
         return await self._get("/tiktok/ads/advertisers", {"query": query, "region": region})
@@ -5388,6 +5806,14 @@ class AsyncMethods:
         """A public Truth Social profile: name, bio, website, avatar, header, verified flag, followers, following, post count, join date and last post date. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown account is a 404, which is not charged. Fetched through US residential exits on our side. When Truth Social blocks every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged."""
         return await self._get("/truthsocial/profile", {"username": username})
 
+    async def twitch_categories(self, limit: Optional[str] = None) -> Any:
+        """The Twitch categories (games and topics) with the most viewers now, with name, viewers, live channels, followers, tags, box art and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. It returns the categories, not their streams: /twitch/category has those."""
+        return await self._get("/twitch/categories", {"limit": limit})
+
+    async def twitch_category(self, category: str, limit: Optional[str] = None) -> Any:
+        """A Twitch category (a game or a topic like Just Chatting) with its viewers, live channels, followers, tags and box art, and its live streams, most viewers first, with title, viewers, start time, language, tags, preview and channel. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. An unknown category is a 404."""
+        return await self._get("/twitch/category", {"category": category, "limit": limit})
+
     async def twitch_channel(self, username: str) -> Any:
         """A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's integrity check fails from a datacenter IP, and the rest of the profile still comes back."""
         return await self._get("/twitch/channel", {"username": username})
@@ -5396,9 +5822,17 @@ class AsyncMethods:
         """One Twitch clip: title, views, length, date, language, thumbnail, broadcaster, who clipped it, game and the video it came from. No transcript. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged)."""
         return await self._get("/twitch/clip", {"url": url})
 
+    async def twitch_clips(self, username: str, period: Optional[str] = None, limit: Optional[str] = None) -> Any:
+        """A Twitch channel's most viewed clips of the last day, week, month or all time, with title, views, length, date, language, game, thumbnail, who clipped it and the video it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. url and embed_url play the clip on Twitch; there is no link to the video file. A channel without clips in the period answers an empty list. An unknown channel is a 404."""
+        return await self._get("/twitch/clips", {"username": username, "period": period, "limit": limit})
+
     async def twitch_schedule(self, username: str) -> Any:
         """A channel's scheduled streams: title, start and end, categories and whether each is cancelled. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). has_schedule is false when the channel has no schedule. That answer is still charged 10 credits."""
         return await self._get("/twitch/schedule", {"username": username})
+
+    async def twitch_video(self, url: str) -> Any:
+        """One Twitch past broadcast, highlight or upload: title, description, date, length, views, language, type, game, thumbnail and channel. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). No transcript and no link to the video file. An unknown or deleted video is a 404. Twitch deletes past broadcasts after some time. /twitch/videos lists the ones a channel has now."""
+        return await self._get("/twitch/video", {"url": url})
 
     async def twitch_videos(self, username: str, limit: Optional[str] = None) -> Any:
         """A channel's newest past broadcasts, highlights and uploads with title, date, length, views, game and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100 of the newest videos. has_more says whether older ones exist. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits."""
@@ -5541,7 +5975,7 @@ class AsyncMethods:
         return await self._get("/youtube/channel", {"channel_id": channel_id})
 
     async def youtube_comment_extractor(self, url: str, next_page_token: Optional[str] = None) -> Any:
-        """Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it."""
+        """Read the top comments of any YouTube video with likes and reply counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it."""
         return await self._get("/youtube/comments", {"url": url, "next_page_token": next_page_token})
 
     async def youtube_comment_replies(self, token: str) -> Any:

@@ -1368,7 +1368,11 @@ ENDPOINTS: List[Dict[str, Any]] = [{'name': 'account_credits',
               'required': True,
               'description': 'The patent number, like US10000000B2 (a patent/US10000000B2/en id from a search works '
                              'too).'},
-             {'name': 'language', 'required': False, 'description': 'Two-letter language code. Defaults to en.'}]},
+             {'name': 'language',
+              'required': False,
+              'description': 'Two-letter language code. Defaults to en. Google has the abstract, claims and '
+                             'description in English and in the languages the patent was published in. With another '
+                             'language these fields can be empty.'}]},
  {'name': 'google_patents',
   'path': '/google/patents',
   'summary': 'Google Patents Search API',
